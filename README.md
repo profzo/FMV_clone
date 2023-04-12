@@ -1,13 +1,9 @@
-# FMV_Community_Edition
-This is the standard version of the FRAM Model Visualiser that is freely available as a Progressive Web App at https://fmv.zerprize.co.nz.
+# FMV-with-FMI-integration
+This is based on the standard version of the FRAM Model Visualiser that is freely available as a Progressive Web App at https://fmv.zerprize.co.nz.
 
-The basic functionality available unauthorized (without creating a user account or without signing in to the application) is more than adequate for the purpose of learning the FRAM - Functional Resonance Analysis Method. More information on FRAM can be found at https://functionalresonance.com/brief-introduction-to-fram/
+The **FMI-Interpreter** branch of this project is in active development to add the FMI functionality to the FMV application. The FMI was developed as a separate software tool (https://functionalresonance.com/the-fram-model-interpreter.html) and consequently integrated into the paid (Pro) version of the FMV. It is the intention of the developers to eventually release this functionality to the Community Edition, making it freely available.
 
-When a user creates an account and/or logs in to the application then further functionality is unlocked that is equivalent to the functionality provided by the previous free stand-alone versions of the software.
-
-Projects forked from this base will explore extended functionality for qualitative and quantitative analyis, model interpretation, simulation and analytics. After review, additional functionality may be released to this community edition.
-
-The application was developed as a Blazor WebAssembly App using Microsoft Visual Studio Community 2022, and published as a .NET 6.0 self-contained browser-wasm. If the repository was cloned to Visual Studio and published to a folder structure, the resulting web.config and wwwroot folder could be placed on a web server to run the application. This is exactly the case for the public version on https://fmv.zerprize.co.nz.
+While under development, this private repository and pre-release version of the FMV/FMI is available as a sponsorship tier.
 
     FMV - FRAM Model Visualiser
     Copyright © 2021 ZERPRIZE LIMITED
