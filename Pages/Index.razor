@@ -190,6 +190,24 @@
         XmlNode IDName = stateContainer.projectData_Undo[0].CreateElement("IDName");
         IDName.InnerText = "";
         itemF.AppendChild(IDName);
+        XmlAttribute profileFn = stateContainer.projectData_Undo[0].CreateAttribute("profileFn");
+        profileFn.Value = "0";
+        itemF.Attributes.Append(profileFn);
+        XmlAttribute profileI = stateContainer.projectData_Undo[0].CreateAttribute("profileI");
+        profileI.Value = "All";
+        itemF.Attributes.Append(profileI);
+        XmlAttribute profileP = stateContainer.projectData_Undo[0].CreateAttribute("profileP");
+        profileP.Value = "All";
+        itemF.Attributes.Append(profileP);
+        XmlAttribute profileR = stateContainer.projectData_Undo[0].CreateAttribute("profileR");
+        profileR.Value = "All";
+        itemF.Attributes.Append(profileR);
+        XmlAttribute profileC = stateContainer.projectData_Undo[0].CreateAttribute("profileC");
+        profileC.Value = "All";
+        itemF.Attributes.Append(profileC);
+        XmlAttribute profileT = stateContainer.projectData_Undo[0].CreateAttribute("profileT");
+        profileT.Value = "All";
+        itemF.Attributes.Append(profileT);
         //if (selectedFn>-1) {selectGroupChildren(false);}
         stateContainer.selectedFn = maxFn.ToString();
         stateContainer.isDisabled = false;
@@ -201,7 +219,7 @@
         itemF.Attributes.Append(fnX);
         itemF.Attributes.Append(fnY);
         stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.AppendChild(itemF);
-        stateContainer.functionList.Add(new Function(maxFn.ToString(), newFnX, newFnY, stateContainer.newFnStyle.ToString(), "2", "", 0, "false", "", ""));
+        stateContainer.functionList.Add(new Function(itemF));
         stateContainer.fnName = "";
         FocusElement("fnNameText");
         ClearElement("fnNameText");
@@ -255,11 +273,32 @@
                     isInput.Value = "false";
                     fn.Attributes!.Append(isInput);
                 }
+                if (fn.SelectSingleNode("@profileFn") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileFn"));
+                }
+                if (fn.SelectSingleNode("@profileI") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileI"));
+                }
+                if (fn.SelectSingleNode("@profileP") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileP"));
+                }
+                if (fn.SelectSingleNode("@profileR") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileR"));
+                }
+                if (fn.SelectSingleNode("@profileC") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileC"));
+                }
+                if (fn.SelectSingleNode("@profileT") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileT"));
+                }
                 //as the Functions are read from the loaded file, add them to the functionList
-                stateContainer.functionList.Add(new Function(fn.SelectSingleNode("IDNr")!.InnerText, double.Parse(fn.SelectSingleNode("@x")?.Value ?? "120"), double.Parse(fn.SelectSingleNode("@y")?.Value ?? "120"),
-                    fn.SelectSingleNode("@fnStyle")?.Value ?? stateContainer.newFnStyle.ToString(), fn.SelectSingleNode("FunctionType")?.InnerText ?? "2", fn.SelectSingleNode("IDName")?.InnerText ?? "",
-                    int.Parse(fn.SelectSingleNode("@orphans")?.Value ?? "0"), fn.SelectSingleNode("@isInput")?.Value ?? "false", fn.SelectSingleNode("@style")?.Value ?? "", fn.SelectSingleNode("@color")?.Value ?? ""));
-                maxFn = Math.Max(maxFn, Convert.ToInt32(fn.SelectSingleNode("IDNr")!.InnerText));
+                stateContainer.functionList.Add(new Function(fn));
                 stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, Convert.ToDouble(fn.SelectSingleNode("@x")?.Value??"120") + 120);
                 stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, Convert.ToDouble(fn.SelectSingleNode("@y")?.Value ?? "120") + 120);
             }

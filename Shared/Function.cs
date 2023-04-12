@@ -1,23 +1,31 @@
-﻿namespace FMV_Standard.Shared
+﻿using System.Xml;
+
+namespace FMV_Standard.Shared
 {
     public class Function
     {
         private string _label;
         private string _fnStyle;
         private string _FunctionType;
-        public Function(string IDNr, double x, double y, string fnStyle, string FunctionType, string label, int orphans, string isInput, string fnColorStyle, string fnColorValue)
+        public Function(XmlNode fn)
         {
-            this.IDNr = IDNr;
-            this.x = x;
-            this.y = y;
-            _fnStyle = fnStyle;
-            _FunctionType = FunctionType;
-            _label = label;
-            this.orphans = orphans;
-            this.isInput = isInput;
-            this.fnColorStyle = fnColorStyle;
-            this.fnColorValue = fnColorValue;
+            this.IDNr = fn.SelectSingleNode("IDNr")!.InnerText;
+            this.x = double.Parse(fn.SelectSingleNode("@x")?.Value ?? "120");
+            this.y = double.Parse(fn.SelectSingleNode("@y")?.Value ?? "120");
+            _fnStyle = fn.SelectSingleNode("@fnStyle")?.Value ?? "0";
+            _FunctionType = fn.SelectSingleNode("FunctionType")?.InnerText ?? "2";
+            _label = fn.SelectSingleNode("IDName")?.InnerText ?? "";
+            this.orphans = int.Parse(fn.SelectSingleNode("@orphans")?.Value ?? "0");
+            this.isInput = fn.SelectSingleNode("@isInput")?.Value ?? "false";
+            this.fnColorStyle = fn.SelectSingleNode("@style")?.Value ?? "";
+            this.fnColorValue = fn.SelectSingleNode("@color")?.Value ?? "";
             options = fnStyle + ":" + FunctionType + ":";
+            this.profileFn = fn.SelectSingleNode("@profileFn")?.Value ?? "0";
+            this.profileI = fn.SelectSingleNode("@profileI")?.Value ?? "All";
+            this.profileP = fn.SelectSingleNode("@profileP")?.Value ?? "All";
+            this.profileR = fn.SelectSingleNode("@profileR")?.Value ?? "All";
+            this.profileC = fn.SelectSingleNode("@profileC")?.Value ?? "All";
+            this.profileT = fn.SelectSingleNode("@profileT")?.Value ?? "All";
         }
         public string options { get; set; }
         public string IDNr { get; set; }
@@ -27,6 +35,12 @@
         public string fnColorValue { get; set; }
         public double x { get; set; }
         public double y { get; set; }
+        public string profileFn { get; set; }
+        public string profileI { get; set; }
+        public string profileP { get; set; }
+        public string profileR { get; set; }
+        public string profileC { get; set; }
+        public string profileT { get; set; }
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
         public bool dragFn { get; set; } = false;

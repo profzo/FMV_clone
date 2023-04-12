@@ -7,7 +7,20 @@ namespace FMV_Standard.Shared
 {
     public class StateContainer
     {
-        public string selectedFn { get; set; } = "-1";
+        private string _selectedFn = "-1";
+        public Function? selectedFunction;
+        public string selectedFn 
+        { 
+            get 
+            {
+                return _selectedFn;
+            } 
+            set 
+            { 
+                _selectedFn = value;
+                selectedFunction = functionList.Find(x => x.IDNr == selectedFn);
+            } 
+        }
         public string touchAction { get; set; } = "auto";
         public int newFnStyle { get; set; } = 0;
         public string selectedLabel { get; set; } = "";

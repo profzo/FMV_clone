@@ -21,35 +21,6 @@
             </div>
         </div>
         <div class="d-flex pt-2">
-            <button id="newIButton" class="btn btn-menu btn-textp" title="Input" tabindex="5" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
-            @if (stateContainer.selectedFn != "-1")
-            {
-                GetNodesI = stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == stateContainer.selectedFn);
-                if (GetNodesI.Count > 0)
-                {
-                    <textarea @ref=GetNodesI[0].elementReference tabindex="6" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
-                }
-            }
-            else
-            {
-                GetNodesI = null;
-            }
-        </div>
-        @if (GetNodesI != null && GetNodesI.Count > 1)
-        {
-            int ListCount = 0;
-            @foreach (var GetListI in GetNodesI)
-            {
-                if (ListCount > 0)
-                {
-                    <div class="d-flex aspect-list">
-                        <textarea @ref=GetListI.elementReference tabindex="7" class=@(GetListI.Orphan=="true"?"aspect-orphan":"") value=@GetListI.IDName @onchange=@((e) => AspectChange(e, "Input", GetListI.IDNr)) @onblur=@(() => AspectBlank("Input", GetListI.IDNr)) />
-                    </div>
-                }
-                ListCount++;
-            }
-        }
-        <div class="d-flex pt-2">
             <button id="newOButton" class="btn btn-menu btn-textp" title="Output" tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
             @if (stateContainer.selectedFn != "-1")
             {
@@ -79,7 +50,52 @@
             }
         }
         <div class="d-flex pt-2">
-            <button id="newPButton" class="btn btn-menu btn-textp" title="Precondition" tabindex="11" @onclick="@((e) => NewAspect(e, "Precondition"))" @onkeydown=NextFn>P</button>
+            <div class="d-flex flex-column align-items-center">
+                <button id="newIButton" class="btn btn-menu btn-textp" title="Input" tabindex="5" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="btn btn-half" title=@profileITooltip() @onclick="@((e) => changeProfile("I"))">@showProfile("I")</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+            @if (stateContainer.selectedFn != "-1")
+            {
+                GetNodesI = stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == stateContainer.selectedFn);
+                if (GetNodesI.Count > 0)
+                {
+                    <div class="d-flex">
+                        <textarea @ref=GetNodesI[0].elementReference tabindex="6" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
+                    </div>
+                }
+            }
+            else
+            {
+                GetNodesI = null;
+            }
+        </div>
+        @if (GetNodesI != null && GetNodesI.Count > 1)
+        {
+            int ListCount = 0;
+            @foreach (var GetListI in GetNodesI)
+            {
+                if (ListCount > 0)
+                {
+                    <div class="d-flex aspect-list">
+                        <textarea @ref=GetListI.elementReference tabindex="7" class=@(GetListI.Orphan=="true"?"aspect-orphan":"") value=@GetListI.IDName @onchange=@((e) => AspectChange(e, "Input", GetListI.IDNr)) @onblur=@(() => AspectBlank("Input", GetListI.IDNr)) />
+                    </div>
+                }
+                ListCount++;
+            }
+        }
+        <div class="d-flex pt-2">
+            <div class="d-flex flex-column align-items-center">
+                <button id="newPButton" class="btn btn-menu btn-textp" title="Precondition" tabindex="11" @onclick="@((e) => NewAspect(e, "Precondition"))" @onkeydown=NextFn>P</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("P"))">@showProfile("P")</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
             @if (stateContainer.selectedFn != "-1")
             {
                 GetNodesP = stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == stateContainer.selectedFn);
@@ -108,7 +124,14 @@
             }
         }
         <div class="d-flex pt-2">
-            <button id="newRButton" class="btn btn-menu btn-textp" title="Resource" tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
+            <div class="d-flex flex-column align-items-center">
+                <button id="newRButton" class="btn btn-menu btn-textp" title="Resource" tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
             @if (stateContainer.selectedFn != "-1")
             {
                 GetNodesR = stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == stateContainer.selectedFn);
@@ -137,7 +160,14 @@
             }
         }
         <div class="d-flex pt-2">
-            <button id="newCButton" class="btn btn-menu btn-textp" title="Control" tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
+            <div class="d-flex flex-column align-items-center">
+                <button id="newCButton" class="btn btn-menu btn-textp" title="Control" tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
             @if (stateContainer.selectedFn != "-1")
             {
                 GetNodesC = stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == stateContainer.selectedFn);
@@ -166,7 +196,14 @@
             }
         }
         <div class="d-flex pt-2">
-            <button id="newTButton" class="btn btn-menu btn-textp" title="Time" tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
+            <div class="d-flex flex-column align-items-center">
+                <button id="newTButton" class="btn btn-menu btn-textp" title="Time" tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
             @if (stateContainer.selectedFn != "-1")
             {
                 GetNodesT = stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == stateContainer.selectedFn);
@@ -200,6 +237,19 @@
                     <button class="btn btn-half btn-half-s" title="Decrease Aspect text (Esc=default)" tabindex="23" @onclick=zoomAs @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-half btn-half-l" title="Increase Aspect text (Esc=default)" tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                </div>
+                <hr class="mt-2 mb-0"/>
+                <div class="navbar p-0 pt-2">
+                    <div>
+                        <button class="btn btn-FMI oi oi-media-skip-backward" title="Reset FMI" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                        <button class="btn btn-FMI oi oi-media-step-forward" title="Advance one cycle" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                        <button class="btn btn-FMI oi oi-media-play" title="Continue Interpretation" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                    </div>
+                    <div class="float-right">
+                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                    </div>
                 </div>
             </Authorized>
         </AuthorizeView>
@@ -245,6 +295,127 @@
                 }
                 setFocus = "";
             }
+        }
+    }
+    private void changeProfile(string type)
+    {
+        if (stateContainer.selectedFunction is not null)
+        {
+            var getProfile = "";
+            switch (type)
+            {
+                case "Fn":
+                    getProfile = stateContainer.selectedFunction.profileFn; break;
+                case "I":
+                    getProfile = stateContainer.selectedFunction.profileI; break;
+                case "P":
+                    getProfile = stateContainer.selectedFunction.profileP; break;
+                case "R":
+                    getProfile = stateContainer.selectedFunction.profileR; break;
+                case "C":
+                    getProfile = stateContainer.selectedFunction.profileC; break;
+                case "T":
+                    getProfile = stateContainer.selectedFunction.profileT; break;
+                default:
+                    getProfile = ""; break;
+            }
+            switch (getProfile)
+            {
+                case "All":
+                    getProfile = "Any"; break;
+                case "Any":
+                    if (type == "I")
+                    {
+                        getProfile = "All";
+                    }
+                    else
+                    {
+                        getProfile = "None";
+                    } 
+                    break;
+                case "None":
+                    getProfile = "All"; break;
+                case "":
+                    getProfile = "All"; break;
+                default:
+                    getProfile = "All"; break;
+            }
+            switch (type)
+            {
+                case "Fn":
+                    stateContainer.selectedFunction.profileFn = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileFn")!.InnerText = getProfile;
+                    break;
+                case "I":
+                    stateContainer.selectedFunction.profileI = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileI")!.InnerText = getProfile;
+                    break;
+                case "P":
+                    stateContainer.selectedFunction.profileP = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileP")!.InnerText = getProfile; 
+                    break;
+                case "R":
+                    stateContainer.selectedFunction.profileR = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileR")!.InnerText = getProfile; 
+                    break;
+                case "C":
+                    stateContainer.selectedFunction.profileC = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileC")!.InnerText = getProfile;
+                    break;
+                case "T":
+                    stateContainer.selectedFunction.profileT = getProfile;
+                    stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileT")!.InnerText = getProfile; 
+                    break;
+            }
+        }
+    }
+    private string profileTooltip()
+    {
+        return "FMI Profile" + System.Environment.NewLine + "∀ = All" + System.Environment.NewLine + "∃ = Any" + System.Environment.NewLine + "∅ = None";
+    }
+    private string profileITooltip()
+    {
+        return "FMI Profile" + System.Environment.NewLine + "∀ = All" + System.Environment.NewLine + "∃ = Any";
+    }
+    RenderFragment showProfile(string type)
+    {
+        if (stateContainer.selectedFunction is not null)
+        {
+            var getProfile = "";
+            switch (type)
+            {
+                case "Fn":
+                    getProfile = stateContainer.selectedFunction.profileFn; break;
+                case "I":
+                    getProfile = stateContainer.selectedFunction.profileI; break;
+                case "P":
+                    getProfile = stateContainer.selectedFunction.profileP; break;
+                case "R":
+                    getProfile = stateContainer.selectedFunction.profileR; break;
+                case "C":
+                    getProfile = stateContainer.selectedFunction.profileC; break;
+                case "T":
+                    getProfile = stateContainer.selectedFunction.profileT; break;
+                default:
+                    getProfile = ""; break;
+            }
+            switch (getProfile)
+            {
+                case "All":
+                    return @<a>&forall;</a>;
+                case "Any":
+                    return @<a>&exist;</a>;
+                case "None":
+                    return @<a>&empty;</a>;
+                case "":
+                    return @<a></a>;
+                default:
+                    return @<a></a>;
+            }
+        }
+        else
+        {
+            return @<a></a>;
         }
     }
     private void ModalColor()

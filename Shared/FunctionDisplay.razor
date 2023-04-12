@@ -260,7 +260,7 @@
             {
                 stateContainer.selectedLabel = "";
                 stateContainer.selectedFn = function.IDNr;
-                stateContainer.fnName = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label ?? "";
+                stateContainer.fnName = function.label; //stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label ?? "";
                 stateContainer.isDisabled = false;
                 refreshParent.InvokeAsync();
             }
