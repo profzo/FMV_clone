@@ -3,7 +3,6 @@
 
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    height: 100%;
 }
 a, .btn-link {
     color: #0366d6;
@@ -176,21 +175,30 @@ text {
     pointer-events: none;
 }
 
-app {
+#app {
     position: relative;
     display: flex;
-    flex-direction: column;
+    overflow: hidden;
 }
-
 .main {
-    flex: 1;
-    padding-top: 3rem;
+    display: inline-flex;
+    padding-top: 5rem;
+    flex-direction: row;
+    overflow: hidden;
 }
-    .main .top-row {
-        background-color: #f7f7f7;
-        border-bottom: 1px solid #d6d5d5;
-        justify-content: flex-start;
-    }
+.main-visualiser {
+    width: calc(100vw - 150px);
+    height: calc(100vh - 5rem);
+    overflow: scroll;
+}
+.main-half {
+    width: calc((100vw - 150px)*0.5);
+}
+.main .top-row {
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #d6d5d5;
+    justify-content: flex-start;
+}
 
         .main .top-row > a, .main .top-row .btn-link {
             white-space: nowrap;
@@ -202,6 +210,12 @@ app {
     text-overflow: ellipsis;
 }
 .sidebar {
+    width: 150px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    display: block;
+    float: left;
     background-color: #F1F3F4;
     padding-top: 5rem;
     padding-bottom: 1.5rem;
@@ -317,14 +331,6 @@ app {
     .main {
         margin-left: 150px;
     }
-    .sidebar {
-        width: 150px;
-        height: 100vh;
-        position: fixed;
-        top: 0;
-        display: block;
-        float: left;
-    }
 }
 @media (min-width: 576px) {
     app {
@@ -332,11 +338,12 @@ app {
     }
     .sidebar {
         width: 175px;
-        height: 100vh;
-        position: fixed;
-        top: 0;
-        display: block;
-        float: left;
+    }
+    .main-visualiser {
+        width: calc(100vw - 175px);
+    }
+    .main-half {
+        width: calc((100vw - 175px)*0.5);
     }
     .main {
         margin-left: 175px;
@@ -358,13 +365,27 @@ app {
         width: 200px;
         padding-top: 3rem;
     }
+    .main-visualiser {
+        width: calc(100vw - 200px);
+        height: calc(100vh - 3rem);
+    }
+    .main-half {
+        width: calc((100vw - 200px)*0.5);
+    }
     .main {
         margin-left: 200px;
+        padding-top: 3rem;
     }
 }
 @media (min-width: 992px) {
     .sidebar {
         width: 225px;
+    }
+    .main-visualiser {
+        width: calc(100vw - 225px);
+    }
+    .main-half {
+        width: calc((100vw - 225px)*0.5);
     }
     .main {
         margin-left: 225px;
@@ -373,6 +394,12 @@ app {
 @media (min-width: 1200px) {
     .sidebar {
         width: 250px;
+    }
+    .main-visualiser {
+        width: calc(100vw - 250px);
+    }
+    .main-half {
+        width: calc((100vw - 250px)*0.5);
     }
     .main {
         margin-left: 250px;

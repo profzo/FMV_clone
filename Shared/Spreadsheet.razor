@@ -1,0 +1,51 @@
+﻿@inject StateContainer stateContainer
+@inject IConfiguration render
+
+<div class="grid @(stateContainer.spreadsheetVisible?"main-half":"")">
+    <QuickGrid Items=@FilteredFunctions>
+        <PropertyColumn Title="IDNr" Property="@(fn => int.Parse(fn.IDNr))" Sortable="true" IsDefaultSortColumn="true" />
+        <PropertyColumn Title="IDName" Class="fn-label" Property="@(fn => fn.label)" Sortable="true" >
+            <ColumnOptions>
+                <div class="search-box">
+                    <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder="contains..." />
+                </div>
+            </ColumnOptions>
+        </PropertyColumn>
+        <PropertyColumn Title="FunctionType" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
+        <TemplateColumn Title="colour" SortBy="@sortByColour" >
+            <input type="color" value=@("#" + uint.Parse(context.fnColorValue).ToString("X6")) />
+        </TemplateColumn>
+    </QuickGrid>
+</div>
+
+@code {
+    IQueryable<Function>? itemsQueryable;
+    string? nameFilter;
+
+    GridSort<Function> sortByColour = GridSort<Function>
+        .ByAscending(fn => fn.fnColorValue)
+        .ThenAscending(fn => fn.label);
+
+    IQueryable<Function> FilteredFunctions
+    {
+        get
+        {
+            var result = itemsQueryable;
+
+            if (!string.IsNullOrEmpty(nameFilter))
+            {
+                result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
+            }
+            return result!;
+        }
+    }
+
+    private RenderFragment columnTest()
+    {
+        return@<textarea></textarea>;
+    }
+    protected override void OnInitialized()
+    {
+        itemsQueryable = stateContainer.functionList.AsQueryable();
+    }
+}

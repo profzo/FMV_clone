@@ -128,7 +128,7 @@
                 <button id="newRButton" class="btn btn-menu btn-textp" title="Resource" tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
+                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -164,7 +164,7 @@
                 <button id="newCButton" class="btn btn-menu btn-textp" title="Control" tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
+                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -200,7 +200,7 @@
                 <button id="newTButton" class="btn btn-menu btn-textp" title="Time" tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title="FMI Profile" @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
+                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -238,19 +238,7 @@
                     <button class="btn btn-half btn-half-l" title="Increase Aspect text (Esc=default)" tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
-                <hr class="mt-2 mb-0"/>
-                <div class="navbar p-0 pt-2">
-                    <div>
-                        <button class="btn btn-FMI oi oi-media-skip-backward" title="Reset FMI" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                        <button class="btn btn-FMI oi oi-media-step-forward" title="Advance one cycle" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                        <button class="btn btn-FMI oi oi-media-play" title="Continue Interpretation" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                    </div>
-                    <div class="float-right">
-                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                        <button class="btn btn-FMI oi oi-arrow-circle-bottom" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
-                    </div>
-                </div>
+                <FMI/>
             </Authorized>
         </AuthorizeView>
     </div>

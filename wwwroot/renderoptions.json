@@ -15,7 +15,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "M 6 50 L 93.5 50 M 28 12 L 71.5 88 M 71.5 12 L 28 88",
@@ -34,7 +34,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "M 6 50 L 93.5 50 M 28 12 L 71.5 88 M 71.5 12 L 28 88",
@@ -53,7 +53,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "M 6 50 L 93.5 50 M 28 12 L 71.5 88 M 71.5 12 L 28 88",
@@ -103,7 +103,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -122,7 +122,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -141,7 +141,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -197,7 +197,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -216,7 +216,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -235,7 +235,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "1",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -285,7 +285,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "1",
       "fn-stroke": "#E0E9F5",
       "fn-connector-path": "",
@@ -304,7 +304,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "1",
       "fn-stroke": "#E0E9F5",
       "fn-connector-path": "",
@@ -323,7 +323,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "1",
       "fn-stroke": "#E0E9F5",
       "fn-connector-path": "",
@@ -379,7 +379,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "0",
       "fn-stroke": "#800000",
       "fn-connector-path": "",
@@ -398,7 +398,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "1",
       "fn-stroke": "#800000",
       "fn-connector-path": "",
@@ -417,7 +417,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "1",
       "fn-stroke": "#800000",
       "fn-connector-path": "",
@@ -467,7 +467,7 @@
     "aspect-font-wrap": "15",
     "0": {
       "Description": "FunctionType = 0",
-      "Name": "Foreground Function",
+      "Name": "Foreground",
       "fn-stroke-width": "0.5",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -486,7 +486,7 @@
     },
     "1": {
       "Description": "FunctionType = 1",
-      "Name": "Variable Foreground Function",
+      "Name": "Variable",
       "fn-stroke-width": "0.5",
       "fn-stroke": "#555555",
       "fn-connector-path": "",
@@ -505,7 +505,7 @@
     },
     "2": {
       "Description": "FunctionType = 2",
-      "Name": "Background Function",
+      "Name": "Background",
       "fn-stroke-width": "0.5",
       "fn-stroke": "#555555",
       "fn-connector-path": "",

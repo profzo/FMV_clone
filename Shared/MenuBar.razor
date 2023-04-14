@@ -1,10 +1,10 @@
 ﻿@inject NavigationManager NavManager
-@inject SignOutSessionStateManager SignOutManager
 @inject ILocalStorageService localStorage
 @inject IJSRuntime JSRuntime
 @inject BrowserService Service
 @inject StateContainer stateContainer
 @inject IConfiguration render
+@inject IOptionsSnapshot<RemoteAuthenticationOptions<ApiAuthorizationProviderOptions>> OptionsSnapshot
 
 <div class="navbar fixed-top bg-light p-2">
     <div>
@@ -27,7 +27,8 @@
         <button class="btn btn-menu oi oi-tags" title="Show Aspect labels" @onclick=ShowLabels></button>
         <AuthorizeView>
             <Authorized>
-                <button class="btn btn-menu oi oi-eye" title="Model rendering" @onclick=ChangeFnStyle @onfocusin=@(() => stateContainer.updateUndo()) ></button>
+                <button class="btn btn-menu oi oi-eye" title="Model rendering" @onclick=ChangeFnStyle @onfocusin=@(() => stateContainer.updateUndo())></button>
+                <button class="btn btn-menu oi oi-spreadsheet" title="Spreadsheet view" @onclick=showSpreadsheet></button>
                 <button class="btn btn-menu oi oi-reload" title="Reload" @onclick=Recover></button>
                 <button class="btn btn-menu oi oi-account-logout" title="Logout" @onclick=@BeginLogout></button>
             </Authorized>
@@ -49,6 +50,11 @@
     public EventCallback fileIsLoaded { get; set; }
     private bool isBackup = false;
 
+    public void showSpreadsheet()
+    {
+        stateContainer.spreadsheetVisible = !stateContainer.spreadsheetVisible;
+        refreshParent.InvokeAsync();
+    }
     public async void OnFileSave()
     {
         if (stateContainer.fileLoaded)
@@ -107,15 +113,15 @@
         if (stateContainer.fileLoaded)
         {
             var dimensions = await Service.getDimensions();
-            if (stateContainer.canvasWidth / stateContainer.canvasHeight > Convert.ToDouble(dimensions.width - 250) / Convert.ToDouble(dimensions.height - 70))
+            if (stateContainer.canvasWidth / stateContainer.canvasHeight > Convert.ToDouble(dimensions.width - 270) / Convert.ToDouble(dimensions.height - 90))
             {
-                stateContainer.canvasWidth = dimensions.width - 250;
+                stateContainer.canvasWidth = dimensions.width - 270;
                 stateContainer.scaleZoom = stateContainer.canvasWidth / stateContainer.viewWidth;
                 stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
             }
             else
             {
-                stateContainer.canvasHeight = dimensions.height - 70;
+                stateContainer.canvasHeight = dimensions.height - 90;
                 stateContainer.scaleZoom = stateContainer.canvasHeight / stateContainer.viewHeight;
                 stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
             }
@@ -213,13 +219,15 @@
     private async Task BeginLogout(MouseEventArgs args)
     {
         await Backup();
-        await SignOutManager.SetSignOutState();
-        NavManager.NavigateTo("./authentication/logout?returnUrl=" + Uri.EscapeDataString(NavManager.Uri));
+        //await SignOutManager.SetSignOutState();
+        NavManager.NavigateToLogout("./authentication/logout", Uri.EscapeDataString(NavManager.Uri));
+        //NavManager.NavigateTo("./authentication/logout?returnUrl=" + Uri.EscapeDataString(NavManager.Uri));
     }
     private async Task BeginLogin(MouseEventArgs args)
     {
         await Backup();
-        NavManager.NavigateTo("./authentication/login");
+        NavManager.NavigateToLogin(OptionsSnapshot.Get(Options.DefaultName).AuthenticationPaths.LogInPath);
+        //NavManager.NavigateTo("./authentication/login");
     }
     protected override async Task OnInitializedAsync()
     {

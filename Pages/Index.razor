@@ -15,8 +15,11 @@
 }
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
 <SideBar refreshParent="refreshParent" newFunction="NewFunction" />
-<div id="mainWindow" class="main" touch-action=@stateContainer.touchAction @onkeydown=NextFn tabindex="0">
-    <div>
+<div id="mainWindow" class="main">
+    @if (stateContainer.spreadsheetVisible) {
+        <Spreadsheet></Spreadsheet>
+    }
+    <div class="main-visualiser @(stateContainer.spreadsheetVisible?"main-half":"")" touch-action=@stateContainer.touchAction @onkeydown=NextFn tabindex="0">
         @if (stateContainer.inputDropStatus == "file-input-zone-drop")
         {
             <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title="Open (upload)" /></div>
