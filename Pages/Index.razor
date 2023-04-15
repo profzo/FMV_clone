@@ -16,77 +16,82 @@
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
 <SideBar refreshParent="refreshParent" newFunction="NewFunction" />
 <div id="mainWindow" class="main">
-    @if (stateContainer.spreadsheetVisible) {
-        <Spreadsheet></Spreadsheet>
+    @if (stateContainer.spreadsheetVisible > 0) {
+        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")">
+            <Spreadsheet @ref="spreadsheet" ></Spreadsheet>
+        </div>
     }
-    <div class="main-visualiser @(stateContainer.spreadsheetVisible?"main-half":"")" touch-action=@stateContainer.touchAction @onkeydown=NextFn tabindex="0">
-        @if (stateContainer.inputDropStatus == "file-input-zone-drop")
-        {
-            <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title="Open (upload)" /></div>
-        }
-        <svg id="canvas_1" viewBox="0 0 @stateContainer.viewWidth @stateContainer.viewHeight" width=@stateContainer.canvasWidth height=@stateContainer.canvasHeight xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <style type="text/css">
-                    @@import url("https://fonts.googleapis.com/css2?family=PT+Sans+Caption")
-                </style>
-                <radialGradient id="fnSelected" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0" />
-                </radialGradient>
-                <radialGradient id="fnExit" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0" />
-                </radialGradient>
-                <radialGradient id="fnGroup" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0" />
-                </radialGradient>
-                <radialGradient id="fnEntry" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0" />
-                </radialGradient>
-                <radialGradient id="fnBackground" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0" />
-                </radialGradient>
-                <radialGradient id="fnParent" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                    <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0.75" />
-                    <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0.5" />
-                    <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0" />
-                </radialGradient>
-            </defs>
-            @if (stateContainer.fileLoaded)
+    @if (stateContainer.spreadsheetVisible != 2)
+    {
+        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")" touch-action=@stateContainer.touchAction @onkeydown=NextFn tabindex="0">
+            @if (stateContainer.inputDropStatus == "file-input-zone-drop")
             {
-                <g @onclick="UnSelect" @ontouchstart="UnSelectTouch">
-                    <rect fill=@render[stateContainer.newFnStyle+":canvas-color"] opacity=@render[stateContainer.newFnStyle+":canvas-opacity"] width="100%" height="100%" />
-                </g>
-                foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn != stateContainer.selectedFn && x.toFn != stateContainer.selectedFn && x.Name != stateContainer.selectedLabel))
-                {
-                    <CouplingDisplay coupling=@coupling refreshParent="refreshParent" />
-                }
-                foreach (Function function in stateContainer.functionList.FindAll(x => x.IDNr != stateContainer.selectedFn))
-                {
-                    <FunctionDisplay function=@function refreshParent="refreshParent" />
-                }
-                foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.Name == stateContainer.selectedLabel))
-                {
-                    <CouplingDisplay coupling=@coupling refreshParent="refreshParent" />
-                }
-                if (stateContainer.selectedFn != "-1")
-                {
-                    <FunctionDisplay function=@stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn) refreshParent="refreshParent" />
-                }
+                <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title="Open (upload)" /></div>
             }
-        </svg>
-        <p>
-            @stateContainer.debugOutput
-        </p>
-    </div>
+            <svg id="canvas_1" viewBox="0 0 @stateContainer.viewWidth @stateContainer.viewHeight" width=@stateContainer.canvasWidth height=@stateContainer.canvasHeight xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style type="text/css">
+                        @@import url("https://fonts.googleapis.com/css2?family=PT+Sans+Caption")
+                    </style>
+                    <radialGradient id="fnSelected" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":selected-fill"];stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="fnExit" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":exit-fill"];stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="fnGroup" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":group-fill"];stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="fnEntry" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":entry-fill"];stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="fnBackground" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":background-fill"];stop-opacity:0" />
+                    </radialGradient>
+                    <radialGradient id="fnParent" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                        <stop offset="0%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0.75" />
+                        <stop offset="75%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0.5" />
+                        <stop offset="100%" style="stop-color:@render[stateContainer.newFnStyle+":parent-fill"];stop-opacity:0" />
+                    </radialGradient>
+                </defs>
+                @if (stateContainer.fileLoaded)
+                {
+                    <g @onclick="UnSelect" @ontouchstart="UnSelectTouch">
+                        <rect fill=@render[stateContainer.newFnStyle+":canvas-color"] opacity=@render[stateContainer.newFnStyle+":canvas-opacity"] width="100%" height="100%" />
+                    </g>
+                    foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn != stateContainer.selectedFn && x.toFn != stateContainer.selectedFn && x.Name != stateContainer.selectedLabel))
+                    {
+                        <CouplingDisplay coupling=@coupling refreshParent="refreshParent" />
+                    }
+                    foreach (Function function in stateContainer.functionList.FindAll(x => x.IDNr != stateContainer.selectedFn))
+                    {
+                        <FunctionDisplay function=@function refreshParent="refreshParent" />
+                    }
+                    foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.Name == stateContainer.selectedLabel))
+                    {
+                        <CouplingDisplay coupling=@coupling refreshParent="refreshParent" />
+                    }
+                    if (stateContainer.selectedFn != "-1")
+                    {
+                        <FunctionDisplay function=@stateContainer.selectedFunction refreshParent="refreshParent" />
+                    }
+                }
+            </svg>
+            <p>
+                @stateContainer.debugOutput
+            </p>
+        </div>
+    }
 </div>
 
 @code {
@@ -94,10 +99,15 @@
     public double newFnX = -40;
     public double newFnY = 0;
     public bool isNewModel = true;
+    protected Spreadsheet? spreadsheet;
 
     private void refreshParent()
     {
         StateHasChanged();
+        if (spreadsheet is not null)
+        {
+            spreadsheet.UpdateState();
+        }
     }
     private void ModalClose(bool state)
     {
@@ -194,25 +204,24 @@
         IDName.InnerText = "";
         itemF.AppendChild(IDName);
         XmlAttribute profileFn = stateContainer.projectData_Undo[0].CreateAttribute("profileFn");
-        profileFn.Value = "0";
+        profileFn.Value = "";
         itemF.Attributes.Append(profileFn);
         XmlAttribute profileI = stateContainer.projectData_Undo[0].CreateAttribute("profileI");
-        profileI.Value = "All";
+        profileI.Value = "";
         itemF.Attributes.Append(profileI);
         XmlAttribute profileP = stateContainer.projectData_Undo[0].CreateAttribute("profileP");
-        profileP.Value = "All";
+        profileP.Value = "";
         itemF.Attributes.Append(profileP);
         XmlAttribute profileR = stateContainer.projectData_Undo[0].CreateAttribute("profileR");
-        profileR.Value = "All";
+        profileR.Value = "";
         itemF.Attributes.Append(profileR);
         XmlAttribute profileC = stateContainer.projectData_Undo[0].CreateAttribute("profileC");
-        profileC.Value = "All";
+        profileC.Value = "";
         itemF.Attributes.Append(profileC);
         XmlAttribute profileT = stateContainer.projectData_Undo[0].CreateAttribute("profileT");
-        profileT.Value = "All";
+        profileT.Value = "";
         itemF.Attributes.Append(profileT);
         //if (selectedFn>-1) {selectGroupChildren(false);}
-        stateContainer.selectedFn = maxFn.ToString();
         stateContainer.isDisabled = false;
         stateContainer.selectedLabel = "";
         XmlAttribute fnX = stateContainer.projectData_Undo[0].CreateAttribute("x");
@@ -223,6 +232,7 @@
         itemF.Attributes.Append(fnY);
         stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.AppendChild(itemF);
         stateContainer.functionList.Add(new Function(itemF));
+        stateContainer.selectedFn = maxFn.ToString();
         stateContainer.fnName = "";
         FocusElement("fnNameText");
         ClearElement("fnNameText");
@@ -301,6 +311,7 @@
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileT"));
                 }
                 //as the Functions are read from the loaded file, add them to the functionList
+                maxFn = Math.Max(maxFn, int.Parse(fn.SelectSingleNode("IDNr")?.InnerText??"0"));
                 stateContainer.functionList.Add(new Function(fn));
                 stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, Convert.ToDouble(fn.SelectSingleNode("@x")?.Value??"120") + 120);
                 stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, Convert.ToDouble(fn.SelectSingleNode("@y")?.Value ?? "120") + 120);
@@ -436,9 +447,9 @@
                 {
                     dictArray[2] = aspect.FunctionIDNr;
                     dictArray[3] = aspect.Type.Substring(0, 1);
-                    stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]),
-                        double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]),
-                        int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]));
+                    stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]!),
+                        double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]!),
+                        int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]!));
                     aspect.Orphan = "false";
                     stateContainer.projectData_Undo[0].SelectSingleNode("//FM/" + aspect.Type + "s/" + aspect.Type + "[IDNr=\"" + aspect.IDNr + "\"]/@orphan")!.Value = "false";
                     isOutputOrphan = "false";
@@ -497,6 +508,10 @@
         stateContainer.fnName = "";
         stateContainer.touchAction = "auto";
         StateHasChanged();
+        if (spreadsheet is not null)
+        {
+            spreadsheet.UpdateState();
+        }
     }
     private void UnSelect(MouseEventArgs e)
     {
@@ -510,6 +525,10 @@
         stateContainer.fnName = "";
         stateContainer.touchAction = "auto";
         StateHasChanged();
+        if (spreadsheet is not null)
+        {
+            spreadsheet.UpdateState();
+        }
     }
     public async void ClearElement(string elementName)
     {

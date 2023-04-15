@@ -3,7 +3,7 @@
 
 @if (function != null)
 {
-    var displayFnText = function.ReturnTextLines(int.Parse(render[function.fnStyle + ":fn-font-wrap"]));
+    var displayFnText = function.ReturnTextLines(int.Parse(render[function.fnStyle + ":fn-font-wrap"]!));
     var fnTextCount = displayFnText.Count;
     @if (function.IDNr == stateContainer.selectedFn)
     {
@@ -11,20 +11,20 @@
         {
             @if (coupling != null && function != null)
             {
-                var displayAspectText = coupling.ReturnTextLines(int.Parse(render[function.fnStyle + ":aspect-font-wrap"]));
+                var displayAspectText = coupling.ReturnTextLines(int.Parse(render[function.fnStyle + ":aspect-font-wrap"]!));
                 var aspectTextCount = displayAspectText.Count;
                 var fnX = function.x;
                 var fnY = function.y;
                 var isOutput = (coupling.outputFn == function.IDNr);
                 if (isOutput)
                 {
-                    fnX += double.Parse(render[function.fnStyle + ":aspectX:O"]);
-                    fnY += double.Parse(render[function.fnStyle + ":aspectY:O"]);
+                    fnX += double.Parse(render[function.fnStyle + ":aspectX:O"]!);
+                    fnY += double.Parse(render[function.fnStyle + ":aspectY:O"]!);
                 }
                 else
                 {
-                    fnX += double.Parse(render[function.fnStyle + ":aspectX:" + coupling.toType]);
-                    fnY += double.Parse(render[function.fnStyle + ":aspectY:" + coupling.toType]);
+                    fnX += double.Parse(render[function.fnStyle + ":aspectX:" + coupling.toType]!);
+                    fnY += double.Parse(render[function.fnStyle + ":aspectY:" + coupling.toType]!);
                 }
                 <path fill="none" stroke-width="5" stroke=@render[function.fnStyle+":selected-fill"] stroke-linecap="round" opacity="0.5" d=@coupling.reDrawLines(fnX,fnY,isOutput) />
                 <g transform="scale(@(stateContainer.tempZoomA))" display="@stateContainer.aspectLabelsDisplay">
@@ -107,7 +107,7 @@
             if (function.fnColorStyle.Length != 0)
             {
                 isFnColor = true;
-                styleStroke = render[function.options + "fn-color-width"];
+                styleStroke = render[function.options + "fn-color-width"]!;
                 switch (function.fnColorStyle)
                 {
                     case "blue": styleColor = "#01A6DB"; break;
@@ -175,41 +175,41 @@
         {
             if (!isFnColor)
             {
-                styleStroke = @render[function.options + "aspect-alt-stroke-width"];
-                styleColor = @render[function.options + "aspect-alt-stroke"];
+                styleStroke = @render[function.options + "aspect-alt-stroke-width"]!;
+                styleColor = @render[function.options + "aspect-alt-stroke"]!;
             }
             string isIO;
             double fontAdjustX;
-            double fontAdjustY = 2.8 - (6 - double.Parse(render[function.options + "aspect-font-size"])) / 2;
+            double fontAdjustY = 2.8 - (6 - double.Parse(render[function.options + "aspect-font-size"]!)) / 2;
             if (function.isInput == "true")
             {
                 isIO = "I";
-                fontAdjustX = -1.8 + (6 - double.Parse(render[function.options + "aspect-font-size"])) / 2;
+                fontAdjustX = -1.8 + (6 - double.Parse(render[function.options + "aspect-font-size"]!)) / 2;
             }
             else
             {
                 isIO = "O";
-                fontAdjustX = -3.1 + (6 - double.Parse(render[function.options + "aspect-font-size"])) / 2;
+                fontAdjustX = -3.1 + (6 - double.Parse(render[function.options + "aspect-font-size"]!)) / 2;
             }
             <g stroke-width=@styleStroke stroke=@styleColor>
                 <circle cx=@render[function.fnStyle+":aspectX:"+isIO] cy=@render[function.fnStyle+":aspectY:"+isIO] r=@render[function.options+"aspect-r"] fill=@render[function.options+"aspect-alt-fill"] />
             </g>
             <g font-size="@(render[function.options+"aspect-font-size"]+"pt")" font-family="'PT Sans Caption', sans-serif" fill=@render[function.options+"aspect-font-color"]>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:"+isIO])+fontAdjustX) y=@(double.Parse(render[function.fnStyle+":aspectY:"+isIO])+fontAdjustY)>@isIO</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:"+isIO]!)+fontAdjustX) y=@(double.Parse(render[function.fnStyle+":aspectY:"+isIO]!)+fontAdjustY)>@isIO</text>
             </g>
-            <rect x="@(50 - double.Parse(render[function.options+"fn-alt-width"])/2)" y="@(50 - fnTextCount * 5*stateContainer.tempZoomF - 5)"
+            <rect x="@(50 - double.Parse(render[function.options+"fn-alt-width"]!)/2)" y="@(50 - fnTextCount * 5*stateContainer.tempZoomF - 5)"
                   rx=@render[function.options+"fn-alt-r"] ry=@render[function.options+"fn-alt-r"] width=@render[function.options+"fn-alt-width"] height="@(9 + fnTextCount * 10*stateContainer.tempZoomF)" fill=@render[function.options+"fn-alt-fill"] style="stroke:none;opacity:1" />
         }
         else 
         {
-            double fontAdjust = (6 - double.Parse(render[function.options + "aspect-font-size"])) / 2;
+            double fontAdjust = (6 - double.Parse(render[function.options + "aspect-font-size"]!)) / 2;
             <g font-size="@(render[function.options+"aspect-font-size"]+"pt")" font-family="'PT Sans Caption', sans-serif" fill=@render[function.options+"aspect-font-color"]>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:T"])-2.6+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:T"])+2.8-fontAdjust)>T</text>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:C"])-3.1+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:C"])+2.8-fontAdjust)>C</text>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:I"])-1.8+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:I"])+2.8-fontAdjust)>I</text>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:O"])-3.1+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:O"])+2.8-fontAdjust)>O</text>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:P"])-2.4+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:P"])+2.8-fontAdjust)>P</text>
-                <text x=@(double.Parse(render[function.fnStyle+":aspectX:R"])-2.7+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:R"])+2.8-fontAdjust)>R</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:T"]!)-2.6+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:T"]!)+2.8-fontAdjust)>T</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:C"]!)-3.1+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:C"]!)+2.8-fontAdjust)>C</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:I"]!)-1.8+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:I"]!)+2.8-fontAdjust)>I</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:O"]!)-3.1+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:O"]!)+2.8-fontAdjust)>O</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:P"]!)-2.4+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:P"]!)+2.8-fontAdjust)>P</text>
+                <text x=@(double.Parse(render[function.fnStyle+":aspectX:R"]!)-2.7+fontAdjust) y=@(double.Parse(render[function.fnStyle+":aspectY:R"]!)+2.8-fontAdjust)>R</text>
             </g>
         }
         <text transform="scale(@stateContainer.tempZoomF)" x="@(50 / stateContainer.tempZoomF)" y="@(50 / stateContainer.tempZoomF - fnTextCount * 5 - 2)"

@@ -52,7 +52,11 @@
 
     public void showSpreadsheet()
     {
-        stateContainer.spreadsheetVisible = !stateContainer.spreadsheetVisible;
+        stateContainer.spreadsheetVisible += 1;
+        if (stateContainer.spreadsheetVisible > 2)
+        {
+            stateContainer.spreadsheetVisible = 0;
+        }
         refreshParent.InvokeAsync();
     }
     public async void OnFileSave()

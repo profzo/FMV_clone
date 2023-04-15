@@ -1,4 +1,5 @@
 ﻿using FMV_Standard.Shared;
+using Microsoft.AspNetCore.Components;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
@@ -23,7 +24,7 @@ namespace FMV_Standard.Shared
         }
         public string touchAction { get; set; } = "auto";
         public int newFnStyle { get; set; } = 0;
-        public bool spreadsheetVisible { get; set; } = false;
+        public int spreadsheetVisible { get; set; } = 0;
         public string selectedLabel { get; set; } = "";
         public string aspectLabelsDisplay { get; set; } = "";
         public double tempZoomF { get; set; } = 1;

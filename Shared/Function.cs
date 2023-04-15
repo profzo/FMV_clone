@@ -1,4 +1,5 @@
-﻿using System.Xml;
+﻿using Microsoft.AspNetCore.Components;
+using System.Xml;
 
 namespace FMV_Standard.Shared
 {
@@ -20,12 +21,12 @@ namespace FMV_Standard.Shared
             this.fnColorStyle = fn.SelectSingleNode("@style")?.Value ?? "";
             this.fnColorValue = fn.SelectSingleNode("@color")?.Value ?? "";
             options = fnStyle + ":" + FunctionType + ":";
-            this.profileFn = fn.SelectSingleNode("@profileFn")?.Value ?? "0";
-            this.profileI = fn.SelectSingleNode("@profileI")?.Value ?? "All";
-            this.profileP = fn.SelectSingleNode("@profileP")?.Value ?? "All";
-            this.profileR = fn.SelectSingleNode("@profileR")?.Value ?? "All";
-            this.profileC = fn.SelectSingleNode("@profileC")?.Value ?? "All";
-            this.profileT = fn.SelectSingleNode("@profileT")?.Value ?? "All";
+            this.profileFn = fn.SelectSingleNode("@profileFn")?.Value ?? "";
+            this.profileI = fn.SelectSingleNode("@profileI")?.Value ?? "";
+            this.profileP = fn.SelectSingleNode("@profileP")?.Value ?? "";
+            this.profileR = fn.SelectSingleNode("@profileR")?.Value ?? "";
+            this.profileC = fn.SelectSingleNode("@profileC")?.Value ?? "";
+            this.profileT = fn.SelectSingleNode("@profileT")?.Value ?? "";
         }
         public string options { get; set; }
         public string IDNr { get; set; }

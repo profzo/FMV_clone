@@ -1,15 +1,16 @@
-﻿/* Fix height and enable scrolling */
-.grid {
-    height: calc(100vh - 3rem);
-    overflow: scroll;
-}
-/* Sticky header while scrolling */
+﻿/* Sticky header while scrolling */
 ::deep thead {
     position: sticky;
     top: 0;
     background-color: rgb(180, 187, 195);
     z-index: 1;
 }
+    ::deep thead .show-properties {
+        background-color: rgb(253, 168, 112, 0.75);
+    }
+    ::deep thead .show-fmiprofile {
+        background-color: rgb(205, 240, 142, 0.75);
+    }
 /* Assign default width to Function label column */
 ::deep thead .fn-label {
     width: 20rem;
@@ -37,6 +38,9 @@
 ::deep tr:nth-child(even) {
     background: rgb(180, 200, 226, 0.40);
 }
+    ::deep tr:has(.select-row) {
+        background: rgb(255, 216, 0, 0.75);
+    }
 /* Magnifying glass */
 ::deep .fn-label .col-options-button {
     background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /> </svg>');
@@ -46,4 +50,25 @@
 }
 .search-box input:focus {
     outline: none;
+}
+label {
+    gap: 0.5rem;
+    border: 1px solid #aaa;
+    padding: 0.2rem 0.75rem;
+    margin-left: 0.5rem;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0,0,0,0.04);
+    cursor: pointer;
+}
+.show-properties {
+    background: rgb(253, 168, 112, 0.75);
+}
+.show-fmiprofile {
+    background: rgb(205, 240, 142, 0.75);
+}
+p {
+    display: inline-flex;
+    align-items: center;
 }

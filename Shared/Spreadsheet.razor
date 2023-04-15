@@ -1,36 +1,64 @@
 ﻿@inject StateContainer stateContainer
 @inject IConfiguration render
-
-<div class="grid @(stateContainer.spreadsheetVisible?"main-half":"")">
+<div>
+    <p>
+        Show:
+        <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
+        <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
+    </p>
     <QuickGrid Items=@FilteredFunctions>
-        <PropertyColumn Title="IDNr" Property="@(fn => int.Parse(fn.IDNr))" Sortable="true" IsDefaultSortColumn="true" />
-        <PropertyColumn Title="IDName" Class="fn-label" Property="@(fn => fn.label)" Sortable="true" >
+        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true">
+            <a class="@SelectRow(context.IDNr)">@context.IDNr</a>
+        </TemplateColumn>
+        <PropertyColumn Title="IDName" Class="fn-label" Property="@(fn => fn.label)" Sortable="true">
             <ColumnOptions>
                 <div class="search-box">
                     <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder="contains..." />
                 </div>
             </ColumnOptions>
         </PropertyColumn>
-        <PropertyColumn Title="FunctionType" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
-        <TemplateColumn Title="colour" SortBy="@sortByColour" >
-            <input type="color" value=@("#" + uint.Parse(context.fnColorValue).ToString("X6")) />
-        </TemplateColumn>
+        @if (showProperties)
+        {
+            <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
+            <TemplateColumn Title="colour" Class="show-properties" SortBy="@sortByColour">
+                <input type="color" value=@returnColor(context.fnColorValue) inert />
+            </TemplateColumn>
+            <PropertyColumn Title="Has Orphans" Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
+            <PropertyColumn Title="Has Input" Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
+        }
+        @if (showFMIProfile)
+        {
+            <PropertyColumn Title="I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
+            <PropertyColumn Title="P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
+            <PropertyColumn Title="R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
+            <PropertyColumn Title="C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
+            <PropertyColumn Title="T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
+            <PropertyColumn Title="Fn" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
+        }
     </QuickGrid>
 </div>
-
 @code {
-    IQueryable<Function>? itemsQueryable;
-    string? nameFilter;
+    bool showProperties = true;
+    bool showFMIProfile = false;
+    string? nameFilter; 
+
+    public void UpdateState()
+    {
+        StateHasChanged();
+    }
 
     GridSort<Function> sortByColour = GridSort<Function>
         .ByAscending(fn => fn.fnColorValue)
         .ThenAscending(fn => fn.label);
 
+    GridSort<Function> sortByIDNr = GridSort<Function>
+        .ByAscending(fn => int.Parse(fn.IDNr));
+
     IQueryable<Function> FilteredFunctions
     {
         get
         {
-            var result = itemsQueryable;
+            var result = stateContainer.functionList.AsQueryable();
 
             if (!string.IsNullOrEmpty(nameFilter))
             {
@@ -39,13 +67,27 @@
             return result!;
         }
     }
-
+    private string returnColor(string clr)
+    {
+        if (clr.StartsWith("#"))
+        {
+            return clr;
+        }
+        else if (clr != "")
+        {
+            return "#" + uint.Parse(clr).ToString("X6");
+        }
+        else
+        {
+            return "#F0F0F0";
+        }
+    }
+    private string SelectRow(string IDNr)
+    {
+        return (stateContainer.selectedFn == IDNr ? " select-row" : "");
+    }
     private RenderFragment columnTest()
     {
         return@<textarea></textarea>;
-    }
-    protected override void OnInitialized()
-    {
-        itemsQueryable = stateContainer.functionList.AsQueryable();
     }
 }

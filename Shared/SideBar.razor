@@ -664,9 +664,9 @@
                     string[] dictArray = new string[4] { stateContainer.selectedFn, tempNewName, aspect.FunctionIDNr, aspect.Type.Substring(0, 1) };
                     if (tempNewName != "")
                     {
-                        stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]), 
-                            double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]),
-                            int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]));
+                        stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]!), 
+                            double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]!),
+                            int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]!));
                     }
                     hasOrphan = false;
                     aspect.Orphan = "false";
@@ -766,9 +766,9 @@
                 string[] dictArray = new string[4] { itemI.SelectSingleNode("FunctionIDNr")?.InnerText ?? "", tempNewName, stateContainer.selectedFn, tempType.Substring(0, 1) };
                 if (tempNewName != "")
                 {
-                    stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]),
-                        double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]),
-                        int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]));
+                    stateContainer.reSetAspect(dictArray, double.Parse(render[stateContainer.newFnStyle + ":aspectX:O"]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:O"]!),
+                        double.Parse(render[stateContainer.newFnStyle + ":aspectX:" + dictArray[3]]!), double.Parse(render[stateContainer.newFnStyle + ":aspectY:" + dictArray[3]]!),
+                        int.Parse(render[stateContainer.newFnStyle + ":aspect-font-wrap"]!));
                 }
                 itemI.SelectSingleNode("@orphan")!.Value = "false";
                 foreach (var itemIget in stateContainer.outputsList.FindAll(x => x.IDName == tempNewName))
