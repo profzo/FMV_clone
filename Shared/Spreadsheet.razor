@@ -1,48 +1,100 @@
 ﻿@inject StateContainer stateContainer
 @inject IConfiguration render
 <div>
-    <p>
+    <div class="d-inline-flex align-items-center">
         Show:
         <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
+        <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
-    </p>
-    <QuickGrid Items=@FilteredFunctions>
-        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true">
-            <a class="@SelectRow(context.IDNr)">@context.IDNr</a>
+    </div>
+    <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
+        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
+            <a class="@SelectRow(context.IDNr)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.IDNr</a>
         </TemplateColumn>
-        <PropertyColumn Title="IDName" Class="fn-label" Property="@(fn => fn.label)" Sortable="true">
+        <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
             <ColumnOptions>
                 <div class="search-box">
                     <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder="contains..." />
                 </div>
             </ColumnOptions>
-        </PropertyColumn>
+            <ChildContent>
+                <a class="@SelectRow(context.label)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.label</a>
+            </ChildContent>
+        </TemplateColumn>
         @if (showProperties)
         {
             <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
-            <TemplateColumn Title="colour" Class="show-properties" SortBy="@sortByColour">
+            <TemplateColumn Title="Colour" Class="show-properties" SortBy="@sortByColour">
                 <input type="color" value=@returnColor(context.fnColorValue) inert />
             </TemplateColumn>
             <PropertyColumn Title="Has Orphans" Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
             <PropertyColumn Title="Has Input" Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
         }
+        @if (showAspects)
+        {
+            <TemplateColumn Title="O" Class="show-aspects">
+                @foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListO.IDName]</div>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="I" Class="show-aspects">
+            @foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListI.IDName]</div>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="P" Class="show-aspects">
+                @foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListP.IDName]</div>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="R" Class="show-aspects">
+                @foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListR.IDName]</div>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="C" Class="show-aspects">
+                @foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListC.IDName]</div>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="T" Class="show-aspects">
+                @foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == context.IDNr))
+                {
+                    <div>[@GetListT.IDName]</div>
+                }
+            </TemplateColumn>
+        }
         @if (showFMIProfile)
         {
+            <PropertyColumn Title="Fn O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
             <PropertyColumn Title="I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
             <PropertyColumn Title="P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
             <PropertyColumn Title="R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
             <PropertyColumn Title="C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
             <PropertyColumn Title="T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
-            <PropertyColumn Title="Fn" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
         }
     </QuickGrid>
 </div>
 @code {
+    QuickGrid<Function>? thisGrid;
     bool showProperties = true;
+    bool showAspects = false;
     bool showFMIProfile = false;
-    string? nameFilter; 
+    string? nameFilter;
+    string? aspectFilter;
+    [Parameter]
+    public EventCallback refreshParent { get; set; }
 
-    public void UpdateState()
+    public async Task UpdateState()
+    {
+        await  thisGrid!.RefreshDataAsync();
+    }
+    public void InitialState()
     {
         StateHasChanged();
     }
@@ -53,6 +105,9 @@
 
     GridSort<Function> sortByIDNr = GridSort<Function>
         .ByAscending(fn => int.Parse(fn.IDNr));
+
+    GridSort<Function> sortByIDName = GridSort<Function>
+        .ByAscending(fn => fn.label);
 
     IQueryable<Function> FilteredFunctions
     {
@@ -89,5 +144,23 @@
     private RenderFragment columnTest()
     {
         return@<textarea></textarea>;
+    }
+    private void selectGrid(string IDNr, string label)
+    {
+        if (IDNr is not null)
+        {
+            if (stateContainer.selectedFunction is not null)
+            {
+                stateContainer.selectedFunction.fnClass = "fn-point";
+            }
+            if (IDNr != stateContainer.selectedFn)
+            {
+                stateContainer.selectedLabel = "";
+                stateContainer.selectedFn = IDNr;
+                stateContainer.fnName = label;
+                stateContainer.isDisabled = false;
+                refreshParent.InvokeAsync();
+            }
+        }
     }
 }

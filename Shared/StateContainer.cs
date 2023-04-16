@@ -20,6 +20,10 @@ namespace FMV_Standard.Shared
             { 
                 _selectedFn = value;
                 selectedFunction = functionList.Find(x => x.IDNr == selectedFn);
+                if (_selectedFn != "-1")
+                {
+                    selectedFunction!.fnClass = "fn-hover";
+                }
             } 
         }
         public string touchAction { get; set; } = "auto";

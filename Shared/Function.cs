@@ -45,7 +45,7 @@ namespace FMV_Standard.Shared
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
         public bool dragFn { get; set; } = false;
-        public string fnClass { get; set; } = "fn-hover";
+        public string fnClass { get; set; } = "fn-point";
         public string fnStyle
         {
             get { return _fnStyle; }

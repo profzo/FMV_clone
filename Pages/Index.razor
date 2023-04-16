@@ -18,7 +18,7 @@
 <div id="mainWindow" class="main">
     @if (stateContainer.spreadsheetVisible > 0) {
         <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")">
-            <Spreadsheet @ref="spreadsheet" ></Spreadsheet>
+            <Spreadsheet @ref="spreadsheet" refreshParent="refreshParent"></Spreadsheet>
         </div>
     }
     @if (stateContainer.spreadsheetVisible != 2)
@@ -101,12 +101,12 @@
     public bool isNewModel = true;
     protected Spreadsheet? spreadsheet;
 
-    private void refreshParent()
+    private async void refreshParent()
     {
         StateHasChanged();
         if (spreadsheet is not null)
         {
-            spreadsheet.UpdateState();
+            await spreadsheet.UpdateState();
         }
     }
     private void ModalClose(bool state)
@@ -495,12 +495,17 @@
         isNewModel = false;
         stateContainer.fileLoaded = true;
         stateContainer.debugOutput = "";
+        spreadsheet?.InitialState();
     }
-    private void UnSelectTouch(TouchEventArgs e)
+    private async void UnSelectTouch(TouchEventArgs e)
     {
         if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
         {
             stateContainer.defaultFnLabel();
+        }
+        if (stateContainer.selectedFunction is not null)
+        {
+            stateContainer.selectedFunction.fnClass = "fn-point";
         }
         stateContainer.selectedFn = "-1";
         stateContainer.isDisabled = true;
@@ -510,14 +515,18 @@
         StateHasChanged();
         if (spreadsheet is not null)
         {
-            spreadsheet.UpdateState();
+            await spreadsheet.UpdateState();
         }
     }
-    private void UnSelect(MouseEventArgs e)
+    private async void UnSelect(MouseEventArgs e)
     {
         if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
         {
             stateContainer.defaultFnLabel();
+        }
+        if (stateContainer.selectedFunction is not null)
+        {
+            stateContainer.selectedFunction.fnClass = "fn-point";
         }
         stateContainer.selectedFn = "-1";
         stateContainer.isDisabled = true;
@@ -527,7 +536,7 @@
         StateHasChanged();
         if (spreadsheet is not null)
         {
-            spreadsheet.UpdateState();
+            await spreadsheet.UpdateState();
         }
     }
     public async void ClearElement(string elementName)

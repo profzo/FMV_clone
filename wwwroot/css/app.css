@@ -20,7 +20,9 @@ a, .btn-link {
 .bg-light {
     background-color: #F1F3F4 !important;
 }
-
+.fn-point {
+    cursor: pointer;
+}
 .fn-hover {
     cursor: grab;
 }

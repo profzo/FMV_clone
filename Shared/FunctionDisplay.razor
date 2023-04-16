@@ -272,6 +272,10 @@
         {
             stateContainer.defaultFnLabel();
         }
+        if (stateContainer.selectedFunction is not null)
+        {
+            stateContainer.selectedFunction.fnClass = "fn-point";
+        }
         if (function != null)
         {
             if (function.IDNr == stateContainer.selectedFn)
