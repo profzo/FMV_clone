@@ -20,6 +20,7 @@ mono_crash.*
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
+![Rr]elease/net8.0/browser-wasm/publish/
 [Rr]eleases/
 x64/
 x86/
@@ -28,11 +29,12 @@ x86/
 [Aa][Rr][Mm]64/
 bld/
 [Bb]in/
+![Bb]in/[Rr]elease/net8.0/browser-wasm/publish/
 [Oo]bj/
 [Oo]ut/
 [Ll]og/
 [Ll]ogs/
-# !bin/Release/net8.0/browser-wasm/publish/
+# ![Bb]in/[Rr]elease/net8.0/browser-wasm/publish/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -178,8 +180,7 @@ DocProject/Help/Html2
 DocProject/Help/html
 
 # Click-Once directory
-publish/
-!bin/Release/net8.0/browser-wasm/publish/
+# publish/
 
 # Publish Web Output
 *.[Pp]ublish.xml
