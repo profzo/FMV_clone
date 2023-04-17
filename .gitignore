@@ -179,6 +179,7 @@ DocProject/Help/html
 
 # Click-Once directory
 publish/
+!bin/Release/net8.0/browser-wasm/publish
 
 # Publish Web Output
 *.[Pp]ublish.xml
