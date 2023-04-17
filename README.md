@@ -5,6 +5,8 @@ The **FMI-Interpreter** branch of this project is in active development to add t
 
 While under development, this private repository and pre-release version of the FMV/FMI is available as a sponsorship tier.
 
+A working version of the latest test build is available here: https://rpet.zerprize.co.nz
+
     FMV - FRAM Model Visualiser
     Copyright © 2021 ZERPRIZE LIMITED
 
