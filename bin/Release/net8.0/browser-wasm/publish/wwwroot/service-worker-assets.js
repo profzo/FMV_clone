@@ -5,7 +5,7 @@
       "url": "FMV_Standard.styles.css"
     },
     {
-      "hash": "sha256-Hv+8pu72TLf+UBirFSRovwR3JQhjWOijrA+csOH+Hvg=",
+      "hash": "sha256-903Hf2zYLguvE6RTN\/0PkYs4DI273Gg7YlzzV4\/nH2Y=",
       "url": "css\/app.css"
     },
     {
@@ -113,7 +113,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-gHGM5d3kSWNkZTYdPugDMKGYlMA9hfc5+JKKVHwic4c=",
+      "hash": "sha256-RUx4AT0\/95\/3NG0n872Ae02ZLmIYo6TRYJqPWO1pNk4=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-tM+GFEU6zLVB6DEbJ9vUTZdec0AGnz3uMskaKPt+wqA=",
+      "hash": "sha256-CMDS53EuXi6hWfWRY85+Fon2S8ZGgiJnZxcTb2BNfhg=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -337,5 +337,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "SwP1s36M"
+  "version": "L4Usm966"
 };
