@@ -1,11 +1,13 @@
 ﻿@inject StateContainer stateContainer
+@inject IJSRuntime JSRuntime
 @inject IConfiguration render
 <div>
-    <div class="d-inline-flex align-items-center">
+    <div class="d-inline-flex align-items-center mb-2">
         Show:
         <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
         <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
+        <button class="btn btn-menu oi oi-file ml-2" title="Save TSV" @onclick=saveSpreadsheet></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
@@ -25,44 +27,51 @@
         {
             <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
             <TemplateColumn Title="Colour" Class="show-properties" SortBy="@sortByColour">
-                <input type="color" value=@returnColor(context.fnColorValue) inert />
+                <input type="color" value=@returnColor(context.fnColorValue, false) inert />
             </TemplateColumn>
             <PropertyColumn Title="Has Orphans" Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
             <PropertyColumn Title="Has Input" Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
         }
         @if (showAspects)
         {
-            <TemplateColumn Title="O" Class="show-aspects">
-                @foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == context.IDNr))
-                {
-                    <div>[@GetListO.IDName]</div>
-                }
+            <TemplateColumn Title="Output" Class="show-aspects search">
+                <ColumnOptions>
+                    <div class="search-box">
+                        <input type="search" autofocus @bind="aspectFilter" @bind:event="oninput" placeholder="contains..." />
+                    </div>
+                </ColumnOptions>
+                <ChildContent>
+                    @foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == context.IDNr))
+                    {
+                        <div>[@GetListO.IDName]</div>
+                    }
+                </ChildContent>
             </TemplateColumn>
-            <TemplateColumn Title="I" Class="show-aspects">
+            <TemplateColumn Title="Input" Class="show-aspects">
             @foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListI.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="P" Class="show-aspects">
+            <TemplateColumn Title="Precondition" Class="show-aspects">
                 @foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListP.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="R" Class="show-aspects">
+            <TemplateColumn Title="Resource" Class="show-aspects">
                 @foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListR.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="C" Class="show-aspects">
+            <TemplateColumn Title="Control" Class="show-aspects">
                 @foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListC.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="T" Class="show-aspects">
+            <TemplateColumn Title="Time" Class="show-aspects">
                 @foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListT.IDName]</div>
@@ -71,70 +80,83 @@
         }
         @if (showFMIProfile)
         {
-            <PropertyColumn Title="Fn O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
-            <PropertyColumn Title="I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
-            <PropertyColumn Title="P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
-            <PropertyColumn Title="R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
-            <PropertyColumn Title="C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
-            <PropertyColumn Title="T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
+            <PropertyColumn Title="p O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
+            <PropertyColumn Title="p I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
+            <PropertyColumn Title="p P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
+            <PropertyColumn Title="p R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
+            <PropertyColumn Title="p C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
+            <PropertyColumn Title="p T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
         }
     </QuickGrid>
 </div>
 @code {
-    QuickGrid<Function>? thisGrid;
-    bool showProperties = true;
-    bool showAspects = false;
-    bool showFMIProfile = false;
-    string? nameFilter;
-    string? aspectFilter;
-    [Parameter]
-    public EventCallback refreshParent { get; set; }
+        QuickGrid<Function>? thisGrid;
+        bool showProperties = true;
+        bool showAspects = false;
+        bool showFMIProfile = false;
+        string? nameFilter;
+        string? aspectFilter;
+        [Parameter]
+        public EventCallback refreshParent { get; set; }
 
-    public async Task UpdateState()
-    {
-        await  thisGrid!.RefreshDataAsync();
-    }
-    public void InitialState()
-    {
-        StateHasChanged();
-    }
-
-    GridSort<Function> sortByColour = GridSort<Function>
-        .ByAscending(fn => fn.fnColorValue)
-        .ThenAscending(fn => fn.label);
-
-    GridSort<Function> sortByIDNr = GridSort<Function>
-        .ByAscending(fn => int.Parse(fn.IDNr));
-
-    GridSort<Function> sortByIDName = GridSort<Function>
-        .ByAscending(fn => fn.label);
-
-    IQueryable<Function> FilteredFunctions
-    {
-        get
+        public async Task UpdateState()
         {
-            var result = stateContainer.functionList.AsQueryable();
+            await  thisGrid!.RefreshDataAsync();
+        }
+        public void InitialState()
+        {
+            StateHasChanged();
+        }
 
-            if (!string.IsNullOrEmpty(nameFilter))
-            {
-                result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
+        GridSort<Function> sortByColour = GridSort<Function>
+            .ByAscending(fn => fn.fnColorValue)
+            .ThenAscending(fn => fn.label);
+
+        GridSort<Function> sortByIDNr = GridSort<Function>
+            .ByAscending(fn => int.Parse(fn.IDNr));
+
+        GridSort<Function> sortByIDName = GridSort<Function>
+            .ByAscending(fn => fn.label);
+
+        IQueryable<Function> FilteredFunctions
+    {
+            get
+    {
+                var result = stateContainer.functionList.AsQueryable();
+
+                if (!string.IsNullOrEmpty(nameFilter))
+                {
+                    result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
+                }
+                if (!string.IsNullOrEmpty(aspectFilter))
+                {
+                    result = result!.Where(fn => stateContainer.outputsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
+                        || stateContainer.aspectsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
+                    );
+                }
+                return result!;
             }
-            return result!;
         }
-    }
-    private string returnColor(string clr)
-    {
-        if (clr.StartsWith("#"))
+        private string returnColor(string clr, bool blank)
         {
-            return clr;
-        }
-        else if (clr != "")
-        {
-            return "#" + uint.Parse(clr).ToString("X6");
-        }
-        else
-        {
-            return "#F0F0F0";
+            if (clr.StartsWith("#"))
+            {
+                return clr;
+            }
+            else if (clr != "")
+            {
+                return "#" + uint.Parse(clr).ToString("X6");
+            }
+            else
+            {
+                if (blank)
+                {
+                    return "";
+                } 
+                else
+                {
+                    return "#F0F0F0";
+                }
         }
     }
     private string SelectRow(string IDNr)
@@ -162,5 +184,84 @@
                 refreshParent.InvokeAsync();
             }
         }
+    }
+    private async void saveSpreadsheet()
+    {
+        string saveTsv = "IDNr\tIDName";
+        if (showProperties)
+        {
+            saveTsv += "\tFunctionType\tColour\tHas Orphans\tHas Input";
+        }
+        if (showAspects)
+        {
+            saveTsv += "\tO\tI\tP\tR\tC\tT";
+        }
+        if (showFMIProfile)
+        {
+            saveTsv += "\tp O\tp I\tp P\tp R\tp C\tp T";
+        }
+        foreach (var fn in FilteredFunctions)
+        {
+            saveTsv += "\n" + fn.IDNr + "\t" + fn.label;
+            if (showProperties)
+            {
+                saveTsv += "\t" + fn.FunctionType + "\t" + returnColor(fn.fnColorValue, true) + "\t" + Convert.ToString(fn.orphans, 2) +"\t" + fn.isInput;
+            }
+            if (showAspects)
+            {
+                saveTsv += "\t\"";
+                var newA = "[";
+                foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListO.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"\t\"";
+                newA = "[";
+                foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListI.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"\t\"";
+                newA = "[";
+                foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListP.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"\t\"";
+                newA = "[";
+                foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListR.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"\t\"";
+                newA = "[";
+                foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListC.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"\t\"";
+                newA = "[";
+                foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == fn.IDNr))
+                {
+                    saveTsv += newA + GetListT.IDName + "]";
+                    newA = "\n[";
+                }
+                saveTsv += "\"";
+            }
+            if (showFMIProfile)
+            {
+                saveTsv += "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT;
+            }
+        }
+        await JSRuntime.InvokeAsync<object>(
+            "FileSaveAs",
+            stateContainer.fileName.Replace(".xfmv",".tsv"),
+            saveTsv
+        );
     }
 }
