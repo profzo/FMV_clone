@@ -33,6 +33,7 @@ bld/
 [Ll]og/
 [Ll]ogs/
 [Bb]in/[Rr]elease/net*/*.*
+[Bb]in/[Rr]elease/net*/wwwroot
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
