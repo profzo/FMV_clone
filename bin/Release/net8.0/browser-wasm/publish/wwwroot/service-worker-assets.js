@@ -1,0 +1,341 @@
+﻿self.assetsManifest = {
+  "assets": [
+    {
+      "hash": "sha256-6ZcuUAbahokPiWMzNTasoI+2NVyh+SKp+ofIeZ6zrqA=",
+      "url": "FMV_Standard.styles.css"
+    },
+    {
+      "hash": "sha256-Hv+8pu72TLf+UBirFSRovwR3JQhjWOijrA+csOH+Hvg=",
+      "url": "css\/app.css"
+    },
+    {
+      "hash": "sha256-rldnE7wZYJj3Q43t5v8fg1ojKRwyt0Wtfm+224CacZs=",
+      "url": "css\/bootstrap\/bootstrap.min.css"
+    },
+    {
+      "hash": "sha256-xMZ0SaSBYZSHVjFdZTAT\/IjRExRIxSriWcJLcA9nkj0=",
+      "url": "css\/bootstrap\/bootstrap.min.css.map"
+    },
+    {
+      "hash": "sha256-BJ\/G+e+y7bQdrYkS2RBTyNfBHpA9IuGaPmf9htub5MQ=",
+      "url": "css\/open-iconic\/font\/css\/open-iconic-bootstrap.min.css"
+    },
+    {
+      "hash": "sha256-OK3poGPgzKI2NzNgP07XMbJa3Dz6USoUh\/chSkSvQpc=",
+      "url": "css\/open-iconic\/font\/fonts\/open-iconic.eot"
+    },
+    {
+      "hash": "sha256-sDUtuZAEzWZyv\/U1xl\/9D3ehyU69JE+FvAcu5HQ+\/a0=",
+      "url": "css\/open-iconic\/font\/fonts\/open-iconic.otf"
+    },
+    {
+      "hash": "sha256-+P1oQ5jPzOVJGC52E1oxGXIXxxCyMlqy6A9cNxGYzVk=",
+      "url": "css\/open-iconic\/font\/fonts\/open-iconic.svg"
+    },
+    {
+      "hash": "sha256-p+RP8CV3vRK1YbIkNzq3rPo1jyETPnR07ULb+HVYL8w=",
+      "url": "css\/open-iconic\/font\/fonts\/open-iconic.ttf"
+    },
+    {
+      "hash": "sha256-cZPqVlRJfSNW0KaQ4+UPOXZ\/v\/QzXlejRDwUNdZIofI=",
+      "url": "css\/open-iconic\/font\/fonts\/open-iconic.woff"
+    },
+    {
+      "hash": "sha256-jA4J4h\/k76zVxbFKEaWwFKJccmO0voOQ1DbUW+5YNlI=",
+      "url": "css\/open-iconic\/FONT-LICENSE"
+    },
+    {
+      "hash": "sha256-aF5g\/izareSj02F3MPSoTGNbcMBl9nmZKDe04zjU\/ss=",
+      "url": "css\/open-iconic\/ICON-LICENSE"
+    },
+    {
+      "hash": "sha256-p\/oxU91iBE+uaDr3kYOyZPuulf4YcPAMNIz6PRA\/tb0=",
+      "url": "css\/open-iconic\/README.md"
+    },
+    {
+      "hash": "sha256-TXk5L\/b3s4MOytTr3uQ5QsSdTse+Hq5MleuaeCw5yvk=",
+      "url": "favicon.ico"
+    },
+    {
+      "hash": "sha256-hOPqbqRdrauiUWNUDl7wW8gyLeU\/y2gC\/UszBpRLiVg=",
+      "url": "favicon.png"
+    },
+    {
+      "hash": "sha256-I4j9DzBAZ0HXcLhzO55lx4em9zNjeUQ5EBuKpfEdiyg=",
+      "url": "FRAM_192.png"
+    },
+    {
+      "hash": "sha256-K8UrtNr9gyFZ5dTvZ0TibrFgLzcOqnYlJ2jFvG\/FqYk=",
+      "url": "FRAM_512.png"
+    },
+    {
+      "hash": "sha256-0a0cf41fW9elIDLvxAjM9lGHvarIATjHklz\/eCoGaew=",
+      "url": "index.html"
+    },
+    {
+      "hash": "sha256-0iK4rMG+1ZzC4jxbqAR1UOgbeXdVY+oXbaIEcS\/QBY4=",
+      "url": "manifest.json"
+    },
+    {
+      "hash": "sha256-cuNc8LILYb0f+TTzTPlDdfo4TICjEwUikJdUeg+oqsY=",
+      "url": "renderoptions.json"
+    },
+    {
+      "hash": "sha256-CQxZTQ2688RljSzPEh3a537++UcmNfmUPXhPkRK16Is=",
+      "url": "SaveFile.js"
+    },
+    {
+      "hash": "sha256-Gy5cAl4yCgI8EJHqYSubw+NWn+ipkuRZMbFLFZfvuhA=",
+      "url": "_framework\/blazor.webassembly.js"
+    },
+    {
+      "hash": "sha256-qa0R3RGwlIGzmR1EWFM91NBiaLeeJ21uXEYozMuP41o=",
+      "url": "_framework\/dotnet.8.0.0-preview.3.23174.8.6svik102py.js"
+    },
+    {
+      "hash": "sha256-OOrcRffPblAAOlFm6tMn4Foo4JjZs6CWVtP4wZR0D8Y=",
+      "url": "_framework\/dotnet.wasm"
+    },
+    {
+      "hash": "sha256-tO5O5YzMTVSaKBboxAqezOQL9ewmupzV2JrB5Rkc8a4=",
+      "url": "_framework\/icudt.dat"
+    },
+    {
+      "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
+      "url": "_framework\/icudt_CJK.dat"
+    },
+    {
+      "hash": "sha256-8fItetYY8kQ0ww6oxwTLiT3oXlBwHKumbeP2pRF4yTc=",
+      "url": "_framework\/icudt_EFIGS.dat"
+    },
+    {
+      "hash": "sha256-L7sV7NEYP37\/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs=",
+      "url": "_framework\/icudt_no_CJK.dat"
+    },
+    {
+      "hash": "sha256-gHGM5d3kSWNkZTYdPugDMKGYlMA9hfc5+JKKVHwic4c=",
+      "url": "_framework\/blazor.boot.json"
+    },
+    {
+      "hash": "sha256-eXVgTw72kEn74FZgDQbLtvAmXbiZDSj5gzUnxVmwowQ=",
+      "url": "_framework\/Blazored.LocalStorage.dll"
+    },
+    {
+      "hash": "sha256-tM+GFEU6zLVB6DEbJ9vUTZdec0AGnz3uMskaKPt+wqA=",
+      "url": "_framework\/FMV_Standard.dll"
+    },
+    {
+      "hash": "sha256-YxTAcAEtSFZouMB6kt\/HL55GLA4issjSXrttc2ThhMo=",
+      "url": "_framework\/Microsoft.AspNetCore.Authorization.dll"
+    },
+    {
+      "hash": "sha256-Z3VjtR3h14hlrYUIICUEAqRdoqgCA0h1WwV\/NxK9g0c=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.Authorization.dll"
+    },
+    {
+      "hash": "sha256-Ww15iMfhnTLEgziPjQJPLIgdzkGlp8ilL3KnX5YVCiw=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.dll"
+    },
+    {
+      "hash": "sha256-6Nt0zglbqqKZI9iUBZFmi4AuhxsyfLHM04DAHAWbcaQ=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.QuickGrid.dll"
+    },
+    {
+      "hash": "sha256-LAExkqDjpg7ugEZk5c6rTc4w0VxV3+qtaLGAwoxbugg=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.Web.dll"
+    },
+    {
+      "hash": "sha256-fKnudfD2ppP6+b8fIa9srbtdVY7Zm2fhc+zWayH9MfQ=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.WebAssembly.Authentication.dll"
+    },
+    {
+      "hash": "sha256-7Zawvqnk\/X35snrEYX3\/DKvPW3+l9BZ21rvzqULt47w=",
+      "url": "_framework\/Microsoft.AspNetCore.Components.WebAssembly.dll"
+    },
+    {
+      "hash": "sha256-jVE5aA3PZNyX9KM89myx4EZ7Hmj10imb+PN6X5uOKn4=",
+      "url": "_framework\/Microsoft.AspNetCore.Metadata.dll"
+    },
+    {
+      "hash": "sha256-WjTOe57mMy\/bRJd9GZtDT02Jdftj51lvozKjfhkAZCc=",
+      "url": "_framework\/Microsoft.Authentication.WebAssembly.Msal.dll"
+    },
+    {
+      "hash": "sha256-9JJRSHXYBfgbaOGTZ9x2HR4maYm3ZCJ\/reftQ9wcPUc=",
+      "url": "_framework\/Microsoft.Extensions.Configuration.Abstractions.dll"
+    },
+    {
+      "hash": "sha256-IPBEOunsatWv1Lskh3eSbAwlSIBt9RGzDKvwTv7gF7s=",
+      "url": "_framework\/Microsoft.Extensions.Configuration.Binder.dll"
+    },
+    {
+      "hash": "sha256-bAP4YR60FVdbJXnbJC5zWBYWXJD1FDvuej1H2e2bgnI=",
+      "url": "_framework\/Microsoft.Extensions.Configuration.dll"
+    },
+    {
+      "hash": "sha256-EV6hQMTC4dcJCoHHlL0+GCpPtqyw2ENJq7semWV60PU=",
+      "url": "_framework\/Microsoft.Extensions.Configuration.Json.dll"
+    },
+    {
+      "hash": "sha256-npdB8JWRzp5XBHyNYnKJF4GPBBMgljiz7qp+I13RDiI=",
+      "url": "_framework\/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+    },
+    {
+      "hash": "sha256-q6Kg1FYiuQrMtQiqGpdrmcf4KK4ZZHV2p5l52cL8vLM=",
+      "url": "_framework\/Microsoft.Extensions.DependencyInjection.dll"
+    },
+    {
+      "hash": "sha256-3uXX0ObI8mSHcW+69TWGhADlxBuVDkqFMpUr9tTSSho=",
+      "url": "_framework\/Microsoft.Extensions.Logging.Abstractions.dll"
+    },
+    {
+      "hash": "sha256-qIeEynGYgu0bQl\/O9kM6ndGoywW9gZpyhqOeAOxRbRQ=",
+      "url": "_framework\/Microsoft.Extensions.Logging.dll"
+    },
+    {
+      "hash": "sha256-USJwy45QSrhaxdo6OjiSznS0DZObK4Ve1+1k\/U0+K0Y=",
+      "url": "_framework\/Microsoft.Extensions.Options.dll"
+    },
+    {
+      "hash": "sha256-TFhZ\/KS5H\/yqEvSNM8xSG1A6kUIlAfpjtt95Z0O2byk=",
+      "url": "_framework\/Microsoft.Extensions.Primitives.dll"
+    },
+    {
+      "hash": "sha256-Sy3YA2VLtCe\/nS1WyAdwq7SckDCMHsrabIDjQwy0uOg=",
+      "url": "_framework\/Microsoft.JSInterop.dll"
+    },
+    {
+      "hash": "sha256-MhPHr2YTeQq3Sa3iyl5EfmEC1ejCK8V+zp94umZ5uy8=",
+      "url": "_framework\/Microsoft.JSInterop.WebAssembly.dll"
+    },
+    {
+      "hash": "sha256-Avzpuy6S1p3Obc186hLuNW8rTt0AxU9BiSkpjRlZZFY=",
+      "url": "_framework\/System.Collections.Concurrent.dll"
+    },
+    {
+      "hash": "sha256-YfubYrsgQf3s6xqLscyQ18rlx3FsjSrP+Y6e8FFWUUY=",
+      "url": "_framework\/System.Collections.dll"
+    },
+    {
+      "hash": "sha256-meh3vW7ZyQky\/PcFG8ekzq5poSJkxgJKYDKnTJ6BwNU=",
+      "url": "_framework\/System.Collections.NonGeneric.dll"
+    },
+    {
+      "hash": "sha256-s3jev3elFJXR+omjDk7DDvqjCjqK\/aXSUuqQaNtP0Ys=",
+      "url": "_framework\/System.Collections.Specialized.dll"
+    },
+    {
+      "hash": "sha256-s9JAvvsUKXtTDWpdVASFQxBcdEj9mdVcpdp5uwztAlg=",
+      "url": "_framework\/System.ComponentModel.dll"
+    },
+    {
+      "hash": "sha256-qSa6o8irjqUr6bapOEQgE7uqfljzl4lkBrF9mMKm8MU=",
+      "url": "_framework\/System.ComponentModel.Primitives.dll"
+    },
+    {
+      "hash": "sha256-MSXtXxuTm5LSZMBm3Q0fev+R2WO1Qa4WyJPSMtAkdlU=",
+      "url": "_framework\/System.ComponentModel.TypeConverter.dll"
+    },
+    {
+      "hash": "sha256-4UTVZlC2Y2c8TRCrrisNa9ikjsd6Cuu1StAJPXQwriw=",
+      "url": "_framework\/System.Console.dll"
+    },
+    {
+      "hash": "sha256-2QCR9+N27UdskZX8hn8oATWERjzEgSpU+x2VazUQUok=",
+      "url": "_framework\/System.dll"
+    },
+    {
+      "hash": "sha256-RhFK4zGTSIUbRFBQCJs900G8gbtpZLglnaeIlnIYpK4=",
+      "url": "_framework\/System.Linq.dll"
+    },
+    {
+      "hash": "sha256-5xsA6VZDUepAM0Le8oCrbSwBFBKfXQpft3mc62rLLBk=",
+      "url": "_framework\/System.Linq.Expressions.dll"
+    },
+    {
+      "hash": "sha256-TuAVhHzvIiPnntQ6zxHU3HXQvdwgmppblpwyykk1dFk=",
+      "url": "_framework\/System.Linq.Queryable.dll"
+    },
+    {
+      "hash": "sha256-CAaKsodkG11rEn2meOhxa5GXgzyqIKXb0\/mg8FKctmU=",
+      "url": "_framework\/System.Memory.dll"
+    },
+    {
+      "hash": "sha256-ATU9eqPuGbd8K1PLrPC9+0Y+9MjkIDFLSGgYmtIxKcs=",
+      "url": "_framework\/System.Net.Http.dll"
+    },
+    {
+      "hash": "sha256-KelI77aRVgtfS4tmF+RkZhb+kgtuU9TVIatjwVXOBKY=",
+      "url": "_framework\/System.Net.Primitives.dll"
+    },
+    {
+      "hash": "sha256-rHGMLquhX\/NG\/FTqC5CMpGpzMw9IBxfR\/nTOn1+gBOc=",
+      "url": "_framework\/System.ObjectModel.dll"
+    },
+    {
+      "hash": "sha256-VOkOgZorEIjQcxsbCiH6iK\/BDYBu+N03gQa6W3nPU7k=",
+      "url": "_framework\/System.Private.CoreLib.dll"
+    },
+    {
+      "hash": "sha256-RaUx3++6cnPBYaoBmV3NakW4fUrdVcHlG3AqE3T9qQM=",
+      "url": "_framework\/System.Private.Uri.dll"
+    },
+    {
+      "hash": "sha256-QttTqk6LEgnr+KLIKJqJp6Hqkl8gzWkBSEdvBqmy0uI=",
+      "url": "_framework\/System.Private.Xml.dll"
+    },
+    {
+      "hash": "sha256-h\/pVk+ouf+ODA\/jI\/U\/ixgGzVBTbTpqzHs5k5x4oGcY=",
+      "url": "_framework\/System.Runtime.dll"
+    },
+    {
+      "hash": "sha256-iaCby7Bckw3LMfQ664WU0KjydSwAivZH3HJ+9sXRpBU=",
+      "url": "_framework\/System.Runtime.InteropServices.JavaScript.dll"
+    },
+    {
+      "hash": "sha256-X+aIKjHDyg+wOUSg8gCoeXmgDA+R3P68uhjAexgLM84=",
+      "url": "_framework\/System.Security.Claims.dll"
+    },
+    {
+      "hash": "sha256-LFjVsNarfC1OLuZNugpIgy5njCE\/l5VM\/\/YGLyriNLk=",
+      "url": "_framework\/System.Text.Encodings.Web.dll"
+    },
+    {
+      "hash": "sha256-Gll\/CHgH4ey3gyOypz2KIMlgB+y+whyDsy9yAKX1MoQ=",
+      "url": "_framework\/System.Text.Json.dll"
+    },
+    {
+      "hash": "sha256-ijWKDmEG3J3+UVdvi1woHZLA\/Zgc2Zotz6L1kUhznbk=",
+      "url": "_framework\/System.Text.RegularExpressions.dll"
+    },
+    {
+      "hash": "sha256-KhX4v\/9Uhv3zldRHU581E0NQTG7rhW1+OiriB7dsD3Q=",
+      "url": "_framework\/System.Threading.dll"
+    },
+    {
+      "hash": "sha256-UizA7ULlD45b432cmApX5EzRFZhXFmXNkTVhsiF8r4I=",
+      "url": "_framework\/System.Xml.ReaderWriter.dll"
+    },
+    {
+      "hash": "sha256-NlJM6Z5Tmuyxz+yPA7ki1T1KhZQPZhd9rHgHLMtp1mw=",
+      "url": "appsettings.json"
+    },
+    {
+      "hash": "sha256-Nuu0BHvGBlwN6c5FSVjV9yxX0YPfwg3ufdOucRJCOz0=",
+      "url": "_content\/Microsoft.AspNetCore.Components.QuickGrid\/Microsoft.AspNetCore.Components.QuickGrid.bundle.scp.css"
+    },
+    {
+      "hash": "sha256-tnamWuQ2F5I2J8hbtBt4\/9i8Mb2y2o+9Tepj5tUrSdU=",
+      "url": "_content\/Microsoft.AspNetCore.Components.QuickGrid\/QuickGrid.razor.js"
+    },
+    {
+      "hash": "sha256-szYZJI0jDnC2SUYHJHWR1zxzQ1bKw3G12Sq28LOGpCw=",
+      "url": "_content\/Microsoft.AspNetCore.Components.WebAssembly.Authentication\/AuthenticationService.js"
+    },
+    {
+      "hash": "sha256-q6k3Homlk\/5KnIn76OWaqHeqmgXzionyE1z9YbeKLdU=",
+      "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
+    }
+  ],
+  "version": "SwP1s36M"
+};

@@ -1,0 +1,93 @@
+@import '_content/Microsoft.AspNetCore.Components.QuickGrid/Microsoft.AspNetCore.Components.QuickGrid.bundle.scp.css';
+
+/* /Shared/Spreadsheet.razor.rz.scp.css */
+/* Sticky header while scrolling */
+[b-tifxa2lk9s] thead {
+    position: sticky;
+    top: 0;
+    background-color: rgb(180, 187, 195);
+    z-index: 1;
+}
+    [b-tifxa2lk9s] thead .show-properties {
+        background-color: rgb(253, 168, 112, 0.75);
+    }
+    [b-tifxa2lk9s] thead .show-aspects {
+        background-color: rgb(154, 224, 140, 0.75);
+    }
+    [b-tifxa2lk9s] thead .show-fmiprofile {
+        background-color: rgb(141, 180, 226, 0.75);
+    }
+[b-tifxa2lk9s] tbody {
+    border: thin solid grey;
+}
+/* Assign default width to Function label column 
+::deep thead .fn-label {
+    width: 20rem;
+}*/
+/* Stop Function label text from wrapping, and truncate with ellipsis 
+::deep tbody .fn-label {
+    white-space: normal;
+    overflow: visible;
+    max-width: 0;
+}*/
+[b-tifxa2lk9s] .col-title-text {
+    font-weight: bold;
+}
+[b-tifxa2lk9s] th {
+    font-weight: normal;
+    border: thin solid grey;
+    padding-left: 0.25rem;
+}
+[b-tifxa2lk9s] td {
+    border-right: thin solid grey;
+    padding-left: 0.25rem;
+}
+/* Stop the last page from collapsing to the number of rows on it */
+[b-tifxa2lk9s] tr {
+    height: 1.8rem;
+}
+/* Subtle stripe effect */
+[b-tifxa2lk9s] tr:nth-child(even) {
+    background: rgb(180, 200, 226, 0.40);
+}
+    [b-tifxa2lk9s] tr:has(.select-row) {
+        background: rgb(255, 216, 0, 0.75);
+    }
+/* Magnifying glass */
+[b-tifxa2lk9s] .search .col-options-button {
+    margin-right: 0.25rem;
+}
+.search-box input[b-tifxa2lk9s] {
+    border: thin solid grey;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+    .search-box input:focus[b-tifxa2lk9s] {
+        outline: none;
+    }
+label[b-tifxa2lk9s] {
+    gap: 0.5rem;
+    border: 1px solid #F1F3F4;
+    padding: 0.1rem 0.75rem;
+    margin-left: 0.5rem;
+    margin-bottom: 0;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0,0,0,0.04);
+    cursor: pointer;
+}
+    label:hover[b-tifxa2lk9s] {
+        border: 1px solid dimgrey;
+    }
+.show-properties[b-tifxa2lk9s] {
+    background: rgb(253, 168, 112, 0.75);
+}
+.show-aspects[b-tifxa2lk9s] {
+    background: rgb(154, 224, 140, 0.75);
+}
+.show-fmiprofile[b-tifxa2lk9s] {
+    background: rgb(141, 180, 226, 0.75);
+}
+a[b-tifxa2lk9s] {
+    cursor: pointer;
+}
