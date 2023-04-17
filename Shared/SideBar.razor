@@ -21,7 +21,14 @@
             </div>
         </div>
         <div class="d-flex pt-2">
-            <button id="newOButton" class="btn btn-menu btn-textp" title="Output" tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
+            <div class="d-flex flex-column align-items-center">
+                <button id="newOButton" class="btn btn-menu btn-textp" title="Output" tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
+                <AuthorizeView>
+                    <Authorized>
+                        <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() value=@showFnProfile() disabled=@disableFnProfile() @onclick="@((e) => changeFnProfile("Fn"))"></input>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
             @if (stateContainer.selectedFn != "-1")
             {
                 GetNodesO = stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == stateContainer.selectedFn);
@@ -285,6 +292,10 @@
             }
         }
     }
+    private void changeFnProfile(string type)
+    {
+
+    }
     private void changeProfile(string type)
     {
         if (stateContainer.selectedFunction is not null)
@@ -314,7 +325,7 @@
                 case "Any":
                     if (type == "I")
                     {
-                        getProfile = "All";
+                        getProfile = "";
                     }
                     else
                     {
@@ -322,11 +333,11 @@
                     } 
                     break;
                 case "None":
-                    getProfile = "All"; break;
+                    getProfile = ""; break;
                 case "":
                     getProfile = "All"; break;
                 default:
-                    getProfile = "All"; break;
+                    getProfile = ""; break;
             }
             switch (type)
             {
@@ -365,6 +376,36 @@
     {
         return "FMI Profile" + System.Environment.NewLine + "∀ = All" + System.Environment.NewLine + "∃ = Any";
     }
+    private string profileFnTooltip()
+    {
+        return "FMI Profile" + System.Environment.NewLine + "0 = Initial only" + System.Environment.NewLine + "Integer N = Every Nth Cycle" + System.Environment.NewLine + "0<p<1 = Random Probability p()";
+    }
+    private bool disableFnProfile()
+    {
+        var returnFnDisabled = true;
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction is not null)
+        {
+            //if (stateContainer.selectedFunction.fmiType == "Entry")
+            if (stateContainer.selectedFunction.profileFn != "")
+            {
+                returnFnDisabled = false;
+            }
+        }
+        return returnFnDisabled;
+    }
+    private string showFnProfile()
+    {
+        var returnFnP = "";
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction is not null)
+        {
+            //if (stateContainer.selectedFunction.fmiType == "Entry")
+            if (stateContainer.selectedFunction.profileFn != "")
+            {
+                returnFnP = stateContainer.selectedFunction.profileFn;
+            }
+        }
+        return returnFnP;
+    }
     RenderFragment showProfile(string type)
     {
         if (stateContainer.selectedFunction is not null)
@@ -372,8 +413,6 @@
             var getProfile = "";
             switch (type)
             {
-                case "Fn":
-                    getProfile = stateContainer.selectedFunction.profileFn; break;
                 case "I":
                     getProfile = stateContainer.selectedFunction.profileI; break;
                 case "P":

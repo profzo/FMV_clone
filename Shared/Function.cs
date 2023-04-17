@@ -36,6 +36,7 @@ namespace FMV_Standard.Shared
         public string fnColorValue { get; set; }
         public double x { get; set; }
         public double y { get; set; }
+        public string fmiType { get; set; } = "";
         public string profileFn { get; set; }
         public string profileI { get; set; }
         public string profileP { get; set; }
