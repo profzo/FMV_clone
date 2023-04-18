@@ -7,8 +7,8 @@
         <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
         <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
-        <button class="btn btn-menu oi oi-file ml-2" title="Save data as TSV" @onclick=saveSpreadsheet></button>
-        <button class="btn btn-menu oi oi-document ml-2" title="Save detail as TSV" @onclick=saveCouplings></button>
+        <button class="btn btn-menu oi oi-file ml-2" title="Save Functions as TSV" @onclick=saveSpreadsheet></button>
+        <button class="btn btn-menu oi oi-document ml-2" title="Save Couplings as TSV" @onclick=saveCouplings></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >

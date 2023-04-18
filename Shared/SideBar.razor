@@ -25,7 +25,7 @@
                 <button id="newOButton" class="btn btn-menu btn-textp" title="Output" tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
                 <AuthorizeView>
                     <Authorized>
-                        <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() value=@showFnProfile() disabled=@disableFnProfile() @onclick="@((e) => changeFnProfile("Fn"))"></input>
+                        <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() value=@showFnProfile() disabled=@disableFnProfile() @onchange="@((e) => changeFnProfile(e, "Fn"))"></input>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -292,14 +292,21 @@
             }
         }
     }
-    private void changeFnProfile(string type)
+    private void changeFnProfile(ChangeEventArgs e, string type)
     {
-
+        if (stateContainer.selectedFunction is not null)
+        {
+            stateContainer.updateUndo();
+            var tempFnProfile = e.Value?.ToString() ?? "";
+            stateContainer.selectedFunction.profileFn = tempFnProfile;
+            stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + stateContainer.selectedFn + "]/@profileFn")!.InnerText = tempFnProfile;
+        }
     }
     private void changeProfile(string type)
     {
         if (stateContainer.selectedFunction is not null)
         {
+            stateContainer.updateUndo();
             var getProfile = "";
             switch (type)
             {
@@ -386,7 +393,7 @@
         if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction is not null)
         {
             //if (stateContainer.selectedFunction.fmiType == "Entry")
-            if (stateContainer.selectedFunction.profileFn != "")
+            if (true)
             {
                 returnFnDisabled = false;
             }
