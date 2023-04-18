@@ -7,7 +7,8 @@
         <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
         <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
-        <button class="btn btn-menu oi oi-file ml-2" title="Save TSV" @onclick=saveSpreadsheet></button>
+        <button class="btn btn-menu oi oi-file ml-2" title="Save data as TSV" @onclick=saveSpreadsheet></button>
+        <button class="btn btn-menu oi oi-document ml-2" title="Save detail as TSV" @onclick=saveCouplings></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
@@ -90,73 +91,73 @@
     </QuickGrid>
 </div>
 @code {
-        QuickGrid<Function>? thisGrid;
-        bool showProperties = true;
-        bool showAspects = false;
-        bool showFMIProfile = false;
-        string? nameFilter;
-        string? aspectFilter;
-        [Parameter]
-        public EventCallback refreshParent { get; set; }
+    QuickGrid<Function>? thisGrid;
+    bool showProperties = true;
+    bool showAspects = false;
+    bool showFMIProfile = false;
+    string? nameFilter;
+    string? aspectFilter;
+    [Parameter]
+    public EventCallback refreshParent { get; set; }
 
-        public async Task UpdateState()
-        {
-            await  thisGrid!.RefreshDataAsync();
-        }
-        public void InitialState()
-        {
-            StateHasChanged();
-        }
-
-        GridSort<Function> sortByColour = GridSort<Function>
-            .ByAscending(fn => fn.fnColorValue)
-            .ThenAscending(fn => fn.label);
-
-        GridSort<Function> sortByIDNr = GridSort<Function>
-            .ByAscending(fn => int.Parse(fn.IDNr));
-
-        GridSort<Function> sortByIDName = GridSort<Function>
-            .ByAscending(fn => fn.label);
-
-        IQueryable<Function> FilteredFunctions
+    public async Task UpdateState()
     {
-            get
+        await  thisGrid!.RefreshDataAsync();
+    }
+    public void InitialState()
     {
-                var result = stateContainer.functionList.AsQueryable();
+        StateHasChanged();
+    }
 
-                if (!string.IsNullOrEmpty(nameFilter))
-                {
-                    result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
-                }
-                if (!string.IsNullOrEmpty(aspectFilter))
-                {
-                    result = result!.Where(fn => stateContainer.outputsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
-                        || stateContainer.aspectsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
-                    );
-                }
-                return result!;
-            }
-        }
-        private string returnColor(string clr, bool blank)
+    GridSort<Function> sortByColour = GridSort<Function>
+        .ByAscending(fn => fn.fnColorValue)
+        .ThenAscending(fn => fn.label);
+
+    GridSort<Function> sortByIDNr = GridSort<Function>
+        .ByAscending(fn => int.Parse(fn.IDNr));
+
+    GridSort<Function> sortByIDName = GridSort<Function>
+        .ByAscending(fn => fn.label);
+
+    IQueryable<Function> FilteredFunctions
+    {
+        get
         {
-            if (clr.StartsWith("#"))
+            var result = stateContainer.functionList.AsQueryable();
+
+            if (!string.IsNullOrEmpty(nameFilter))
             {
-                return clr;
+                result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
             }
-            else if (clr != "")
+            if (!string.IsNullOrEmpty(aspectFilter))
             {
-                return "#" + uint.Parse(clr).ToString("X6");
+                result = result!.Where(fn => stateContainer.outputsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
+                    || stateContainer.aspectsList.Any(x => x.IDName.Contains(aspectFilter, StringComparison.CurrentCultureIgnoreCase) && x.FunctionIDNr == fn.IDNr)
+                );
             }
+            return result!;
+        }
+    }
+    private string returnColor(string clr, bool blank)
+    {
+        if (clr.StartsWith("#"))
+        {
+            return clr;
+        }
+        else if (clr != "")
+        {
+            return "#" + uint.Parse(clr).ToString("X6");
+        }
+        else
+        {
+            if (blank)
+            {
+                return "";
+            } 
             else
             {
-                if (blank)
-                {
-                    return "";
-                } 
-                else
-                {
-                    return "#F0F0F0";
-                }
+                return "#F0F0F0";
+            }
         }
     }
     private string SelectRow(string IDNr)
@@ -260,7 +261,21 @@
         }
         await JSRuntime.InvokeAsync<object>(
             "FileSaveAs",
-            stateContainer.fileName.Replace(".xfmv",".tsv"),
+            stateContainer.fileName.Replace(".xfmv","-functions.tsv"),
+            saveTsv
+        );
+    }
+    private async void saveCouplings()
+    {
+        string saveTsv = "Coupling Name\tOutput Function IDNr\tOutput Function IDName\tAspect Label\tTo Function IDNr\tTo Function IDName\tTo Function Aspect Type";
+        foreach (var coupling in stateContainer.couplingList)
+        {
+            saveTsv += "\n" + coupling.Name + "\t" + coupling.outputFn + "\t<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label + ">\t["
+                + coupling.label +"]\t" + coupling.toFn + "\t<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label + ">\t" + coupling.toType;
+        }
+        await JSRuntime.InvokeAsync<object>(
+            "FileSaveAs",
+            stateContainer.fileName.Replace(".xfmv", "-couplings.tsv"),
             saveTsv
         );
     }
