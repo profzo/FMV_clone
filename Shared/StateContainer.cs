@@ -51,6 +51,8 @@ namespace FMV_Standard.Shared
         public List<Aspect> outputsList { get; set; } = new List<Aspect>();
         public bool showModal { get; set; } = false;
         public bool showColorPicker { get; set; } = false;
+        public bool showFMIPopup { get; set; } = false;
+        public string fmiMessage { get; set; } = "";
         public string fileName { get; set; } = "FMV_new.xfmv";
         public bool fileLoaded { get; set; } = false;
         public string inputDropStatus { get; set; } = "file-input-zone-drop";

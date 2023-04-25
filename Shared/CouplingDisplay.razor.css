@@ -1,0 +1,27 @@
+﻿/* The animation code */
+@keyframes highlight {
+    0% {
+        opacity: 0.5;
+        stroke-width: 5;
+    }
+
+    30% {
+        opacity: 0.2;
+        stroke-width: 2;
+    }
+
+    60% {
+        opacity: 0.8;
+        stroke-width: 8;
+    }
+
+    100% {
+        opacity: 0.5;
+        stroke-width: 5;
+    }
+}
+/* The element to apply the animation to */
+#fmi-highlight {
+    animation-name: highlight;
+    animation-duration: 0.5s;
+}

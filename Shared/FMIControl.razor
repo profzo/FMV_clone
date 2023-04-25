@@ -1,0 +1,451 @@
+﻿@inject IJSRuntime JSRuntime
+@inject StateContainer stateContainer
+
+<hr class="mt-2 mb-0" />
+<div class="navbar p-0 pt-2">
+    <div>
+        <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title="Reset FMI" tabindex="25" @onclick=bFMI_reset></button>
+        <button type="button" class="btn btn-FMI oi oi-media-step-forward" title="Advance one cycle" tabindex="25" @onclick=bFMI_step></button>
+        <button type="button" class="btn btn-FMI oi oi-media-play" title="Continue Interpretation" tabindex="25" @onclick=bFMI_start></button>
+    </div>
+    <div class="float-right">
+    </div>
+</div>
+<div class="navbar p-0">
+    <div class="d-flex align-items-center">Delay:&nbsp;<input class="w-auto" type="range" @bind="cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)cycleDelay / 1000).ToString("0.0#s"))</div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback refreshParent { get; set; }
+
+    private int cycleFMI = 0;
+    private List<string> activeAspectsArray = new List<string>();
+    private List<string> trackExitFunctions = new List<string>();
+    private string stepTOTAL = "";
+    private bool isPlaying = false;
+    private int cycleDelay = 500;
+
+    private void bFMI_reset()
+    {
+        isPlaying = false;
+        stateContainer.selectedFn = "-1";
+        stateContainer.selectedLabel = "";
+        cycleFMI = 0;
+        stateContainer.fmiMessage = "";
+        foreach (var fn in stateContainer.functionList)
+        {
+            fn.resetAspects();
+        }
+        foreach (var coupling in stateContainer.couplingList)
+        {
+            coupling.activated = false;
+            coupling.fmiHighlight = "";
+        }
+        refreshParent.InvokeAsync();
+    }
+    private void bFMI_start()
+    {
+        if (isPlaying)
+        {
+            isPlaying = false;
+        }
+        else
+        {
+            isPlaying = true;
+            bFMI_play();
+        }
+    }
+    private async void bFMI_play()
+    {
+        var checkCycle = bFMI_cycle();
+        if (checkCycle == "error" || checkCycle == "End")
+        {
+            isPlaying = false;
+        }
+        await refreshParent.InvokeAsync();
+        if (isPlaying)
+        {
+            await Task.Delay(cycleDelay+1);
+            bFMI_play();
+        }
+    }
+    private void bFMI_step()
+    {
+        if (isPlaying)
+        {
+            isPlaying = false;
+            return;
+        }
+        var checkCycle = bFMI_cycle();
+        refreshParent.InvokeAsync();
+    }
+    private string bFMI_cycle()
+    {
+        Console.WriteLine("===================================================");
+        var returnString = "error";
+        var check1 = 0;
+        var fmiError = false;
+        var trackHighlights = 0;
+        foreach (var pCoupling in stateContainer.couplingList) //.FindAll(x => x.activated == true))
+        {
+            pCoupling.activated = false;
+            if (cycleFMI == 0)
+            {
+                pCoupling.wasActive = false;
+                if (pCoupling.outputFn != pCoupling.toFn)
+                {
+                    var getFn = stateContainer.functionList.Find(x => x.IDNr == pCoupling.toFn);
+                    if (getFn is not null)
+                    {
+                        switch (pCoupling.toType)
+                        {
+                            case "I": getFn.totalI.Add(pCoupling.Name); break;
+                            case "P": getFn.totalP.Add(pCoupling.Name); break;
+                            case "R": getFn.totalR.Add(pCoupling.Name); break;
+                            case "C": getFn.totalC.Add(pCoupling.Name); break;
+                            case "T": getFn.totalT.Add(pCoupling.Name); break;
+                        }
+                        Console.WriteLine("Fn:" + getFn.IDNr + " <" + getFn.label + ">");
+                        Console.WriteLine("    - " + getFn.activeI.Count + "/" + getFn.totalI.Count);
+                        Console.WriteLine("    - " + getFn.activeP.Count + "/" + getFn.totalP.Count);
+                        Console.WriteLine("    - " + getFn.activeR.Count + "/" + getFn.totalR.Count);
+                        Console.WriteLine("    - " + getFn.activeC.Count + "/" + getFn.totalC.Count);
+                        Console.WriteLine("    - " + getFn.activeT.Count + "/" + getFn.totalT.Count);
+                    }
+                }
+            }
+        }
+        if (cycleFMI == 0)
+        {
+            stateContainer.fmiMessage = "FMI session log: " + DateTime.Now.ToString() + "\n\n";
+            activeAspectsArray = new List<string>();
+            trackExitFunctions = new List<string>();
+            //This loop checks for Orphans and then for functions that have Aspects but not an Input or Output
+            //(Can't be a Background Function if it has other Aspects)
+            foreach (var fnO in stateContainer.functionList)
+            {
+                if (fnO.orphans > 0)
+                {
+                    stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> has an orphan\n";
+                    fnO.fmiHighlight = "url(#fnExit)";
+                    fmiError = true;
+                }
+                //number of other Aspects (not Input or Output)
+                check1 = stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type != "Input").Count;
+                if (check1 > 0)
+                {
+                    if (stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Input").Count == 0)
+                    {
+                        stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Inputs\n";
+                        fnO.fmiHighlight = "url(#fnExit)";
+                        fmiError = true;
+                    }
+                    if (stateContainer.outputsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Output").Count == 0)
+                    {
+                        stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Outputs\n";
+                        fnO.fmiHighlight = "url(#fnExit)";
+                        fmiError = true;
+                    }
+                }
+            }
+            if (fmiError)
+            {
+                stateContainer.showFMIPopup = true;
+                return returnString;
+            }
+            //If the previous loop passes, then this loop starts the initialisation
+            var IProfile = "Interpretation Profile\n";
+            var ICycle0 = "";
+            foreach (var fnBG in stateContainer.functionList)
+            {
+                fnBG.wasActive = false;
+                IProfile += "Function <" + fnBG.label + ">:";
+                if (fnBG.profileFn != "")
+                {
+                    IProfile += "    Output: " + fnBG.profileFn;
+                }
+                IProfile += "\n    Input: " + fnBG.profileI == "" ? "All" : fnBG.profileI + "        ".Substring(0, 8 - 3);
+                IProfile += "Precondition: " + fnBG.profileP == "" ? "All" : fnBG.profileP + "        ".Substring(0, 8 - fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length);
+                IProfile += "Resource: " + fnBG.profileR == "" ? "All" : fnBG.profileR + "        ".Substring(0, 8 - fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length);
+                IProfile += "Control: " + fnBG.profileC == "" ? "All" : fnBG.profileC + "        ".Substring(0, 8 - fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length);
+                IProfile += "Time: " + fnBG.profileT == "" ? "All" : fnBG.profileT + "        ".Substring(0, 8 - fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length) + "\n";
+                check1 = 0; //number of other Aspects (not Input or Output)
+                check1 = stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnBG.IDNr && x.Type != "Input").Count;
+                var check2 = 0; //total number of outputs
+                var check3 = 0; //total number of Inputs
+                var checkOtoI = 0; //number of Outputs going to other function Inputs
+                var checkOtoA = 0; //number of Outputs going to other function Aspects (other than Input)
+                foreach (var hasOutput in stateContainer.outputsList.FindAll(x => x.FunctionIDNr == fnBG.IDNr && x.Type == "Output"))
+                {
+                    check2 += 1;
+                    checkOtoI += stateContainer.aspectsList.FindAll(x => x.IDName == hasOutput.IDName && x.Type == "Input").Count;
+                    checkOtoA += stateContainer.aspectsList.FindAll(x => x.IDName == hasOutput.IDName && x.Type != "Input").Count;
+                }
+                check3 = stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnBG.IDNr && x.Type == "Input").Count;
+                if (check1 == 0) 
+                { //has only inputs or outputs (no other Aspects)
+                    if (check3 == 0 && checkOtoI > 0) //is Entry function (has no Input and has at least 1 Output going to other function Input)
+                    {
+                        fnBG.fmiType = "Entry";
+                        stateContainer.fmiMessage += "Entry function <" + fnBG.label + ">\n";
+                        ICycle0 += "Entry function <" + fnBG.label + "> has been activated\n";
+                        // if (enableTheLab) evaluate(iBG);
+                        var canActivate = true;
+                        /*
+                        var getMetaData:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
+                                if (getMetaData!=null) {
+                                if (getMetaData.elements("Activate").length()>0) {
+                                    var fnMD:XML = getMetaData.elements("Activate")[0];
+                                    if (fnMD.text() == "0" || fnMD.text() == "false") {
+                                        canActivate = false;
+                        }
+                        }
+                        }
+                        */
+                        if (canActivate)
+                        {
+                            fnBG.wasActive = true;
+                            fnBG.fmiHighlight = "url(#fnEntry)";
+                            trackHighlights += 1;
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
+                            {
+                                coupling.wasActive = true;
+                                coupling.activated = true;
+                                coupling.fmiHighlight = ":entry-fill";
+                                var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
+                                if (nextFn is not null)
+                                {
+                                    switch (coupling.toType)
+                                    {
+                                        case "I": nextFn.activeI.Add(coupling.Name); break;
+                                        case "P": nextFn.activeP.Add(coupling.Name); break;
+                                        case "R": nextFn.activeR.Add(coupling.Name); break;
+                                        case "C": nextFn.activeC.Add(coupling.Name); break;
+                                        case "T": nextFn.activeT.Add(coupling.Name); break;
+                                    }
+                                    Console.WriteLine("== ==" + coupling.Name);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            fnBG.fmiHighlight = "url(#fnHold)";
+                        }
+                    }
+                    else if (check2 == 0 && check3 > 0) //is Exit function
+                    {
+                        fnBG.fmiType = "Exit";
+                        stateContainer.fmiMessage += "Exit function <" + fnBG.label + ">\n";
+                        fnBG.fmiHighlight = "url(#fnExit)";
+                        trackHighlights += 1;
+                        trackExitFunctions.Add(fnBG.label);
+                    }
+                    else if (check2 == 0 || check3 == 0)
+                    { //other Background functions (not Entry or Exit)
+                        fnBG.fmiType = "Background";
+                        ICycle0 += "Background function <" + fnBG.label + "> has been activated\n";
+                        //if (enableTheLab) evaluate(iBG);
+                        var canActivate0 = true;
+                        /*
+                        var getMetaData0:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
+                            if (getMetaData0!=null) {
+                            if (getMetaData0.elements("Activate").length()>0) {
+                                var fnMD0:XML = getMetaData0.elements("Activate")[0];
+                                if (fnMD0.text() == "0" || fnMD0.text() == "false") {
+                                    canActivate = false;
+                        }
+                        }
+                        }
+                        */
+                        if (canActivate0)
+                        {
+                            fnBG.wasActive = true;
+                            fnBG.fmiHighlight = "url(#fnBackground)";
+                            trackHighlights += 1;
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
+                            {
+                                coupling.wasActive = true;
+                                coupling.activated = true;
+                                coupling.fmiHighlight = ":background-fill";
+                                var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
+                                if (nextFn is not null)
+                                {
+                                    switch (coupling.toType)
+                                    {
+                                        case "I": nextFn.activeI.Add(coupling.Name); break;
+                                        case "P": nextFn.activeP.Add(coupling.Name); break;
+                                        case "R": nextFn.activeR.Add(coupling.Name); break;
+                                        case "C": nextFn.activeC.Add(coupling.Name); break;
+                                        case "T": nextFn.activeT.Add(coupling.Name); break;
+                                    }
+                                    Console.WriteLine("==0==" + coupling.Name);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            fnBG.fmiHighlight = "url(#fnHold)";
+                        }
+                    }
+                    else
+                    { //else Passthrough function (Input and Output but no other Aspects)
+                        fnBG.fmiType = "Passthrough";
+                    }
+                }
+                else
+                {
+                    fnBG.fmiType = "Foreground";
+                }
+            }
+            stateContainer.fmiMessage += "\n" + IProfile + "\nSummary of FMIlog\nBegin initialisation\n";
+            stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
+            stateContainer.fmiMessage += ICycle0;
+            returnString = "0";
+        }
+        else if (cycleFMI > 0)
+        {
+            stateContainer.fmiMessage += "BEGIN CYCLE " + cycleFMI.ToString() + "\n";
+            foreach (var fnBG2 in stateContainer.functionList)
+            {
+                if (fnBG2.fmiType == "Entry")
+                {
+                    //CYCLE TEST
+                    //else
+                    fnBG2.fmiHighlight = "";
+                }
+                else if (fnBG2.fmiType != "Background")
+                {
+                    Console.WriteLine("Fn:" + fnBG2.IDNr + " <" + fnBG2.label + ">");
+                    Console.WriteLine("    - " + fnBG2.activeI.Count + "/" + fnBG2.totalI.Count);
+                    Console.WriteLine("    - " + fnBG2.activeP.Count + "/" + fnBG2.totalP.Count);
+                    Console.WriteLine("    - " + fnBG2.activeR.Count + "/" + fnBG2.totalR.Count);
+                    Console.WriteLine("    - " + fnBG2.activeC.Count + "/" + fnBG2.totalC.Count);
+                    Console.WriteLine("    - " + fnBG2.activeT.Count + "/" + fnBG2.totalT.Count);
+                    if (fnBG2.isActive())
+                    {
+                        Console.WriteLine("    Fn:" + fnBG2.IDNr + " <" + fnBG2.label + ">");
+                        foreach (var I in fnBG2.activeI) { Console.WriteLine("        - " + I); }
+                        foreach (var P in fnBG2.activeP) { Console.WriteLine("        - " + P); }
+                        foreach (var R in fnBG2.activeR) { Console.WriteLine("        - " + R); }
+                        foreach (var C in fnBG2.activeC) { Console.WriteLine("        - " + C); }
+                        foreach (var T in fnBG2.activeT) { Console.WriteLine("        - " + T); }
+                        //if (enableTheLab) evaluate(iBG2);
+                        var canActivate2 = true;
+                        /*
+                        var getMetaData2:XML = projectData_Undo[0].Functions.Function.(Number(IDNr) == iBG2).metadata[0];
+                            if (getMetaData2 != null)
+                            {
+                            if (getMetaData2.elements("Activate").length() > 0)
+                                {
+                                var fnMD2:XML = getMetaData2.elements("Activate")[0];
+                                if (fnMD2.text() == "0" || fnMD2.text() == "false")
+                                    {
+                                    canActivate2 = false;
+                        }
+                        }
+                        }
+                        */
+                        if (canActivate2)
+                        {
+                            fnBG2.wasActive = true;
+                            //check group
+                            if (fnBG2.fmiType != "Exit")
+                            {
+                                fnBG2.fmiHighlight = "url(#fnEntry)";
+                                trackHighlights += 1;
+                                stateContainer.fmiMessage += "Function <" + fnBG2.label + "> has been activated\n";
+                            }
+                            else
+                            {
+                                fnBG2.fmiHighlight = "url(#fnExit)";
+                                trackHighlights += 1;
+                                trackExitFunctions.Remove(fnBG2.label);
+                                stateContainer.fmiMessage += "Exit function <" + fnBG2.label + "> has been activated\n";
+                            }
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG2.IDNr && !x.activated))
+                            {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle
+                                switch (coupling.toType)
+                                {
+                                    case "I": fnBG2.activeI.Remove(coupling.Name); break;
+                                    case "P": fnBG2.activeP.Remove(coupling.Name); break;
+                                    case "R": fnBG2.activeR.Remove(coupling.Name); break;
+                                    case "C": fnBG2.activeC.Remove(coupling.Name); break;
+                                    case "T": fnBG2.activeT.Remove(coupling.Name); break;
+                                }
+                                activeAspectsArray.Remove(coupling.Name);
+                                coupling.activated = false;
+                                coupling.fmiHighlight = "";
+                            }
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
+                            { //This activates the Outputs of the current Function
+                                activeAspectsArray.Add(coupling.Name);
+                                coupling.activated = true;
+                                coupling.fmiHighlight = ":entry-fill";
+                            }
+                        }
+                        else
+                        {
+                            fnBG2.fmiHighlight = "url(#fnHold)";
+                        }
+                    }
+                    else
+                    {
+                        if (fnBG2.fmiType != "Exit" || cycleFMI == 1)
+                        {
+                            //check for group?
+                            fnBG2.fmiHighlight = "";
+                        }
+                    }
+                }
+                else
+                {
+                    fnBG2.fmiHighlight = "";
+                }
+            }
+            foreach (var key in activeAspectsArray)
+            {
+                var coupling = stateContainer.couplingList.Find(x => x.Name == key);
+                if (coupling is not null)
+                {
+                    coupling.wasActive = true;
+                    var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
+                    if (nextFn is not null)
+                    {
+                        switch (coupling.toType)
+                        {
+                            case "I": if (!nextFn.activeI.Contains(coupling.Name)) nextFn.activeI.Add(coupling.Name); break;
+                            case "P": if (!nextFn.activeP.Contains(coupling.Name)) nextFn.activeP.Add(coupling.Name); break;
+                            case "R": if (!nextFn.activeR.Contains(coupling.Name)) nextFn.activeR.Add(coupling.Name); break;
+                            case "C": if (!nextFn.activeC.Contains(coupling.Name)) nextFn.activeC.Add(coupling.Name); break;
+                            case "T": if (!nextFn.activeT.Contains(coupling.Name)) nextFn.activeT.Add(coupling.Name); break;
+                        }
+                        Console.WriteLine("==k==" + coupling.Name);
+                    }
+                }
+            }
+            returnString = cycleFMI.ToString();
+            if (stepTOTAL == "" || stepTOTAL == null || stepTOTAL == "0")
+            {
+                if (trackExitFunctions.Count == 0)
+                {
+                    //bFMI.enabled = false;
+                    stateContainer.fmiMessage += "\nEnd";
+                    returnString = "End";
+                }
+            }
+            else if (stepTOTAL == cycleFMI.ToString())
+            {
+                //bFMI.enabled = false;
+                stateContainer.fmiMessage += "\nEnd";
+                returnString = "End";
+            }
+        }
+        if (trackHighlights == 0)
+        {
+            stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
+        }
+        cycleFMI += 1;
+        return returnString;
+    }
+}

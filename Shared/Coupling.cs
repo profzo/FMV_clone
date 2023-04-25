@@ -75,6 +75,9 @@
         public double drawBy { get; set; }
         public double drawIntx { get; set; }
         public double drawInty { get; set; }
+        public bool wasActive { get; set; } = false;
+        public bool activated { get; set; } = false;
+        public string fmiHighlight { get; set; } = "";
         public List<string> ReturnTextLines(int length)
         {
             var textLines = new List<string>();

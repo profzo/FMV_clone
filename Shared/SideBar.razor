@@ -245,7 +245,7 @@
                     <button class="btn btn-half btn-half-l" title="Increase Aspect text (Esc=default)" tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
-                <FMI/>
+                <FMIControl refreshParent=updateAll />
             </Authorized>
         </AuthorizeView>
     </div>
@@ -267,6 +267,10 @@
     private string focusCheck = "";
     private string oldZoomText = "";
 
+    protected void updateAll()
+    {
+        refreshParent.InvokeAsync();
+    } 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)

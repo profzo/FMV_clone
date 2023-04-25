@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Xml;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FMV_Standard.Shared
 {
@@ -37,6 +38,18 @@ namespace FMV_Standard.Shared
         public double x { get; set; }
         public double y { get; set; }
         public string fmiType { get; set; } = "";
+        public string fmiHighlight { get; set; } = "";
+        public List<string> activeI { get; set; } = new List<string>();
+        public List<string> activeP { get; set; } = new List<string>();
+        public List<string> activeR { get; set; } = new List<string>();
+        public List<string> activeC { get; set; } = new List<string>();
+        public List<string> activeT { get; set; } = new List<string>();
+        public List<string> totalI { get; set; } = new List<string>();
+        public List<string> totalP { get; set; } = new List<string>();
+        public List<string> totalR { get; set; } = new List<string>();
+        public List<string> totalC { get; set; } = new List<string>();
+        public List<string> totalT { get; set; } = new List<string>();
+        public bool wasActive { get; set; } = false;
         public string profileFn { get; set; }
         public string profileI { get; set; }
         public string profileP { get; set; }
@@ -149,6 +162,60 @@ namespace FMV_Standard.Shared
                 }
             }
             return textLines;
+        }
+        public bool isActive()
+        {
+			if (activeI.Count == 0) {
+				return false;
+			} 
+            else
+            {
+                switch (profileI)
+                {
+                    case "": if (activeI.Count < totalI.Count) return false; break;
+                    case "All": if (activeI.Count < totalI.Count) return false; break;
+                    case "Any": if (totalI.Count > 0 && activeI.Count == 0) return false; break;
+                }
+                switch (profileP)
+                {
+                    case "": if (activeP.Count < totalP.Count) return false; break;
+                    case "All": if (activeP.Count < totalP.Count) return false; break;
+                    case "Any": if (totalP.Count > 0 && activeP.Count == 0) return false; break;
+                }
+                switch (profileR)
+                {
+                    case "": if (activeR.Count < totalR.Count) return false; break;
+                    case "All": if (activeR.Count < totalR.Count) return false; break;
+                    case "Any": if (totalR.Count > 0 && activeR.Count == 0) return false; break;
+                }
+                switch (profileT)
+                {
+                    case "": if (activeT.Count < totalT.Count) return false; break;
+                    case "All": if (activeT.Count < totalT.Count) return false; break;
+                    case "Any": if (totalT.Count > 0 && activeT.Count == 0) return false; break;
+                }
+                switch (profileC)
+                {
+                    case "": if (activeC.Count < totalC.Count) return false; break;
+                    case "All": if (activeC.Count < totalC.Count) return false; break;
+                    case "Any": if (totalC.Count > 0 && activeC.Count == 0) return false; break;
+                }
+                return true;
+            }
+	    }
+        public void resetAspects()
+        {
+            activeI.Clear();
+            activeP.Clear();
+            activeR.Clear();
+            activeC.Clear();
+            activeT.Clear();
+            totalI.Clear();
+            totalP.Clear();
+            totalR.Clear();
+            totalC.Clear();
+            totalT.Clear();
+            fmiHighlight = "";
         }
     }
 }

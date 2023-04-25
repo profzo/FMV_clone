@@ -1,11 +1,11 @@
 ﻿self.assetsManifest = {
   "assets": [
     {
-      "hash": "sha256-6ZcuUAbahokPiWMzNTasoI+2NVyh+SKp+ofIeZ6zrqA=",
+      "hash": "sha256-V8jlpj9+nQs5FaNNx6xTKpY6idwD6i1LTarlcI4BON4=",
       "url": "FMV_Standard.styles.css"
     },
     {
-      "hash": "sha256-903Hf2zYLguvE6RTN\/0PkYs4DI273Gg7YlzzV4\/nH2Y=",
+      "hash": "sha256-Z6dBuDOi4Z6oh\/cDczrH+1FfVENVGgidRcUgoTFH4cc=",
       "url": "css\/app.css"
     },
     {
@@ -77,7 +77,7 @@
       "url": "manifest.json"
     },
     {
-      "hash": "sha256-cuNc8LILYb0f+TTzTPlDdfo4TICjEwUikJdUeg+oqsY=",
+      "hash": "sha256-ypQNGPvg473NhyX+BO5Vl40NNgS43oKCM37D05OIkrk=",
       "url": "renderoptions.json"
     },
     {
@@ -113,7 +113,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-bbcFd67+DbSe24rph+wXzNFmRMXuv6HnwbXNotJbwt0=",
+      "hash": "sha256-JoiTYtxrQ6WtZXE7EZuZnHPDOaGriHj0RJ5YLDcPfl0=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-vLhcgO8pMnGS09K8RjmNO795ynyUIP6Q6wMwgl1NV+s=",
+      "hash": "sha256-w8aTDsagQU+Rsahkq8Cox30apYAemzxpXng+9aOXms0=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -133,7 +133,7 @@
       "url": "_framework\/Microsoft.AspNetCore.Components.Authorization.dll"
     },
     {
-      "hash": "sha256-Ww15iMfhnTLEgziPjQJPLIgdzkGlp8ilL3KnX5YVCiw=",
+      "hash": "sha256-B\/3EWQvwbL1XKkzHUbEhb7s0YFqxTjWSf\/9fpR0HoYs=",
       "url": "_framework\/Microsoft.AspNetCore.Components.dll"
     },
     {
@@ -285,7 +285,7 @@
       "url": "_framework\/System.Private.Xml.dll"
     },
     {
-      "hash": "sha256-h\/pVk+ouf+ODA\/jI\/U\/ixgGzVBTbTpqzHs5k5x4oGcY=",
+      "hash": "sha256-gZdr0SLNVvZuKC8ut16JuGT+KqoFWzJTkM73tFB+mFI=",
       "url": "_framework\/System.Runtime.dll"
     },
     {
@@ -337,5 +337,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "bdxuCl6T"
+  "version": "ijRgkE26"
 };

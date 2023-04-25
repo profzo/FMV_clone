@@ -6,7 +6,8 @@
     var displayFnText = function.ReturnTextLines(int.Parse(render[function.fnStyle + ":fn-font-wrap"]!));
     var fnTextCount = displayFnText.Count;
     @if (function.IDNr == stateContainer.selectedFn)
-    {
+    { //this draws the highlighted couplings attached if the function is selected 
+        // they are drawn here with the function (and not with the other couplings) to make it easier to redraw them when the selected function is moved
         foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr || x.toFn == function.IDNr))
         {
             @if (coupling != null && function != null)
@@ -40,21 +41,18 @@
         }
     }
     <g class=@function.fnClass transform="translate(@function.x,@function.y)" @onclick="SelectFn" @onmousedown="MoveFnStart" @ontouchstart="SelectFnTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch">
+        @if (function.fmiHighlight != "")
+        { //this is the highlight if the function is highlighted by the FMI
+            <circle id="fmi-highlight" cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill=@function.fmiHighlight opacity="0.75" />
+        }
         @if (function.IDNr == stateContainer.selectedFn)
         {
             if (function.dragFn)
-            {
+            { //this increases the size of the function during dragging so we don't lose the mouse pointer
                 <circle cx="50" cy="50" fill="white" opacity="0" r="100%" />
-                //this increases the size of the function during dragging so we don't lose the mouse pointer
             }
+            //this is the highlight if the function is selected
             <circle cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill="url(#fnSelected)" />
-            //} else if (selectedGroup[0]==sFn) { //set background highlight colour
-            // svgXML.g.(@id==sFn).appendChild(<circle cx="50" cy="50" r="60" fill="url(#00F2FF)" />);
-            //} else if (checkGroup.indexOf("|"+sFn+"|")>-1){
-            // svgXML.g.(@id==sFn).appendChild(<circle cx="50" cy="50" r="60" fill="url(#11FF55)" />);
-            //} else if (functionArray[sFn].HLColor!=null) {
-            //   svgText = "url(#" + functionArray[sFn].HLColor + ")";
-            //   svgXML.g.(@id==sFn).appendChild(<circle cx="50" cy="50" r="60" fill={svgText} />);
         }
         @if (function.orphans > 0)
         {
