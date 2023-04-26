@@ -396,8 +396,7 @@
         var returnFnDisabled = true;
         if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction is not null)
         {
-            //if (stateContainer.selectedFunction.fmiType == "Entry")
-            if (true)
+            if (stateContainer.selectedFunction.fmiType == "Entry")
             {
                 returnFnDisabled = false;
             }

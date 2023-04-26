@@ -1,7 +1,7 @@
 ﻿self.assetsManifest = {
   "assets": [
     {
-      "hash": "sha256-V8jlpj9+nQs5FaNNx6xTKpY6idwD6i1LTarlcI4BON4=",
+      "hash": "sha256-kcAk2l63XC5afga8xK9w3Lm\/mV4+2mHwyk2qztv9d1k=",
       "url": "FMV_Standard.styles.css"
     },
     {
@@ -113,7 +113,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-JoiTYtxrQ6WtZXE7EZuZnHPDOaGriHj0RJ5YLDcPfl0=",
+      "hash": "sha256-QoaGM5ggW8v4m19rR\/08auoGWR7vvlJ0uaKw\/Y74DmY=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-w8aTDsagQU+Rsahkq8Cox30apYAemzxpXng+9aOXms0=",
+      "hash": "sha256-sr7M\/Z4wG97\/\/+en4n\/aKml+gJwdmH0GNZtpmQvLRZ0=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -141,7 +141,7 @@
       "url": "_framework\/Microsoft.AspNetCore.Components.QuickGrid.dll"
     },
     {
-      "hash": "sha256-LAExkqDjpg7ugEZk5c6rTc4w0VxV3+qtaLGAwoxbugg=",
+      "hash": "sha256-5E448aaXk8V85rqxr8kBgyo6ILoQy7myXgvg2xCDJs0=",
       "url": "_framework\/Microsoft.AspNetCore.Components.Web.dll"
     },
     {
@@ -273,7 +273,7 @@
       "url": "_framework\/System.ObjectModel.dll"
     },
     {
-      "hash": "sha256-VOkOgZorEIjQcxsbCiH6iK\/BDYBu+N03gQa6W3nPU7k=",
+      "hash": "sha256-XqBjb69SPBM60WNqYprYW3V0uFa49vwPKoFhx2pDm\/M=",
       "url": "_framework\/System.Private.CoreLib.dll"
     },
     {
@@ -285,7 +285,7 @@
       "url": "_framework\/System.Private.Xml.dll"
     },
     {
-      "hash": "sha256-gZdr0SLNVvZuKC8ut16JuGT+KqoFWzJTkM73tFB+mFI=",
+      "hash": "sha256-PVfRbjEViPAM1SSBflxoIZ49TGivGCT0dSgrcMR2WHM=",
       "url": "_framework\/System.Runtime.dll"
     },
     {
@@ -337,5 +337,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "ijRgkE26"
+  "version": "R9oZTc0n"
 };

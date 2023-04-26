@@ -1,15 +1,17 @@
 ﻿@inject StateContainer stateContainer
 @inject IJSRuntime JSRuntime
 
-<div id="myModal" class="modal fade show" style="display:block" aria-modal="true" role="dialog" tabindex="100" @onkeydown="checkforEsc">
-    <div class="modal-dialog modal-dialog-centered modal-fmi">
+<div id="myModal" class="modal fade show" style="display:block" aria-modal="true" role="dialog" tabindex="100" @onkeydown=checkforEsc @onclick=clickOut>
+    <div class="modal-dialog modal-dialog-centered modal-fmi" @onclick=clickNothing @onclick:stopPropagation>
         <div class="modal-content">
-            <div class="modal-header sticky-top bg-white p-0 align-items-center">
-                <button class="btn btn-menu oi oi-file" style="top:0" />
-                FRAM Model Interpreter - FMI Basic
-                <button type="button" class="close m-0 pt-1 pb-1 pl-3 pr-3" @onclick="@(() => OnClose.InvokeAsync(false))">&times;</button>
+            <div class="modal-header sticky-top bg-white p-0 pl-1 align-items-center">
+                FMI LOG
+                <div class="float-right">
+                    <button class="btn btn-menu oi oi-file" style="top:0" @onclick=printFMILog />
+                    <button type="button" class="close m-0 pt-1 pb-1 pl-3 pr-3" @onclick="@(() => OnClose.InvokeAsync(false))">&times;</button>
+                </div>
             </div>
-            <div class="modal-body p-1" style="white-space: pre-line">
+            <div class="modal-body p-1">
                 @stateContainer.fmiMessage
             </div>
         </div>
@@ -25,6 +27,13 @@
         {
             FocusElement("myModal");
         }
+    }
+    private async void clickOut(MouseEventArgs e)
+    {
+        await OnClose.InvokeAsync(false);
+    }
+    private void clickNothing(MouseEventArgs e)
+    {
     }
     private async void checkforEsc(KeyboardEventArgs e)
     {
@@ -46,5 +55,13 @@
         catch
         {
         }
+    }
+    private async void printFMILog()
+    {
+        await JSRuntime.InvokeAsync<object>(
+        "FileSaveAs",
+        stateContainer.fileName.Replace(".xfmv","-fmilog.txt"),
+        stateContainer.fmiMessage
+    );
     }
 }

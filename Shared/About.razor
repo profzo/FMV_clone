@@ -1,6 +1,6 @@
 ﻿
-<div class="modal fade show" id="myModal" style="display:block" aria-modal="true" role="dialog">
-    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+<div class="modal fade show" id="myModal" style="display:block" aria-modal="true" role="dialog" @onclick=clickOut>
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" @onclick=clickNothing @onclick:stopPropagation>
         <div class="modal-content">
             <div class="modal-header sticky-top bg-white">
                 <h4 class="modal-title">FMV - the FRAM Model Visualiser</h4>
@@ -90,4 +90,11 @@
 
     [Parameter] public EventCallback<bool> OnClick { get; set; }
 
+    private void clickNothing(MouseEventArgs e)
+    {
+    }
+    private async void clickOut(MouseEventArgs e)
+    {
+        await OnClick.InvokeAsync(false);
+    }
 }

@@ -7,17 +7,14 @@
         opacity: 0.5;
         stroke-width: 5;
     }
-
-    30% {
-        opacity: 0.2;
-        stroke-width: 2;
+    33% {
+        opacity: 0.3;
+        stroke-width: 3;
     }
-
-    60% {
-        opacity: 0.8;
-        stroke-width: 8;
+    66% {
+        opacity: 0.7;
+        stroke-width: 7;
     }
-
     100% {
         opacity: 0.5;
         stroke-width: 5;
@@ -56,6 +53,21 @@
         color: #fff;
         background-color: dimgrey;
     }
+/* /Shared/FMIPopup.razor.rz.scp.css */
+.modal-fmi[b-heh4ac2eql] {
+    max-width: fit-content;
+    margin-top: 0;
+    margin-right: auto;
+    margin-bottom: auto;
+    margin-left: 3.5rem;
+}
+.modal-body[b-heh4ac2eql] {
+    overflow-y: scroll;
+    max-height: 80vh;
+    font-family: Consolas, Courier New, Courier, monospace;
+    font-size:  smaller;
+    white-space: pre;
+}
 /* /Shared/FunctionDisplay.razor.rz.scp.css */
 /* The animation code */
 @keyframes highlight-b-n2cdy093o7 {
@@ -64,19 +76,16 @@
         transform-origin: 50px 50px;
         opacity: 0.75;
     }
-
-    30% {
-        transform: scale(0.8);
+    33% {
+        transform: scale(0.9);
         transform-origin: 50px 50px;
-        opacity: 0.5;
+        opacity: 0.7;
     }
-
-    60% {
-        transform: scale(1.2);
+    66% {
+        transform: scale(1.1);
         transform-origin: 50px 50px;
-        opacity: 1;
+        opacity: 0.9;
     }
-
     100% {
         transform: scale(1);
         transform-origin: 50px 50px;
