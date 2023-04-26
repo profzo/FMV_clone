@@ -1,7 +1,7 @@
 ﻿self.assetsManifest = {
   "assets": [
     {
-      "hash": "sha256-kcAk2l63XC5afga8xK9w3Lm\/mV4+2mHwyk2qztv9d1k=",
+      "hash": "sha256-MqGfQzpbpDmbg66xpwToMBte0D4+aKFRIEjlyf0qcKI=",
       "url": "FMV_Standard.styles.css"
     },
     {
@@ -113,7 +113,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-QoaGM5ggW8v4m19rR\/08auoGWR7vvlJ0uaKw\/Y74DmY=",
+      "hash": "sha256-3FA43lxG1uV3aF1IrzSqk4qK+dwi21D97++4JPU66oo=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-sr7M\/Z4wG97\/\/+en4n\/aKml+gJwdmH0GNZtpmQvLRZ0=",
+      "hash": "sha256-0izFYjpn1DW5IYcepaqajvz64FSU9wMjfiDf+LlyKIc=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -337,5 +337,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "R9oZTc0n"
+  "version": "LFwhV6CW"
 };

@@ -12,7 +12,7 @@
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
-            <a class="@SelectRow(context.IDNr)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.IDNr</a>
+            <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.IDNr</a>
         </TemplateColumn>
         <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
             <ColumnOptions>
@@ -21,7 +21,7 @@
                 </div>
             </ColumnOptions>
             <ChildContent>
-                <a class="@SelectRow(context.label)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.label</a>
+                <a @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.label</a>
             </ChildContent>
         </TemplateColumn>
         @if (showProperties)
@@ -81,6 +81,7 @@
         }
         @if (showFMIProfile)
         {
+            <PropertyColumn Title="FMI Type" Class="show-fmiprofile" Property="@(fn => fn.fmiType)" Sortable="true" />
             <PropertyColumn Title="p O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
             <PropertyColumn Title="p I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
             <PropertyColumn Title="p P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
@@ -160,9 +161,16 @@
             }
         }
     }
-    private string SelectRow(string IDNr)
+    private string SelectRow(string IDNr, string Highlight)
     {
-        return (stateContainer.selectedFn == IDNr ? " select-row" : "");
+        if (stateContainer.selectedFn == IDNr)
+        {
+            return "select-row";
+        }
+        else
+        {
+            return Highlight;
+        }
     }
     private RenderFragment columnTest()
     {
@@ -199,7 +207,7 @@
         }
         if (showFMIProfile)
         {
-            saveTsv += "\tp O\tp I\tp P\tp R\tp C\tp T";
+            saveTsv += "\tFMI Type\tp O\tp I\tp P\tp R\tp C\tp T";
         }
         foreach (var fn in FilteredFunctions)
         {
@@ -256,7 +264,7 @@
             }
             if (showFMIProfile)
             {
-                saveTsv += "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT;
+                saveTsv += "\t" + fn.fmiType + "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT;
             }
         }
         await JSRuntime.InvokeAsync<object>(

@@ -12,7 +12,7 @@
         }
         else if (coupling.fmiHighlight != "") //check for FMI highlighting
         {
-            <path id="fmi-highlight" fill="none" stroke-width="5" stroke=@render[stateContainer.newFnStyle+coupling.fmiHighlight] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
+            <path id="fmi-highlight" fill="none" stroke-width="5" stroke=@render[stateContainer.newFnStyle+":"+coupling.fmiHighlight] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
         }
         else //remaining couplings are grey
         {

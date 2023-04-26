@@ -149,7 +149,7 @@
                 if (fnO.orphans > 0)
                 {
                     stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> has an orphan\n";
-                    fnO.fmiHighlight = "url(#fnExit)";
+                    fnO.fmiHighlight = "exit-fill";
                     fmiError = true;
                 }
                 //number of other Aspects (not Input or Output)
@@ -159,13 +159,13 @@
                     if (stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Input").Count == 0)
                     {
                         stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Inputs\n";
-                        fnO.fmiHighlight = "url(#fnExit)";
+                        fnO.fmiHighlight = "exit-fill";
                         fmiError = true;
                     }
                     if (stateContainer.outputsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Output").Count == 0)
                     {
                         stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Outputs\n";
-                        fnO.fmiHighlight = "url(#fnExit)";
+                        fnO.fmiHighlight = "exit-fill";
                         fmiError = true;
                     }
                 }
@@ -218,13 +218,13 @@
                         if (canActivate)
                         {
                             fnBG.wasActive = true;
-                            fnBG.fmiHighlight = "url(#fnEntry)";
+                            fnBG.fmiHighlight = "entry-fill";
                             trackHighlights += 1;
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
                             {
                                 coupling.wasActive = true;
                                 coupling.activated = true;
-                                coupling.fmiHighlight = ":entry-fill";
+                                coupling.fmiHighlight = "entry-fill";
                                 var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
                                 if (nextFn is not null)
                                 {
@@ -242,14 +242,14 @@
                         }
                         else
                         {
-                            fnBG.fmiHighlight = "url(#fnHold)";
+                            fnBG.fmiHighlight = "hold-fill";
                         }
                     }
                     else if (check2 == 0 && check3 > 0) //is Exit function
                     {
                         fnBG.fmiType = "Exit";
                         stateContainer.fmiMessage += "Exit function <" + fnBG.label + ">\n";
-                        fnBG.fmiHighlight = "url(#fnExit)";
+                        fnBG.fmiHighlight = "exit-fill";
                         trackHighlights += 1;
                         trackExitFunctions.Add(fnBG.label);
                     }
@@ -273,13 +273,13 @@
                         if (canActivate0)
                         {
                             fnBG.wasActive = true;
-                            fnBG.fmiHighlight = "url(#fnBackground)";
+                            fnBG.fmiHighlight = "background-fill";
                             trackHighlights += 1;
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
                             {
                                 coupling.wasActive = true;
                                 coupling.activated = true;
-                                coupling.fmiHighlight = ":background-fill";
+                                coupling.fmiHighlight = "background-fill";
                                 var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
                                 if (nextFn is not null)
                                 {
@@ -297,7 +297,7 @@
                         }
                         else
                         {
-                            fnBG.fmiHighlight = "url(#fnHold)";
+                            fnBG.fmiHighlight = "hold-fill";
                         }
                     }
                     else
@@ -372,18 +372,18 @@
                             if (canActivate1)
                             {
                                 fnBG2.wasActive = true;
-                                fnBG2.fmiHighlight = "url(#fnEntry)";
+                                fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
                                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
                                 { //This activates the Outputs of the current Function
                                     activeAspectsArray.Add(coupling.Name);
                                     coupling.activated = true;
-                                    coupling.fmiHighlight = ":entry-fill";
+                                    coupling.fmiHighlight = "entry-fill";
                                 }
                             }
                             else
                             {
-                                fnBG2.fmiHighlight = "url(#fnHold)";
+                                fnBG2.fmiHighlight = "hold-fill";
                             }
                         }
                         else
@@ -435,13 +435,13 @@
                             //check group
                             if (fnBG2.fmiType != "Exit")
                             {
-                                fnBG2.fmiHighlight = "url(#fnEntry)";
+                                fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
                                 stateContainer.fmiMessage += "Function <" + fnBG2.label + "> has been activated\n";
                             }
                             else
                             {
-                                fnBG2.fmiHighlight = "url(#fnExit)";
+                                fnBG2.fmiHighlight = "exit-fill";
                                 trackHighlights += 1;
                                 trackExitFunctions.Remove(fnBG2.label);
                                 stateContainer.fmiMessage += "Exit function <" + fnBG2.label + "> has been activated\n";
@@ -466,12 +466,12 @@
                             { //This activates the Outputs of the current Function
                                 activeAspectsArray.Add(coupling.Name);
                                 coupling.activated = true;
-                                coupling.fmiHighlight = ":entry-fill";
+                                coupling.fmiHighlight = "entry-fill";
                             }
                         }
                         else
                         {
-                            fnBG2.fmiHighlight = "url(#fnHold)";
+                            fnBG2.fmiHighlight = "hold-fill";
                         }
                     }
                     else

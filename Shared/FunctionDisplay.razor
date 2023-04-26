@@ -43,7 +43,7 @@
     <g class=@function.fnClass transform="translate(@function.x,@function.y)" @onclick="SelectFn" @onmousedown="MoveFnStart" @ontouchstart="SelectFnTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch">
         @if (function.fmiHighlight != "")
         { //this is the highlight if the function is highlighted by the FMI
-            <circle id="fmi-highlight" cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill=@function.fmiHighlight opacity="0.75" />
+            <circle id="fmi-highlight" cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill=@("url(#"+function.fmiHighlight+")") opacity="0.75" />
         }
         @if (function.IDNr == stateContainer.selectedFn)
         {
@@ -52,7 +52,7 @@
                 <circle cx="50" cy="50" fill="white" opacity="0" r="100%" />
             }
             //this is the highlight if the function is selected
-            <circle cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill="url(#fnSelected)" />
+            <circle cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill="url(#selected-fill)" />
         }
         @if (function.orphans > 0)
         {

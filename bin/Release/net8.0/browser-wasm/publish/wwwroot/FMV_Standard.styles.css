@@ -150,6 +150,18 @@
     [b-tifxa2lk9s] tr:has(.select-row) {
         background: rgb(255, 216, 0, 0.75);
     }
+    [b-tifxa2lk9s] tr:has(.entry-fill) {
+        background: rgb(42, 155, 0, 0.75);
+    }
+    [b-tifxa2lk9s] tr:has(.exit-fill) {
+        background: rgb(255, 17, 0, 0.75);
+    }
+    [b-tifxa2lk9s] tr:has(.background-fill) {
+        background: rgb(126, 157, 188, 0.75);
+    }
+    [b-tifxa2lk9s] tr:has(.hold-fill) {
+        background: rgb(191, 191, 0, 0.75);
+    }
 /* Magnifying glass */
 [b-tifxa2lk9s] .search .col-options-button {
     margin-right: 0.25rem;
