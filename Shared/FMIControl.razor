@@ -9,6 +9,8 @@
         <button type="button" class="btn btn-FMI oi oi-media-play" title="Continue Interpretation" tabindex="25" @onclick=bFMI_start></button>
     </div>
     <div class="float-right">
+        <button type="button" class="btn btn-FMI oi oi-circle-check" title="Show activated" tabindex="25" @onclick=bFMI_wasActive></button>
+        <button type="button" class="btn btn-FMI oi oi-circle-x" title="Show not activated" tabindex="25" @onclick=bFMI_notActive></button>
         <button type="button" class="btn btn-FMI oi oi-file" title="Show FMI LOG" tabindex="25" @onclick=bFMI_showlog></button>
     </div>
 </div>
@@ -28,6 +30,34 @@
     private int cycleDelay = 750;
     private Random rnd = new Random();
 
+    private void bFMI_wasActive()
+    {
+        stateContainer.selectedFn = "-1";
+        stateContainer.selectedLabel = "";
+        foreach (var fn in stateContainer.functionList)
+        {
+            fn.fmiHighlight = fn.wasActive ? "entry-fill" : "";
+        }
+        foreach (var coupling in stateContainer.couplingList)
+        {
+            coupling.fmiHighlight = coupling.wasActive ? "entry-fill" : "";
+        }
+        refreshParent.InvokeAsync();
+    }
+    private void bFMI_notActive()
+    {
+        stateContainer.selectedFn = "-1";
+        stateContainer.selectedLabel = "";
+        foreach (var fn in stateContainer.functionList)
+        {
+            fn.fmiHighlight = fn.wasActive ? "" : "exit-fill";
+        }
+        foreach (var coupling in stateContainer.couplingList)
+        {
+            coupling.fmiHighlight = coupling.wasActive ? "" : "exit-fill";
+        }
+        refreshParent.InvokeAsync();
+    }
     private void bFMI_showlog()
     {
         stateContainer.showFMIPopup = !stateContainer.showFMIPopup;

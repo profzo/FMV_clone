@@ -88,6 +88,7 @@
             <PropertyColumn Title="p R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
             <PropertyColumn Title="p C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
             <PropertyColumn Title="p T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
+            <PropertyColumn Title="Activated" Class="show-fmiprofile" Property="@(fn => fn.wasActive)" Sortable="true" />
         }
     </QuickGrid>
 </div>
@@ -207,7 +208,7 @@
         }
         if (showFMIProfile)
         {
-            saveTsv += "\tFMI Type\tp O\tp I\tp P\tp R\tp C\tp T";
+            saveTsv += "\tFMI Type\tp O\tp I\tp P\tp R\tp C\tp T\tActivated";
         }
         foreach (var fn in FilteredFunctions)
         {
@@ -264,7 +265,7 @@
             }
             if (showFMIProfile)
             {
-                saveTsv += "\t" + fn.fmiType + "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT;
+                saveTsv += "\t" + fn.fmiType + "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT + "\t" + fn.wasActive;
             }
         }
         await JSRuntime.InvokeAsync<object>(
