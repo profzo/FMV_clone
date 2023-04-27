@@ -363,7 +363,7 @@
                 if (fnBG2.fmiType == "Entry")
                 {
                     //CYCLE TEST
-                    double checkProfileFn = double.Parse(fnBG2.profileFn);
+                    double checkProfileFn = double.Parse(fnBG2.profileFn == "" ? "0" : fnBG2.profileFn);
                     if (checkProfileFn > 0)
                     {
                         var cycleFn = false;
