@@ -113,7 +113,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-yIg7xdASZ9jBOSfQT9eMwGRrjR5lDxcdJifoUm9SSf4=",
+      "hash": "sha256-uDAc9ywrYHdNr5jsw3t5ZudaU2MVrJp6IjI706luZnk=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-Qgdmf+klVZtQsZnrkSO0WIlKFzhODVmu3IfamxkWMg0=",
+      "hash": "sha256-RCQkQfAitSTuN61pBxSKmVU8WxgU9G1mnclEsR9bu+s=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -337,5 +337,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "PhbkPmni"
+  "version": "mdY\/VJK4"
 };

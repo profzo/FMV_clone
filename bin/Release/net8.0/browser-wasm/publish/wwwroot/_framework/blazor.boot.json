@@ -10,7 +10,7 @@
   "resources": {
     "assembly": {
       "Blazored.LocalStorage.dll": "sha256-eXVgTw72kEn74FZgDQbLtvAmXbiZDSj5gzUnxVmwowQ=",
-      "FMV_Standard.dll": "sha256-Qgdmf+klVZtQsZnrkSO0WIlKFzhODVmu3IfamxkWMg0=",
+      "FMV_Standard.dll": "sha256-RCQkQfAitSTuN61pBxSKmVU8WxgU9G1mnclEsR9bu+s=",
       "Microsoft.AspNetCore.Authorization.dll": "sha256-YxTAcAEtSFZouMB6kt\/HL55GLA4issjSXrttc2ThhMo=",
       "Microsoft.AspNetCore.Components.Authorization.dll": "sha256-Z3VjtR3h14hlrYUIICUEAqRdoqgCA0h1WwV\/NxK9g0c=",
       "Microsoft.AspNetCore.Components.dll": "sha256-B\/3EWQvwbL1XKkzHUbEhb7s0YFqxTjWSf\/9fpR0HoYs=",
