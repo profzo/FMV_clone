@@ -10,7 +10,7 @@
   "resources": {
     "assembly": {
       "Blazored.LocalStorage.dll": "sha256-eXVgTw72kEn74FZgDQbLtvAmXbiZDSj5gzUnxVmwowQ=",
-      "FMV_Standard.dll": "sha256-RCQkQfAitSTuN61pBxSKmVU8WxgU9G1mnclEsR9bu+s=",
+      "FMV_Standard.dll": "sha256-ibDpRKmaEB7ZLQsvGB37sSUl6AhsI3h46TCQcWMuWV4=",
       "Microsoft.AspNetCore.Authorization.dll": "sha256-YxTAcAEtSFZouMB6kt\/HL55GLA4issjSXrttc2ThhMo=",
       "Microsoft.AspNetCore.Components.Authorization.dll": "sha256-Z3VjtR3h14hlrYUIICUEAqRdoqgCA0h1WwV\/NxK9g0c=",
       "Microsoft.AspNetCore.Components.dll": "sha256-B\/3EWQvwbL1XKkzHUbEhb7s0YFqxTjWSf\/9fpR0HoYs=",
@@ -51,7 +51,7 @@
       "System.Private.CoreLib.dll": "sha256-XqBjb69SPBM60WNqYprYW3V0uFa49vwPKoFhx2pDm\/M=",
       "System.Private.Uri.dll": "sha256-RaUx3++6cnPBYaoBmV3NakW4fUrdVcHlG3AqE3T9qQM=",
       "System.Private.Xml.dll": "sha256-QttTqk6LEgnr+KLIKJqJp6Hqkl8gzWkBSEdvBqmy0uI=",
-      "System.Runtime.dll": "sha256-PVfRbjEViPAM1SSBflxoIZ49TGivGCT0dSgrcMR2WHM=",
+      "System.Runtime.dll": "sha256-w6KTcHUttrimeC4thdQ2L43D3V2CyTh3rdv4g+6P16E=",
       "System.Runtime.InteropServices.JavaScript.dll": "sha256-iaCby7Bckw3LMfQ664WU0KjydSwAivZH3HJ+9sXRpBU=",
       "System.Security.Claims.dll": "sha256-X+aIKjHDyg+wOUSg8gCoeXmgDA+R3P68uhjAexgLM84=",
       "System.Text.Encodings.Web.dll": "sha256-LFjVsNarfC1OLuZNugpIgy5njCE\/l5VM\/\/YGLyriNLk=",
