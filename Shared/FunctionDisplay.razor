@@ -40,7 +40,7 @@
             }
         }
     }
-    <g class=@function.fnClass transform="translate(@function.x,@function.y)" @onclick="SelectFn" @onmousedown="MoveFnStart" @ontouchstart="SelectFnTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch">
+    <g class=@function.fnClass transform="translate(@function.x,@function.y)" @onclick="SelectFn" @onmousedown="MoveFnStart" @ontouchstart="MoveFnStartTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch">
         @if (function.fmiHighlight != "")
         { //this is the highlight if the function is highlighted by the FMI
             <circle id="fmi-highlight" cx="50" cy="50" r=@render[function.fnStyle+":highlight-r"] fill=@("url(#"+function.fmiHighlight+")") opacity="0.75" />
@@ -230,26 +230,6 @@
     [Parameter]
     public EventCallback refreshParent { get; set; }
 
-    private void SelectFnTouch(TouchEventArgs e)
-    {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
-        {
-            stateContainer.defaultFnLabel();
-        }
-        if (e.Touches.Length == 1 && function != null)
-        {
-            stateContainer.selectedLabel = "";
-            stateContainer.selectedFn = function.IDNr;
-            stateContainer.fnName = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label??"";
-            stateContainer.isDisabled = false;
-            refreshParent.InvokeAsync();
-            function.startX = e.Touches[0].ClientX / stateContainer.scaleZoom - function.x;
-            function.startY = e.Touches[0].ClientY / stateContainer.scaleZoom - function.y;
-            function.dragFn = true;
-            function.fnClass = "fn-move";
-            stateContainer.touchAction = "none";
-        }
-    }
     private void SelectFn(MouseEventArgs e)
     {
         if (function != null)
@@ -261,6 +241,28 @@
                 stateContainer.fnName = function.label; //stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label ?? "";
                 stateContainer.isDisabled = false;
                 refreshParent.InvokeAsync();
+            }
+        }
+    }
+    private void MoveFnStartTouch(TouchEventArgs e)
+    {
+        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        {
+            stateContainer.defaultFnLabel();
+        }
+        if (stateContainer.selectedFunction is not null)
+        {
+            stateContainer.selectedFunction.fnClass = "fn-point";
+        }
+        if (function != null)
+        {
+            if (function.IDNr == stateContainer.selectedFn)
+            {
+                function.startX = e.Touches[0].ClientX / stateContainer.scaleZoom - function.x;
+                function.startY = e.Touches[0].ClientY / stateContainer.scaleZoom - function.y;
+                function.dragFn = true;
+                function.fnClass = "fn-move";
+                stateContainer.touchAction = "none";
             }
         }
     }

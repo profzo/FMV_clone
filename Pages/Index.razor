@@ -77,7 +77,7 @@
                 </defs>
                 @if (stateContainer.fileLoaded)
                 {
-                    <g @onclick="UnSelect" @ontouchstart="UnSelectTouch">
+                    <g @onclick="UnSelect">
                         <rect fill=@render[stateContainer.newFnStyle+":canvas-color"] opacity=@render[stateContainer.newFnStyle+":canvas-opacity"] width="100%" height="100%" />
                     </g>
                     foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn != stateContainer.selectedFn && x.toFn != stateContainer.selectedFn && x.Name != stateContainer.selectedLabel))
@@ -562,27 +562,6 @@
         stateContainer.fileLoaded = true;
         stateContainer.debugOutput = "";
         spreadsheet?.InitialState();
-    }
-    private async void UnSelectTouch(TouchEventArgs e)
-    {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
-        {
-            stateContainer.defaultFnLabel();
-        }
-        if (stateContainer.selectedFunction is not null)
-        {
-            stateContainer.selectedFunction.fnClass = "fn-point";
-        }
-        stateContainer.selectedFn = "-1";
-        stateContainer.isDisabled = true;
-        stateContainer.selectedLabel = "";
-        stateContainer.fnName = "";
-        stateContainer.touchAction = "auto";
-        StateHasChanged();
-        if (spreadsheet is not null)
-        {
-            await spreadsheet.UpdateState();
-        }
     }
     private async void UnSelect(MouseEventArgs e)
     {
