@@ -48,7 +48,6 @@
     public EventCallback<InputFileChangeEventArgs> onInputFileChange { get; set; }
     [Parameter]
     public EventCallback fileIsLoaded { get; set; }
-    private bool isBackup = false;
 
     public void showSpreadsheet()
     {
@@ -233,11 +232,6 @@
         NavManager.NavigateToLogin(OptionsSnapshot.Get(Options.DefaultName).AuthenticationPaths.LogInPath);
         //NavManager.NavigateTo("./authentication/login");
     }
-    protected override async Task OnInitializedAsync()
-    {
-        stateContainer.selectedFn = "-1";
-        await Restore();
-    }
     public async Task Backup()
     {
         try
@@ -255,20 +249,20 @@
     {
         try
         {
-            isBackup = await localStorage.GetItemAsync<bool>("isBackup");
-            if (isBackup)
+            stateContainer.isBackup = await localStorage.GetItemAsync<bool>("isBackup");
+            if (stateContainer.isBackup)
             {
                 stateContainer.debugOutput = "Backup loading ...";
                 stateContainer.fileLoaded = false;
                 stateContainer.viewWidth = 0;
                 stateContainer.viewHeight = 0;
                 stateContainer.undoIndex = 0;
-                stateContainer.projectData_Undo = new XmlDocument[700];
+                stateContainer.projectData_Undo = new XmlDocument[stateContainer.undoLength];
                 stateContainer.projectData_Undo[0] = new XmlDocument();
                 stateContainer.projectData_Undo[0].LoadXml(await localStorage.GetItemAsync<string>("backupData"));
                 stateContainer.fileName = await localStorage.GetItemAsync<string>("backupFileName");
                 stateContainer.inputDropStatus = "file-input-zone-hide";
-                isBackup = false;
+                stateContainer.isBackup = false;
                 await fileIsLoaded.InvokeAsync();
                 await localStorage.SetItemAsync("isBackup", false);
             }

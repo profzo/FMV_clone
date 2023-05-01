@@ -39,7 +39,7 @@ namespace FMV_Standard.Shared
         public double viewWidth { get; set; } = 0;
         public double viewHeight { get; set; } = 0;
         public XmlDocument[] projectData_Undo { get; set; } = new XmlDocument[700];
-        private readonly int undoLength = 700;
+        public readonly int undoLength = 700;
         private readonly int moveBack = 200;
         public string[] selectedFn_Undo { get; set; } = new string[700];
         public int undoIndex { get; set; } = 0;
@@ -57,6 +57,7 @@ namespace FMV_Standard.Shared
         public bool fileLoaded { get; set; } = false;
         public string inputDropStatus { get; set; } = "file-input-zone-drop";
         public string debugOutput { get; set; } = "";
+        public bool isBackup { get; set; } = false;
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/IDName")!.InnerText = selectedFn;
