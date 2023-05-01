@@ -12,7 +12,7 @@
         }
         else if (coupling.fmiHighlight != "") //check for FMI highlighting
         {
-            <path id="fmi-highlight" fill="none" stroke-width="5" stroke=@render[stateContainer.newFnStyle+":"+coupling.fmiHighlight] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
+            <path id="fmi-highlight" style=@highlightSpeed() fill="none" stroke-width="5" stroke=@render[stateContainer.newFnStyle+":"+coupling.fmiHighlight] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
         }
         else //remaining couplings are grey
         {
@@ -57,6 +57,17 @@
     [Parameter]
     public EventCallback refreshParent { get; set; }
 
+    private string highlightSpeed()
+    {
+        if (stateContainer.cycleDelay >= 1000)
+        {
+            return "animation-duration: 1s";
+        }
+        else
+        {
+            return "animation-duration: " + ((double)stateContainer.cycleDelay / 1000).ToString("0.0#s");
+        }
+    }
     private void SelectLabelBasic(MouseEventArgs e)
     {
         if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")

@@ -58,6 +58,7 @@ namespace FMV_Standard.Shared
         public string inputDropStatus { get; set; } = "file-input-zone-drop";
         public string debugOutput { get; set; } = "";
         public bool isBackup { get; set; } = false;
+        public int cycleDelay { get; set; } = 750;
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/IDName")!.InnerText = selectedFn;

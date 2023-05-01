@@ -15,7 +15,7 @@
     </div>
 </div>
 <div class="navbar p-0">
-    <div class="d-flex align-items-center" style="font-size: smaller">Delay:&nbsp;<input class="w-75" type="range" @bind="cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)cycleDelay / 1000).ToString("0.0#s"))</div>
+    <div class="d-flex align-items-center" style="font-size: smaller">Delay:&nbsp;<input class="w-75" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
 </div>
 
 @code {
@@ -27,7 +27,6 @@
     private List<string> trackExitFunctions = new List<string>();
     private string stepTOTAL = "";
     private bool isPlaying = false;
-    private int cycleDelay = 750;
     private Random rnd = new Random();
 
     private void bFMI_wasActive()
@@ -110,7 +109,7 @@
         await refreshParent.InvokeAsync();
         if (isPlaying)
         {
-            await Task.Delay(cycleDelay+5);
+            await Task.Delay(stateContainer.cycleDelay+1);
             bFMI_play();
         }
     }
