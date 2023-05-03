@@ -143,6 +143,7 @@
             if (cycleFMI == 0)
             {
                 pCoupling.wasActive = false;
+                pCoupling.fmiHighlight = "";
                 if (pCoupling.outputFn != pCoupling.toFn)
                 {
                     var getFn = stateContainer.functionList.Find(x => x.IDNr == pCoupling.toFn);
@@ -210,6 +211,7 @@
             foreach (var fnBG in stateContainer.functionList)
             {
                 fnBG.wasActive = false;
+                fnBG.fmiHighlight = "";
                 check1 = 0; //number of other Aspects (not Input or Output)
                 check1 = stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnBG.IDNr && x.Type != "Input").Count;
                 var check2 = 0; //total number of outputs
