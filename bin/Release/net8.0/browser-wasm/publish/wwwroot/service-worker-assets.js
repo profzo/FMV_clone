@@ -69,11 +69,15 @@
       "url": "FRAM_512.png"
     },
     {
+      "hash": "sha256-x6RMd2rViOZ++uFqHvMmVIgPMtgy8LniHSxsrPW6Hn8=",
+      "url": "FRAM_icon.svg"
+    },
+    {
       "hash": "sha256-82CcmUJzeF5HXvFtetfwOel2\/hP5UWdlr8eYf9xrLe0=",
       "url": "index.html"
     },
     {
-      "hash": "sha256-0iK4rMG+1ZzC4jxbqAR1UOgbeXdVY+oXbaIEcS\/QBY4=",
+      "hash": "sha256-3woPbjF3tNFQe5lWickYcysCVnHWap6vZpZp1JAjr2s=",
       "url": "manifest.json"
     },
     {
@@ -81,7 +85,7 @@
       "url": "OpenFile.js"
     },
     {
-      "hash": "sha256-ypQNGPvg473NhyX+BO5Vl40NNgS43oKCM37D05OIkrk=",
+      "hash": "sha256-kpiK54T+qK5pr5LE\/Z37HWW+g7J7Ip4SCGL1hD2hnIc=",
       "url": "renderoptions.json"
     },
     {
@@ -117,7 +121,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-zIraRMQ\/jCPRlBBug1pWhTorcd1AFsOl42Mh4Yp91tQ=",
+      "hash": "sha256-CmbbJHDfU8pjtS1adpgtEULPkIACxffWi30wzqLYbWQ=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -125,7 +129,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-XTactfCTuLPEgtD3sS11T9yBoXhDytKQChYwyASTTFs=",
+      "hash": "sha256-yRdB9m8WJF4+WFTRpd\/sJedv6kKfOYqK4673fJLAiFo=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -341,5 +345,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "dGu5lTEJ"
+  "version": "boEk5fwL"
 };
