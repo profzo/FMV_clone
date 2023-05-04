@@ -286,10 +286,10 @@
     <comment>Google translate</comment>
   </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
-    <value>Save Couplings as TSV</value>
+    <value>Save Couplings as CSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
-    <value>Save Functions as TSV</value>
+    <value>Save Functions as CSV</value>
   </data>
   <data name="S_SHOW" xml:space="preserve">
     <value>Show</value>
@@ -306,7 +306,7 @@
     <value>Undo</value>
   </data>
   <data name="ZOOM_FULLSCREEN" xml:space="preserve">
-    <value>Zoom fullscreen</value>
+    <value>Zoom to fill</value>
   </data>
   <data name="ZOOM_MINUS_TOOLTIP" xml:space="preserve">
     <value>Zoom Out</value>

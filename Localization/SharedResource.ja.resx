@@ -139,7 +139,8 @@
     <value>Coupling Name</value>
   </data>
   <data name="FMI_ACTIVATED" xml:space="preserve">
-    <value>Activated</value>
+    <value>アクティベート済み</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_ALL" xml:space="preserve">
     <value>∀ = All</value>
@@ -148,7 +149,8 @@
     <value>∃ = Any</value>
   </data>
   <data name="FMI_DELAY" xml:space="preserve">
-    <value>Delay</value>
+    <value>遅れ</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_EVERY_NTH" xml:space="preserve">
     <value>Integer N = Every Nth Cycle</value>
@@ -176,7 +178,8 @@
     <value>0&lt;p&lt;1 = Random Probability p()</value>
   </data>
   <data name="FMI_RESET" xml:space="preserve">
-    <value>Reset FMI</value>
+    <value>FMI をリセットする</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_SHOW_ACTIVATED" xml:space="preserve">
     <value>Show activated</value>
@@ -220,17 +223,20 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="INFO_TOOLTIP" xml:space="preserve">
-    <value>Info</value>
+    <value>情報</value>
+    <comment>Google translate</comment>
   </data>
   <data name="INPUT" xml:space="preserve">
     <value>入力</value>
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="LOGIN" xml:space="preserve">
-    <value>Login</value>
+    <value>ログイン</value>
+    <comment>Google translate</comment>
   </data>
   <data name="LOGOUT" xml:space="preserve">
-    <value>Logout</value>
+    <value>ログアウト</value>
+    <comment>Google translate</comment>
   </data>
   <data name="NAME_FN" xml:space="preserve">
     <value>機能名</value>
@@ -253,10 +259,12 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="REDO_TOOLTIP" xml:space="preserve">
-    <value>Redo</value>
+    <value>やり直し</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RELOAD" xml:space="preserve">
-    <value>Reload</value>
+    <value>リロード</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RENDER" xml:space="preserve">
     <value>モデルの表現</value>
@@ -271,7 +279,8 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="SEARCH_CONTAINS" xml:space="preserve">
-    <value>contains...</value>
+    <value>含む...</value>
+    <comment>Google translate</comment>
   </data>
   <data name="SHOW_LABEL" xml:space="preserve">
     <value>側面の表示</value>
@@ -286,27 +295,30 @@
     <comment>Google translate</comment>
   </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
-    <value>Save Couplings as TSV</value>
+    <value>Save Couplings as CSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
-    <value>Save Functions as TSV</value>
+    <value>Save Functions as CSV</value>
   </data>
   <data name="S_SHOW" xml:space="preserve">
     <value>表示</value>
     <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
-    <value>Table view</value>
+    <value>表形式</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TIME" xml:space="preserve">
     <value>時間</value>
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="UNDO_TOOLTIP" xml:space="preserve">
-    <value>Undo</value>
+    <value>元に戻す</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_FULLSCREEN" xml:space="preserve">
-    <value>Zoom fullscreen</value>
+    <value>ズームして埋める</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_MINUS_TOOLTIP" xml:space="preserve">
     <value>縮小</value>

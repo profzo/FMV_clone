@@ -286,10 +286,10 @@
     <comment>Google translate</comment>
   </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
-    <value>Save Couplings as TSV</value>
+    <value>Save Couplings as CSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
-    <value>Save Functions as TSV</value>
+    <value>Save Functions as CSV</value>
   </data>
   <data name="S_SHOW" xml:space="preserve">
     <value>Show</value>

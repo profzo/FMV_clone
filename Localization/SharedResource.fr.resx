@@ -139,7 +139,8 @@
     <value>Coupling Name</value>
   </data>
   <data name="FMI_ACTIVATED" xml:space="preserve">
-    <value>Activated</value>
+    <value>Activé</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_ALL" xml:space="preserve">
     <value>∀ = All</value>
@@ -148,7 +149,8 @@
     <value>∃ = Any</value>
   </data>
   <data name="FMI_DELAY" xml:space="preserve">
-    <value>Delay</value>
+    <value>Retard</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_EVERY_NTH" xml:space="preserve">
     <value>Integer N = Every Nth Cycle</value>
@@ -176,7 +178,8 @@
     <value>0&lt;p&lt;1 = Random Probability p()</value>
   </data>
   <data name="FMI_RESET" xml:space="preserve">
-    <value>Reset FMI</value>
+    <value>Réinitialiser FMI</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_SHOW_ACTIVATED" xml:space="preserve">
     <value>Show activated</value>
@@ -228,9 +231,11 @@
   </data>
   <data name="LOGIN" xml:space="preserve">
     <value>Login</value>
+    <comment>Google translate</comment>
   </data>
   <data name="LOGOUT" xml:space="preserve">
-    <value>Logout</value>
+    <value>Se déconnecter</value>
+    <comment>Google translate</comment>
   </data>
   <data name="NAME_FN" xml:space="preserve">
     <value>Nom de Fonction</value>
@@ -253,10 +258,12 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="REDO_TOOLTIP" xml:space="preserve">
-    <value>Redo</value>
+    <value>Refaire</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RELOAD" xml:space="preserve">
-    <value>Reload</value>
+    <value>Recharger</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RENDER" xml:space="preserve">
     <value>Modèle rendu</value>
@@ -271,7 +278,8 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="SEARCH_CONTAINS" xml:space="preserve">
-    <value>contains...</value>
+    <value>contient...</value>
+    <comment>Google translate</comment>
   </data>
   <data name="SHOW_LABEL" xml:space="preserve">
     <value>Afficher les étiquettes d'aspect</value>
@@ -286,27 +294,30 @@
     <comment>Google translate</comment>
   </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
-    <value>Save Couplings as TSV</value>
+    <value>Save Couplings as CSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
-    <value>Save Functions as TSV</value>
+    <value>Save Functions as CSV</value>
   </data>
   <data name="S_SHOW" xml:space="preserve">
     <value>Afficher</value>
     <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
-    <value>Table view</value>
+    <value>Vue de tableau</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TIME" xml:space="preserve">
     <value>Temps</value>
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="UNDO_TOOLTIP" xml:space="preserve">
-    <value>Undo</value>
+    <value>annuler</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_FULLSCREEN" xml:space="preserve">
-    <value>Zoom fullscreen</value>
+    <value>Zoomer pour remplir</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_MINUS_TOOLTIP" xml:space="preserve">
     <value>Effectuer un Zoom arrière</value>

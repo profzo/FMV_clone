@@ -199,95 +199,95 @@
     }
     private async void saveSpreadsheet()
     {
-        string saveTsv = "IDNr\tIDName";
+        string saveCsv = "IDNr,IDName";
         if (showProperties)
         {
-            saveTsv += "\tFunctionType\t" + @Loc["COLOUR"] + "\t" + @Loc["FN_ORPHAN"] + "\t" + @Loc["FN_INPUT"];
+            saveCsv += ",FunctionType," + @Loc["COLOUR"] + "," + @Loc["FN_ORPHAN"] + "," + @Loc["FN_INPUT"];
         }
         if (showAspects)
         {
-            saveTsv += "\tO\tI\tP\tR\tC\tT";
+            saveCsv += ",O,I,P,R,C,T";
         }
         if (showFMIProfile)
         {
-            saveTsv += "\t" + Loc["FMI_TYPE"] + "\tp O\tp I\tp P\tp R\tp C\tp T\t" + @Loc["FMI_ACTIVATED"];
+            saveCsv += "," + Loc["FMI_TYPE"] + ",p O,p I,p P,p R,p C,p T," + @Loc["FMI_ACTIVATED"];
         }
         foreach (var fn in FilteredFunctions)
         {
-            saveTsv += "\n" + fn.IDNr + "\t" + fn.label;
+            saveCsv += "\n" + fn.IDNr + ",\"" + fn.label + "\"";
             if (showProperties)
             {
-                saveTsv += "\t" + fn.FunctionType + "\t" + returnColor(fn.fnColorValue, true) + "\t" + Convert.ToString(fn.orphans, 2) +"\t" + fn.isInput;
+                saveCsv += "," + fn.FunctionType + "," + returnColor(fn.fnColorValue, true) + "," + Convert.ToString(fn.orphans, 2) +"," + fn.isInput;
             }
             if (showAspects)
             {
-                saveTsv += "\t\"";
+                saveCsv += ",\"";
                 var newA = "[";
                 foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListO.IDName + "]";
+                    saveCsv += newA + GetListO.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"\t\"";
+                saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListI.IDName + "]";
+                    saveCsv += newA + GetListI.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"\t\"";
+                saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListP.IDName + "]";
+                    saveCsv += newA + GetListP.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"\t\"";
+                saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListR.IDName + "]";
+                    saveCsv += newA + GetListR.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"\t\"";
+                saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListC.IDName + "]";
+                    saveCsv += newA + GetListC.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"\t\"";
+                saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveTsv += newA + GetListT.IDName + "]";
+                    saveCsv += newA + GetListT.IDName + "]";
                     newA = "\n[";
                 }
-                saveTsv += "\"";
+                saveCsv += "\"";
             }
             if (showFMIProfile)
             {
-                saveTsv += "\t" + fn.fmiType + "\t" + fn.profileFn + "\t" + fn.profileI + "\t" + fn.profileP + "\t" + fn.profileR + "\t" + fn.profileC + "\t" + fn.profileT + "\t" + fn.wasActive;
+                saveCsv += "," + fn.fmiType + "," + fn.profileFn + "," + fn.profileI + "," + fn.profileP + "," + fn.profileR + "," + fn.profileC + "," + fn.profileT + "," + fn.wasActive;
             }
         }
         await JSRuntime.InvokeAsync<object>(
             "FileSaveAs",
-            stateContainer.fileName.Replace(".xfmv","-functions.tsv"),
-            saveTsv
+            stateContainer.fileName.Replace(".xfmv","-functions.csv"),
+            saveCsv
         );
     }
     private async void saveCouplings()
     {
-        string saveTsv = Loc["COUPLING_NAME"] + "\t" + Loc["FN_OUTPUT"] + " IDNr\t" + Loc["FN_OUTPUT"] + " IDName\t" + Loc["ASPECT_LABEL"] + "\t" + Loc["FN_TO"] + " IDNr\t" + Loc["FN_TO"] + " IDName\t" + Loc["FN_TO_ASPECT"];
+        string saveCsv = Loc["COUPLING_NAME"] + "," + Loc["FN_OUTPUT"] + " IDNr," + Loc["FN_OUTPUT"] + " IDName," + Loc["ASPECT_LABEL"] + "," + Loc["FN_TO"] + " IDNr," + Loc["FN_TO"] + " IDName," + Loc["FN_TO_ASPECT"];
         foreach (var coupling in stateContainer.couplingList)
         {
-            saveTsv += "\n" + coupling.Name + "\t" + coupling.outputFn + "\t<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label + ">\t["
-                + coupling.label +"]\t" + coupling.toFn + "\t<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label + ">\t" + coupling.toType;
+            saveCsv += "\n\"" + coupling.Name + "\"," + coupling.outputFn + ",\"<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label + ">\",\"["
+                + coupling.label +"]\"," + coupling.toFn + ",\"<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label + ">\"," + coupling.toType;
         }
         await JSRuntime.InvokeAsync<object>(
             "FileSaveAs",
-            stateContainer.fileName.Replace(".xfmv", "-couplings.tsv"),
-            saveTsv
+            stateContainer.fileName.Replace(".xfmv", "-couplings.csv"),
+            saveCsv
         );
     }
 }

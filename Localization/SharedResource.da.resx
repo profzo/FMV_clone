@@ -139,7 +139,8 @@
     <value>Coupling Name</value>
   </data>
   <data name="FMI_ACTIVATED" xml:space="preserve">
-    <value>Activated</value>
+    <value>Aktiveret</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_ALL" xml:space="preserve">
     <value>∀ = All</value>
@@ -148,7 +149,8 @@
     <value>∃ = Any</value>
   </data>
   <data name="FMI_DELAY" xml:space="preserve">
-    <value>Delay</value>
+    <value>Forsinke</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_EVERY_NTH" xml:space="preserve">
     <value>Integer N = Every Nth Cycle</value>
@@ -176,7 +178,8 @@
     <value>0&lt;p&lt;1 = Random Probability p()</value>
   </data>
   <data name="FMI_RESET" xml:space="preserve">
-    <value>Reset FMI</value>
+    <value>Nulstil FMI</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_SHOW_ACTIVATED" xml:space="preserve">
     <value>Show activated</value>
@@ -221,16 +224,19 @@
   </data>
   <data name="INFO_TOOLTIP" xml:space="preserve">
     <value>Info</value>
+    <comment>Google translate</comment>
   </data>
   <data name="INPUT" xml:space="preserve">
     <value>Input</value>
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="LOGIN" xml:space="preserve">
-    <value>Login</value>
+    <value>Log ind</value>
+    <comment>Google translate</comment>
   </data>
   <data name="LOGOUT" xml:space="preserve">
-    <value>Logout</value>
+    <value>Log af</value>
+    <comment>Google translate</comment>
   </data>
   <data name="NAME_FN" xml:space="preserve">
     <value>Funktionsnavn</value>
@@ -253,10 +259,12 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="REDO_TOOLTIP" xml:space="preserve">
-    <value>Redo</value>
+    <value>Gentag</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RELOAD" xml:space="preserve">
-    <value>Reload</value>
+    <value>Genindlæs</value>
+    <comment>Google translate</comment>
   </data>
   <data name="RENDER" xml:space="preserve">
     <value>Model Design</value>
@@ -271,7 +279,8 @@
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="SEARCH_CONTAINS" xml:space="preserve">
-    <value>contains...</value>
+    <value>indeholder...</value>
+    <comment>Google translate</comment>
   </data>
   <data name="SHOW_LABEL" xml:space="preserve">
     <value>Vis Aspekt navne</value>
@@ -286,27 +295,30 @@
     <comment>Google translate</comment>
   </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
-    <value>Save Couplings as TSV</value>
+    <value>Save Couplings as CSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
-    <value>Save Functions as TSV</value>
+    <value>Save Functions as CSV</value>
   </data>
   <data name="S_SHOW" xml:space="preserve">
     <value>Vis</value>
     <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
-    <value>Table view</value>
+    <value>Regnearksvisning</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TIME" xml:space="preserve">
     <value>Tid</value>
     <comment>Source: FMV v2.2</comment>
   </data>
   <data name="UNDO_TOOLTIP" xml:space="preserve">
-    <value>Undo</value>
+    <value>Fortryd</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_FULLSCREEN" xml:space="preserve">
-    <value>Zoom fullscreen</value>
+    <value>Zoom til udfyldning</value>
+    <comment>Google translate</comment>
   </data>
   <data name="ZOOM_MINUS_TOOLTIP" xml:space="preserve">
     <value>Zoom ud</value>
