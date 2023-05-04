@@ -1,28 +1,29 @@
 ﻿@inject IJSRuntime JSRuntime
 @inject StateContainer stateContainer
 @inject IConfiguration render
+@inject IStringLocalizer<Localization.SharedResource> Loc
 
 <div class="sidebar">
     <div class="v-panel pr-2">
         <div class="d-flex pt-2">
             <div class="d-flex flex-column">
-                <button id="newFnButton" class="btn btn-menu oi oi-plus" title="New Function" tabindex="3" @onclick=newFunction @onfocusin=@(() => stateContainer.isDisabled = false) @onkeydown=NextFn></button>
+                <button id="newFnButton" class="btn btn-menu oi oi-plus" title=@Loc["NEW_TOOLTIP"] tabindex="3" @onclick=newFunction @onfocusin=@(() => stateContainer.isDisabled = false) @onkeydown=NextFn></button>
                 <AuthorizeView>
                     <Authorized>
                         <div class="d-flex">
-                            <button class="btn btn-half btn-half-s" title="Decrease Function text (Esc=default)" tabindex="1" @onclick=zoomFs @onfocusin=zoomFin @onfocusout=zoomFout @onkeydown=NextFn>A</button>
-                            <button class="btn btn-half btn-half-l" title="Increase Function text (Esc=default)" tabindex="2" @onclick=zoomFl @onfocusin=zoomFin @onfocusout=zoomFout @onkeydown=NextFn>A</button>
+                            <button class="btn btn-half btn-half-s" title=@Loc["FN_FONT_DECREASE"] tabindex="1" @onclick=zoomFs @onfocusin=zoomFin @onfocusout=zoomFout @onkeydown=NextFn>A</button>
+                            <button class="btn btn-half btn-half-l" title=@Loc["FN_FONT_INCREASE"] tabindex="2" @onclick=zoomFl @onfocusin=zoomFin @onfocusout=zoomFout @onkeydown=NextFn>A</button>
                         </div>
                     </Authorized>
                 </AuthorizeView>
             </div>
             <div class="d-flex">
-                <textarea id="fnNameText" title="Function Name" tabindex="4" disabled=@stateContainer.isDisabled value=@stateContainer.fnName @onchange="FnNameChange" />
+                <textarea id="fnNameText" title=@Loc["NAME_FN"] tabindex="4" disabled=@stateContainer.isDisabled value=@stateContainer.fnName @onchange="FnNameChange" />
             </div>
         </div>
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newOButton" class="btn btn-menu btn-textp" title="Output" tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
+                <button id="newOButton" class="btn btn-menu btn-textp" title=@Loc["OUTPUT"] tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
                 <AuthorizeView>
                     <Authorized>
                         <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() value=@showFnProfile() disabled=@disableFnProfile() @onchange="@((e) => changeFnProfile(e, "Fn"))"></input>
@@ -58,7 +59,7 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newIButton" class="btn btn-menu btn-textp" title="Input" tabindex="5" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
+                <button id="newIButton" class="btn btn-menu btn-textp" title=@Loc["INPUT"] tabindex="5" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
                 <AuthorizeView>
                     <Authorized>
                         <button class="btn btn-half" title=@profileITooltip() @onclick="@((e) => changeProfile("I"))">@showProfile("I")</button>
@@ -96,7 +97,7 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newPButton" class="btn btn-menu btn-textp" title="Precondition" tabindex="11" @onclick="@((e) => NewAspect(e, "Precondition"))" @onkeydown=NextFn>P</button>
+                <button id="newPButton" class="btn btn-menu btn-textp" title=@Loc["PRECONDITION"] tabindex="11" @onclick="@((e) => NewAspect(e, "Precondition"))" @onkeydown=NextFn>P</button>
                 <AuthorizeView>
                     <Authorized>
                         <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("P"))">@showProfile("P")</button>
@@ -132,7 +133,7 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newRButton" class="btn btn-menu btn-textp" title="Resource" tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
+                <button id="newRButton" class="btn btn-menu btn-textp" title=@Loc["RESOURCE"] tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
                 <AuthorizeView>
                     <Authorized>
                         <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
@@ -168,7 +169,7 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newCButton" class="btn btn-menu btn-textp" title="Control" tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
+                <button id="newCButton" class="btn btn-menu btn-textp" title=@Loc["CONTROL"] tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
                 <AuthorizeView>
                     <Authorized>
                         <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
@@ -204,7 +205,7 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newTButton" class="btn btn-menu btn-textp" title="Time" tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
+                <button id="newTButton" class="btn btn-menu btn-textp" title=@Loc["TIME"] tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
                 <AuthorizeView>
                     <Authorized>
                         <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
@@ -241,9 +242,9 @@
         <AuthorizeView>
             <Authorized>
                 <div class="d-flex pt-2">
-                    <button class="btn btn-half btn-half-s" title="Decrease Aspect text (Esc=default)" tabindex="23" @onclick=zoomAs @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
-                    <button class="btn btn-half btn-half-l" title="Increase Aspect text (Esc=default)" tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
-                    <button class="btn btn-menu oi oi-brush ml-1" title="Function Colour" tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
+                    <button class="btn btn-half btn-half-s" title=@Loc["ASPECT_FONT_DECREASE"] tabindex="23" @onclick=zoomAs @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
+                    <button class="btn btn-half btn-half-l" title=@Loc["ASPECT_FONT_INCREASE"] tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
+                    <button class="btn btn-menu oi oi-brush ml-1" title=@Loc["FN_COLOUR"] tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
                 <FMIControl refreshParent=updateAll />
             </Authorized>
@@ -381,15 +382,15 @@
     }
     private string profileTooltip()
     {
-        return "FMI Profile" + System.Environment.NewLine + "∀ = All" + System.Environment.NewLine + "∃ = Any" + System.Environment.NewLine + "∅ = None";
+        return Loc["FMI_PROFILE_SHORT"] + System.Environment.NewLine + Loc["FMI_ALL"] + System.Environment.NewLine + Loc["FMI_ANY"] + System.Environment.NewLine + Loc["FMI_NONE"];
     }
     private string profileITooltip()
     {
-        return "FMI Profile" + System.Environment.NewLine + "∀ = All" + System.Environment.NewLine + "∃ = Any";
+        return Loc["FMI_PROFILE_SHORT"] + System.Environment.NewLine + Loc["FMI_ALL"] + System.Environment.NewLine + Loc["FMI_ANY"];
     }
     private string profileFnTooltip()
     {
-        return "FMI Profile" + System.Environment.NewLine + "0 = Initial only" + System.Environment.NewLine + "Integer N = Every Nth Cycle" + System.Environment.NewLine + "0<p<1 = Random Probability p()";
+        return Loc["FMI_PROFILE_SHORT"] + System.Environment.NewLine + Loc["FMI_INITIAL_ONLY"] + System.Environment.NewLine + Loc["FMI_EVERY_NTH"] + System.Environment.NewLine + Loc["FMI_RANDOM"];
     }
     private bool disableFnProfile()
     {

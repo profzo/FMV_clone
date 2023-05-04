@@ -4,6 +4,7 @@
 @inject ILocalStorageService localStorage
 @inject StateContainer stateContainer
 @inject IConfiguration render
+@inject IStringLocalizer<Localization.SharedResource> Loc
 
 <PageTitle>@ReturnTitle()</PageTitle>
 
@@ -32,7 +33,7 @@
         <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")" touch-action=@stateContainer.touchAction @onkeydown=NextFn tabindex="0">
             @if (stateContainer.inputDropStatus == "file-input-zone-drop")
             {
-                <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title="Open (upload)" /></div>
+                <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title=@Loc["OPEN_TOOLTIP"] /></div>
             }
             <svg id="canvas_1" viewBox="0 0 @stateContainer.viewWidth @stateContainer.viewHeight" width=@stateContainer.canvasWidth height=@stateContainer.canvasHeight xmlns="http://www.w3.org/2000/svg">
                 <defs>

@@ -1,7 +1,7 @@
 ﻿self.assetsManifest = {
   "assets": [
     {
-      "hash": "sha256-MqGfQzpbpDmbg66xpwToMBte0D4+aKFRIEjlyf0qcKI=",
+      "hash": "sha256-QWgEv66oqxktHDfDoPWAIRWbkxH7zSpM3L3Yk0gRXUc=",
       "url": "FMV_Standard.styles.css"
     },
     {
@@ -121,7 +121,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-CmbbJHDfU8pjtS1adpgtEULPkIACxffWi30wzqLYbWQ=",
+      "hash": "sha256-3SRtaE\/O3QWJG4ZDoIdzjgbcHQTaywzpDqL6K6gfJWs=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -129,7 +129,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-yRdB9m8WJF4+WFTRpd\/sJedv6kKfOYqK4673fJLAiFo=",
+      "hash": "sha256-NVtNKiYnafp\/XBWhXfsTHJ8GvJuljZ7sD165eTIEoC0=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -141,7 +141,7 @@
       "url": "_framework\/Microsoft.AspNetCore.Components.Authorization.dll"
     },
     {
-      "hash": "sha256-B\/3EWQvwbL1XKkzHUbEhb7s0YFqxTjWSf\/9fpR0HoYs=",
+      "hash": "sha256-D38v3gyIWhx1BvFiTJiwUI+TlNddRnx1FE+e9WlTJtU=",
       "url": "_framework\/Microsoft.AspNetCore.Components.dll"
     },
     {
@@ -185,7 +185,7 @@
       "url": "_framework\/Microsoft.Extensions.Configuration.Json.dll"
     },
     {
-      "hash": "sha256-npdB8JWRzp5XBHyNYnKJF4GPBBMgljiz7qp+I13RDiI=",
+      "hash": "sha256-VrknTG9V2rB3u3hH\/rhckYGDzvTe2Z+PrKtEtCY7rpc=",
       "url": "_framework\/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
     },
     {
@@ -193,7 +193,15 @@
       "url": "_framework\/Microsoft.Extensions.DependencyInjection.dll"
     },
     {
-      "hash": "sha256-3uXX0ObI8mSHcW+69TWGhADlxBuVDkqFMpUr9tTSSho=",
+      "hash": "sha256-Y0XDsJiydfZn8hHSq98fw31qjFKXoFZYYqwxdk\/sP30=",
+      "url": "_framework\/Microsoft.Extensions.Localization.Abstractions.dll"
+    },
+    {
+      "hash": "sha256-6\/DgMsgCOiF09r8tX1X3iSC7FbmtmwuLvGHtavil914=",
+      "url": "_framework\/Microsoft.Extensions.Localization.dll"
+    },
+    {
+      "hash": "sha256-1gMYM7IhRL5Akxz7EhZSk2glEge4zH2clqp2W4vSerE=",
       "url": "_framework\/Microsoft.Extensions.Logging.Abstractions.dll"
     },
     {
@@ -217,19 +225,19 @@
       "url": "_framework\/Microsoft.JSInterop.WebAssembly.dll"
     },
     {
-      "hash": "sha256-Avzpuy6S1p3Obc186hLuNW8rTt0AxU9BiSkpjRlZZFY=",
+      "hash": "sha256-fYFyxv+vWAguKp2Sux+o7pSamdSn13VSNkFM6ZXPOrI=",
       "url": "_framework\/System.Collections.Concurrent.dll"
     },
     {
-      "hash": "sha256-YfubYrsgQf3s6xqLscyQ18rlx3FsjSrP+Y6e8FFWUUY=",
+      "hash": "sha256-CaF9uuv9QC81ydPdRI5TFRGEE6tTYGTQClCe0xRQdIg=",
       "url": "_framework\/System.Collections.dll"
     },
     {
-      "hash": "sha256-meh3vW7ZyQky\/PcFG8ekzq5poSJkxgJKYDKnTJ6BwNU=",
+      "hash": "sha256-oU\/wvvAWOBsPSDdJ9imPpUc5fTVarGs74jiWKzRpLZg=",
       "url": "_framework\/System.Collections.NonGeneric.dll"
     },
     {
-      "hash": "sha256-s3jev3elFJXR+omjDk7DDvqjCjqK\/aXSUuqQaNtP0Ys=",
+      "hash": "sha256-7rdLjvBXI7sonuP\/wSfBRz1BpXJOiRWt0TGLewOZhqA=",
       "url": "_framework\/System.Collections.Specialized.dll"
     },
     {
@@ -241,7 +249,7 @@
       "url": "_framework\/System.ComponentModel.Primitives.dll"
     },
     {
-      "hash": "sha256-MSXtXxuTm5LSZMBm3Q0fev+R2WO1Qa4WyJPSMtAkdlU=",
+      "hash": "sha256-FGT0PR5l+xHsW64fl3nBh8ghgw8+l0fJLoSJ39D9zFw=",
       "url": "_framework\/System.ComponentModel.TypeConverter.dll"
     },
     {
@@ -253,11 +261,11 @@
       "url": "_framework\/System.dll"
     },
     {
-      "hash": "sha256-RhFK4zGTSIUbRFBQCJs900G8gbtpZLglnaeIlnIYpK4=",
+      "hash": "sha256-\/WO+BCQIhGTOquzHjv4DnJuMsrUQXvXwDWDbgGY3sEA=",
       "url": "_framework\/System.Linq.dll"
     },
     {
-      "hash": "sha256-5xsA6VZDUepAM0Le8oCrbSwBFBKfXQpft3mc62rLLBk=",
+      "hash": "sha256-0AfHtQ2iimtXEdbCUjztdf8OuV\/U4NkApIItu\/JrB6U=",
       "url": "_framework\/System.Linq.Expressions.dll"
     },
     {
@@ -269,7 +277,7 @@
       "url": "_framework\/System.Memory.dll"
     },
     {
-      "hash": "sha256-ATU9eqPuGbd8K1PLrPC9+0Y+9MjkIDFLSGgYmtIxKcs=",
+      "hash": "sha256-QD1ET2G\/EqkfbgHfCneI5k4Wh8BWuud3tzpCYGawuEU=",
       "url": "_framework\/System.Net.Http.dll"
     },
     {
@@ -281,7 +289,7 @@
       "url": "_framework\/System.ObjectModel.dll"
     },
     {
-      "hash": "sha256-XqBjb69SPBM60WNqYprYW3V0uFa49vwPKoFhx2pDm\/M=",
+      "hash": "sha256-EHrVmG3qLrpNBmSVF7hvGBfuge1sopPbQxENhvb5tkM=",
       "url": "_framework\/System.Private.CoreLib.dll"
     },
     {
@@ -289,11 +297,11 @@
       "url": "_framework\/System.Private.Uri.dll"
     },
     {
-      "hash": "sha256-QttTqk6LEgnr+KLIKJqJp6Hqkl8gzWkBSEdvBqmy0uI=",
+      "hash": "sha256-HNR77ecDLlWeVzGMdOYjVCVQZyyOd6gus3+odqlhJiI=",
       "url": "_framework\/System.Private.Xml.dll"
     },
     {
-      "hash": "sha256-w6KTcHUttrimeC4thdQ2L43D3V2CyTh3rdv4g+6P16E=",
+      "hash": "sha256-XfKHS7mjW6UBEjxrFaRyGivSi80kRHVzoPS01pspwq4=",
       "url": "_framework\/System.Runtime.dll"
     },
     {
@@ -301,15 +309,15 @@
       "url": "_framework\/System.Runtime.InteropServices.JavaScript.dll"
     },
     {
-      "hash": "sha256-X+aIKjHDyg+wOUSg8gCoeXmgDA+R3P68uhjAexgLM84=",
+      "hash": "sha256-nF3uwtQwVcrGKwUd\/YYj6yq8RoCJZnn0w0kRRVIyAiY=",
       "url": "_framework\/System.Security.Claims.dll"
     },
     {
-      "hash": "sha256-LFjVsNarfC1OLuZNugpIgy5njCE\/l5VM\/\/YGLyriNLk=",
+      "hash": "sha256-8eRT41PfW6mF2oiViVpb39XCoDe8fSYdjXdVhSjdGsE=",
       "url": "_framework\/System.Text.Encodings.Web.dll"
     },
     {
-      "hash": "sha256-Gll\/CHgH4ey3gyOypz2KIMlgB+y+whyDsy9yAKX1MoQ=",
+      "hash": "sha256-ewZWunM4fBurKlzJO8rmrfLvfoLrVE84W2MIZrowDyY=",
       "url": "_framework\/System.Text.Json.dll"
     },
     {
@@ -329,6 +337,62 @@
       "url": "appsettings.json"
     },
     {
+      "hash": "sha256-NVA82zWXkPrkSSTk2Wd7n51EqGPq14ONWK6D0mk+u9U=",
+      "url": "_framework\/cy\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-d3KEDkj\/jrfCJNnEmZQlGghKUj0iyYSsIhntKp9\/PK8=",
+      "url": "_framework\/da\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-Ul9VbM830KetcCpYAXyZXjvuik+u3hZ7BL+JzlBu2Xs=",
+      "url": "_framework\/de\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-BR0TPBPkXLA7O5BHMaI4kECfLKR+bo1lysFP36CSOQw=",
+      "url": "_framework\/en\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-SLYNZqZiQ4JSrO9DWN4MeRN6SasSIAFntYqmLt2UsnM=",
+      "url": "_framework\/en-US\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-BQIyXB8V6IcCjqpDe7IhmDNqjTPHgIq8gmWeIFW42iQ=",
+      "url": "_framework\/es\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-RYXrpRStoi53T6tHdXXoq0UD4\/8f8I9EDAUm2c3PDcM=",
+      "url": "_framework\/fr\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-QXJQVoZuxLNFJ5xQzyBfQhrvrSfbKFXVSXuq+ckuShc=",
+      "url": "_framework\/it\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-5J8weC9kfU86cL51vXHECSy\/ij4ukgQYuE8KktyTJEI=",
+      "url": "_framework\/ja\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-Zhuhvfb4x\/cHqPCLvIEHXdloTcc96Bf55JEfuhsbPlk=",
+      "url": "_framework\/ko\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-L7QC82OLEPOO3IpnkFDjvTf4dnCFOSSNxVXeTDmBSQA=",
+      "url": "_framework\/nl\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-Dk6M\/1FUcQ8vGAnkb8PTlck4pvTU4eV6vQpNRQ3BJPM=",
+      "url": "_framework\/pt\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-Y7Ebq\/VltEqSCXYz\/rTrRBKs7NwamFwEmu7PCab6Y5w=",
+      "url": "_framework\/sv\/FMV_Standard.resources.dll"
+    },
+    {
+      "hash": "sha256-Dj1OYLZ0GrV\/I+BV6SX44fKfiI8ZvpsscrESt54yHv8=",
+      "url": "_framework\/zh\/FMV_Standard.resources.dll"
+    },
+    {
       "hash": "sha256-Nuu0BHvGBlwN6c5FSVjV9yxX0YPfwg3ufdOucRJCOz0=",
       "url": "_content\/Microsoft.AspNetCore.Components.QuickGrid\/Microsoft.AspNetCore.Components.QuickGrid.bundle.scp.css"
     },
@@ -345,5 +409,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "boEk5fwL"
+  "version": "aBL7tpuE"
 };

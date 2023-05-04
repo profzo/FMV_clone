@@ -1,14 +1,16 @@
 ﻿@inject StateContainer stateContainer
 @inject IJSRuntime JSRuntime
 @inject IConfiguration render
+@inject IStringLocalizer<Localization.SharedResource> Loc
+
 <div>
     <div class="d-inline-flex align-items-center mb-2">
         Show:
         <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
         <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
-        <button class="btn btn-menu oi oi-file ml-2" title="Save Functions as TSV" @onclick=saveSpreadsheet></button>
-        <button class="btn btn-menu oi oi-document ml-2" title="Save Couplings as TSV" @onclick=saveCouplings></button>
+        <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_FN"] @onclick=saveSpreadsheet></button>
+        <button class="btn btn-menu oi oi-document ml-2" title=@Loc["S_SAVE_COUPLING"] @onclick=saveCouplings></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
@@ -17,7 +19,7 @@
         <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
             <ColumnOptions>
                 <div class="search-box">
-                    <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder="contains..." />
+                    <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
                 </div>
             </ColumnOptions>
             <ChildContent>
@@ -27,18 +29,18 @@
         @if (showProperties)
         {
             <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
-            <TemplateColumn Title="Colour" Class="show-properties" SortBy="@sortByColour">
+            <TemplateColumn Title=@Loc["COLOUR"] Class="show-properties" SortBy="@sortByColour">
                 <input type="color" value=@returnColor(context.fnColorValue, false) inert />
             </TemplateColumn>
-            <PropertyColumn Title="Has Orphans" Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
-            <PropertyColumn Title="Has Input" Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
+            <PropertyColumn Title=@Loc["FN_ORPHAN"] Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
+            <PropertyColumn Title=@Loc["FN_INPUT"] Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
         }
         @if (showAspects)
         {
-            <TemplateColumn Title="Output" Class="show-aspects search">
+            <TemplateColumn Title="O" Class="show-aspects search">
                 <ColumnOptions>
                     <div class="search-box">
-                        <input type="search" autofocus @bind="aspectFilter" @bind:event="oninput" placeholder="contains..." />
+                        <input type="search" autofocus @bind="aspectFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
                     </div>
                 </ColumnOptions>
                 <ChildContent>
@@ -48,31 +50,31 @@
                     }
                 </ChildContent>
             </TemplateColumn>
-            <TemplateColumn Title="Input" Class="show-aspects">
+            <TemplateColumn Title="I" Class="show-aspects">
             @foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListI.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="Precondition" Class="show-aspects">
+            <TemplateColumn Title="P" Class="show-aspects">
                 @foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListP.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="Resource" Class="show-aspects">
+            <TemplateColumn Title="R" Class="show-aspects">
                 @foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListR.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="Control" Class="show-aspects">
+            <TemplateColumn Title="C" Class="show-aspects">
                 @foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListC.IDName]</div>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="Time" Class="show-aspects">
+            <TemplateColumn Title="T" Class="show-aspects">
                 @foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListT.IDName]</div>
@@ -81,14 +83,14 @@
         }
         @if (showFMIProfile)
         {
-            <PropertyColumn Title="FMI Type" Class="show-fmiprofile" Property="@(fn => fn.fmiType)" Sortable="true" />
+            <PropertyColumn Title=@Loc["FMI_TYPE"] Class="show-fmiprofile" Property="@(fn => fn.fmiType)" Sortable="true" />
             <PropertyColumn Title="p O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
             <PropertyColumn Title="p I" Class="show-fmiprofile" Property="@(fn => fn.profileI)" Sortable="true" />
             <PropertyColumn Title="p P" Class="show-fmiprofile" Property="@(fn => fn.profileP)" Sortable="true" />
             <PropertyColumn Title="p R" Class="show-fmiprofile" Property="@(fn => fn.profileR)" Sortable="true" />
             <PropertyColumn Title="p C" Class="show-fmiprofile" Property="@(fn => fn.profileC)" Sortable="true" />
             <PropertyColumn Title="p T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
-            <PropertyColumn Title="Activated" Class="show-fmiprofile" Property="@(fn => fn.wasActive)" Sortable="true" />
+            <PropertyColumn Title=@Loc["FMI_ACTIVATED"] Class="show-fmiprofile" Property="@(fn => fn.wasActive)" Sortable="true" />
         }
     </QuickGrid>
 </div>
@@ -200,7 +202,7 @@
         string saveTsv = "IDNr\tIDName";
         if (showProperties)
         {
-            saveTsv += "\tFunctionType\tColour\tHas Orphans\tHas Input";
+            saveTsv += "\tFunctionType\t" + @Loc["COLOUR"] + "\t" + @Loc["FN_ORPHAN"] + "\t" + @Loc["FN_INPUT"];
         }
         if (showAspects)
         {
@@ -208,7 +210,7 @@
         }
         if (showFMIProfile)
         {
-            saveTsv += "\tFMI Type\tp O\tp I\tp P\tp R\tp C\tp T\tActivated";
+            saveTsv += "\t" + Loc["FMI_TYPE"] + "\tp O\tp I\tp P\tp R\tp C\tp T\t" + @Loc["FMI_ACTIVATED"];
         }
         foreach (var fn in FilteredFunctions)
         {
@@ -276,7 +278,7 @@
     }
     private async void saveCouplings()
     {
-        string saveTsv = "Coupling Name\tOutput Function IDNr\tOutput Function IDName\tAspect Label\tTo Function IDNr\tTo Function IDName\tTo Function Aspect Type";
+        string saveTsv = Loc["COUPLING_NAME"] + "\t" + Loc["FN_OUTPUT"] + " IDNr\t" + Loc["FN_OUTPUT"] + " IDName\t" + Loc["ASPECT_LABEL"] + "\t" + Loc["FN_TO"] + " IDNr\t" + Loc["FN_TO"] + " IDName\t" + Loc["FN_TO_ASPECT"];
         foreach (var coupling in stateContainer.couplingList)
         {
             saveTsv += "\n" + coupling.Name + "\t" + coupling.outputFn + "\t<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label + ">\t["
