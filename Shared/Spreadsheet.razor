@@ -5,10 +5,10 @@
 
 <div>
     <div class="d-inline-flex align-items-center mb-2">
-        Show:
-        <label class="show-properties"><input type="checkbox" @bind="showProperties" /> Properties</label>
-        <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> Aspects</label>
-        <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> FMI Profile</label>
+        @Loc["S_SHOW"]:
+        <label class="show-properties"><input type="checkbox" @bind="showProperties" /> @Loc["S_PROPERTIES"]</label>
+        <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> @Loc["S_ASPECTS"]</label>
+        <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> @Loc["FMI_PROFILE_SHORT"]</label>
         <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_FN"] @onclick=saveSpreadsheet></button>
         <button class="btn btn-menu oi oi-document ml-2" title=@Loc["S_SAVE_COUPLING"] @onclick=saveCouplings></button>
     </div>

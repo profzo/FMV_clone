@@ -125,6 +125,7 @@
   </data>
   <data name="ASPECT_LABEL" xml:space="preserve">
     <value>Aspect Label</value>
+    <comment>Source: FMV v2.2</comment>
   </data>
   <data name="COLOUR" xml:space="preserve">
     <value>Colour</value>
@@ -169,6 +170,7 @@
   </data>
   <data name="FMI_PROFILE_SHORT" xml:space="preserve">
     <value>FMI Profile</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_RANDOM" xml:space="preserve">
     <value>0&lt;p&lt;1 = Random Probability p()</value>
@@ -275,11 +277,23 @@
     <value>Show Aspect labels</value>
     <comment>Source: FMV v2.2</comment>
   </data>
+  <data name="S_ASPECTS" xml:space="preserve">
+    <value>Aspect</value>
+    <comment>Source: FMV v2.2</comment>
+  </data>
+  <data name="S_PROPERTIES" xml:space="preserve">
+    <value>Properties</value>
+    <comment>Google translate</comment>
+  </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
     <value>Save Couplings as TSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
     <value>Save Functions as TSV</value>
+  </data>
+  <data name="S_SHOW" xml:space="preserve">
+    <value>Show</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
     <value>Table view</value>

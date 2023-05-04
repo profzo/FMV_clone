@@ -124,7 +124,8 @@
     <value>Increase Aspect text (Esc=default)</value>
   </data>
   <data name="ASPECT_LABEL" xml:space="preserve">
-    <value>Aspect Label</value>
+    <value>측면</value>
+    <comment>Source: FMV v2.2</comment>
   </data>
   <data name="COLOUR" xml:space="preserve">
     <value>색상</value>
@@ -168,7 +169,8 @@
     <value>Interpretation Profile</value>
   </data>
   <data name="FMI_PROFILE_SHORT" xml:space="preserve">
-    <value>FMI Profile</value>
+    <value>FMI 프로필</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_RANDOM" xml:space="preserve">
     <value>0&lt;p&lt;1 = Random Probability p()</value>
@@ -275,11 +277,23 @@
     <value>측면표시</value>
     <comment>Source: FMV v2.2</comment>
   </data>
+  <data name="S_ASPECTS" xml:space="preserve">
+    <value>측면</value>
+    <comment>Source: FMV v2.2</comment>
+  </data>
+  <data name="S_PROPERTIES" xml:space="preserve">
+    <value>속성</value>
+    <comment>Google translate</comment>
+  </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
     <value>Save Couplings as TSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
     <value>Save Functions as TSV</value>
+  </data>
+  <data name="S_SHOW" xml:space="preserve">
+    <value>보이다</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
     <value>Table view</value>

@@ -33,6 +33,10 @@
     margin-bottom: auto;
     margin-left: 3.5rem;
 }
+.text-FMI[b-dyip4o5g6u] {
+    font-size: smaller;
+    color: dimgrey
+}
 .btn-FMI[b-dyip4o5g6u] {
     color: dimgrey;
     background-color: #F1F3F4;
@@ -182,7 +186,7 @@
 label[b-tifxa2lk9s] {
     gap: 0.5rem;
     border: 1px solid #F1F3F4;
-    padding: 0.1rem 0.75rem;
+    padding: 0 0.75rem;
     margin-left: 0.5rem;
     margin-bottom: 0;
     border-radius: 0.5rem;

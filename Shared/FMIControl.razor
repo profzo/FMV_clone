@@ -16,7 +16,7 @@
     </div>
 </div>
 <div class="navbar p-0">
-    <div class="d-flex align-items-center w-100" style="font-size: smaller" title=@Loc["FMI_DELAY"]><i class="btn-FMIs oi oi-timer"></i><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
+    <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"]><i class="btn-FMIs oi oi-timer"></i><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
 </div>
 
 @code {

@@ -124,7 +124,8 @@
     <value>Increase Aspect text (Esc=default)</value>
   </data>
   <data name="ASPECT_LABEL" xml:space="preserve">
-    <value>Aspect Label</value>
+    <value>Etichette di aspetto</value>
+    <comment>Source: FMV v2.2</comment>
   </data>
   <data name="COLOUR" xml:space="preserve">
     <value>Colore</value>
@@ -138,9 +139,6 @@
     <value>Coupling Name</value>
   </data>
   <data name="FMI_ACTIVATED" xml:space="preserve">
-    <value>Show activated</value>
-  </data>
-  <data name="FMI_ACTIVATED1" xml:space="preserve">
     <value>Activated</value>
   </data>
   <data name="FMI_ALL" xml:space="preserve">
@@ -171,13 +169,17 @@
     <value>Interpretation Profile</value>
   </data>
   <data name="FMI_PROFILE_SHORT" xml:space="preserve">
-    <value>FMI Profile</value>
+    <value>FMI Profilo</value>
+    <comment>Google translate</comment>
   </data>
   <data name="FMI_RANDOM" xml:space="preserve">
     <value>0&lt;p&lt;1 = Random Probability p()</value>
   </data>
   <data name="FMI_RESET" xml:space="preserve">
     <value>Reset FMI</value>
+  </data>
+  <data name="FMI_SHOW_ACTIVATED" xml:space="preserve">
+    <value>Show activated</value>
   </data>
   <data name="FMI_SHOW_LOG" xml:space="preserve">
     <value>Show FMI LOG</value>
@@ -275,11 +277,23 @@
     <value>Mostra le eticchette degli aspetti</value>
     <comment>Source: FMV v2.2</comment>
   </data>
+  <data name="S_ASPECTS" xml:space="preserve">
+    <value>Aspetti</value>
+    <comment>Source: FMV v2.2</comment>
+  </data>
+  <data name="S_PROPERTIES" xml:space="preserve">
+    <value>Proprietà</value>
+    <comment>Google translate</comment>
+  </data>
   <data name="S_SAVE_COUPLING" xml:space="preserve">
     <value>Save Couplings as TSV</value>
   </data>
   <data name="S_SAVE_FN" xml:space="preserve">
     <value>Save Functions as TSV</value>
+  </data>
+  <data name="S_SHOW" xml:space="preserve">
+    <value>Mostra</value>
+    <comment>Google translate</comment>
   </data>
   <data name="TABLE_VIEW" xml:space="preserve">
     <value>Table view</value>

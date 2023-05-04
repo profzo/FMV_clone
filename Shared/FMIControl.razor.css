@@ -5,6 +5,10 @@
     margin-bottom: auto;
     margin-left: 3.5rem;
 }
+.text-FMI {
+    font-size: smaller;
+    color: dimgrey
+}
 .btn-FMI {
     color: dimgrey;
     background-color: #F1F3F4;
