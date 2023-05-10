@@ -23,10 +23,10 @@
         </div>
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newOButton" class="btn btn-menu btn-textp" title=@Loc["OUTPUT"] tabindex="8" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
+                <button id="newOButton" class="btn btn-menu btn-textp" title=@Loc["OUTPUT"] tabindex="5" @onclick="@((e) => NewAspect(e, "Output"))" @onkeydown=NextFn>O</button>
                 <AuthorizeView>
                     <Authorized>
-                        <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() value=@showFnProfile() disabled=@disableFnProfile() @onchange="@((e) => changeFnProfile(e, "Fn"))"></input>
+                        <input type="text" class="btn btn-menu btn-menu-s" title=@profileFnTooltip() tabindex="27" value=@showFnProfile() disabled=@disableFnProfile() @onchange="@((e) => changeFnProfile(e, "Fn"))"></input>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -35,7 +35,7 @@
                 GetNodesO = stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == stateContainer.selectedFn);
                 if (GetNodesO.Count > 0)
                 {
-                    <textarea @ref=GetNodesO[0].elementReference tabindex="9" class=@(GetNodesO[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesO[0].IDName @onchange=@((e) => AspectChange(e, "Output", GetNodesO[0].IDNr)) @onblur=@(() => AspectBlank("Output", GetNodesO[0].IDNr)) />
+                    <textarea @ref=GetNodesO[0].elementReference tabindex="6" class=@(GetNodesO[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesO[0].IDName @onchange=@((e) => AspectChange(e, "Output", GetNodesO[0].IDNr)) @onblur=@(() => AspectBlank("Output", GetNodesO[0].IDNr)) />
                 }
             }
             else
@@ -51,7 +51,7 @@
                 if (ListCount > 0)
                 {
                     <div class="d-flex aspect-list">
-                        <textarea @ref=GetListO.elementReference tabindex="10" class=@(GetListO.Orphan=="true"?"aspect-orphan":"") value=@GetListO.IDName @onchange=@((e) => AspectChange(e, "Output", GetListO.IDNr)) @onblur=@(() => AspectBlank("Output", GetListO.IDNr)) />
+                        <textarea @ref=GetListO.elementReference tabindex="7" class=@(GetListO.Orphan=="true"?"aspect-orphan":"") value=@GetListO.IDName @onchange=@((e) => AspectChange(e, "Output", GetListO.IDNr)) @onblur=@(() => AspectBlank("Output", GetListO.IDNr)) />
                     </div>
                 }
                 ListCount++;
@@ -59,10 +59,10 @@
         }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
-                <button id="newIButton" class="btn btn-menu btn-textp" title=@Loc["INPUT"] tabindex="5" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
+                <button id="newIButton" class="btn btn-menu btn-textp" title=@Loc["INPUT"] tabindex="8" @onclick="@((e) => NewAspect(e, "Input"))" @onkeydown=NextFn>I</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title=@profileITooltip() @onclick="@((e) => changeProfile("I"))">@showProfile("I")</button>
+                        <button class="btn btn-half" title=@profileITooltip() tabindex="28" disabled=@disableAspectProfile() @onclick="@((e) => changeProfile("I"))">@showProfile("I")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -72,7 +72,7 @@
                 if (GetNodesI.Count > 0)
                 {
                     <div class="d-flex">
-                        <textarea @ref=GetNodesI[0].elementReference tabindex="6" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
+                        <textarea @ref=GetNodesI[0].elementReference tabindex="9" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
                     </div>
                 }
             }
@@ -89,7 +89,7 @@
                 if (ListCount > 0)
                 {
                     <div class="d-flex aspect-list">
-                        <textarea @ref=GetListI.elementReference tabindex="7" class=@(GetListI.Orphan=="true"?"aspect-orphan":"") value=@GetListI.IDName @onchange=@((e) => AspectChange(e, "Input", GetListI.IDNr)) @onblur=@(() => AspectBlank("Input", GetListI.IDNr)) />
+                        <textarea @ref=GetListI.elementReference tabindex="10" class=@(GetListI.Orphan=="true"?"aspect-orphan":"") value=@GetListI.IDName @onchange=@((e) => AspectChange(e, "Input", GetListI.IDNr)) @onblur=@(() => AspectBlank("Input", GetListI.IDNr)) />
                     </div>
                 }
                 ListCount++;
@@ -100,7 +100,7 @@
                 <button id="newPButton" class="btn btn-menu btn-textp" title=@Loc["PRECONDITION"] tabindex="11" @onclick="@((e) => NewAspect(e, "Precondition"))" @onkeydown=NextFn>P</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("P"))">@showProfile("P")</button>
+                        <button class="btn btn-half" title=@profileTooltip() tabindex="29" disabled=@disableAspectProfile() @onclick="@((e) => changeProfile("P"))">@showProfile("P")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -136,7 +136,7 @@
                 <button id="newRButton" class="btn btn-menu btn-textp" title=@Loc["RESOURCE"] tabindex="14" @onclick="@((e) => NewAspect(e, "Resource"))" @onkeydown=NextFn>R</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
+                        <button class="btn btn-half" title=@profileTooltip() tabindex="30" disabled=@disableAspectProfile() @onclick="@((e) => changeProfile("R"))">@showProfile("R")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -172,7 +172,7 @@
                 <button id="newCButton" class="btn btn-menu btn-textp" title=@Loc["CONTROL"] tabindex="17" @onclick="@((e) => NewAspect(e, "Control"))" @onkeydown=NextFn>C</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
+                        <button class="btn btn-half" title=@profileTooltip() tabindex="31" disabled=@disableAspectProfile() @onclick="@((e) => changeProfile("C"))">@showProfile("C")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -208,7 +208,7 @@
                 <button id="newTButton" class="btn btn-menu btn-textp" title=@Loc["TIME"] tabindex="20" @onclick="@((e) => NewAspect(e, "Time"))" @onkeydown=NextFn>T</button>
                 <AuthorizeView>
                     <Authorized>
-                        <button class="btn btn-half" title=@profileTooltip() @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
+                        <button class="btn btn-half" title=@profileTooltip() tabindex="32" disabled=@disableAspectProfile() @onclick="@((e) => changeProfile("T"))">@showProfile("T")</button>
                     </Authorized>
                 </AuthorizeView>
             </div>
@@ -403,6 +403,19 @@
             }
         }
         return returnFnDisabled;
+    }
+    private bool disableAspectProfile()
+    {
+        var returnAspectDisabled = true;
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction is not null)
+        {
+            var checkType = stateContainer.selectedFunction.fmiType;
+            if (checkType == "Exit" || checkType == "Passthrough" || checkType == "Foreground")
+            {
+                returnAspectDisabled = false;
+            }
+        }
+        return returnAspectDisabled;
     }
     private string showFnProfile()
     {

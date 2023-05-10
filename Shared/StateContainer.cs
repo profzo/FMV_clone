@@ -19,8 +19,15 @@ namespace FMV_Standard.Shared
             set 
             { 
                 _selectedFn = value;
-                selectedFunction = functionList.Find(x => x.IDNr == selectedFn);
-                if (_selectedFn != "-1")
+                if (functionList is not null)
+                {
+                    selectedFunction = functionList.Find(x => x.IDNr == _selectedFn);
+                } 
+                else
+                {
+                    selectedFunction = null;
+                }
+                if (_selectedFn != "-1" && selectedFunction is not null)
                 {
                     selectedFunction!.fnClass = "fn-hover";
                 }

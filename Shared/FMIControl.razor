@@ -5,18 +5,18 @@
 <hr class="mt-2 mb-0" />
 <div class="navbar p-0 pt-2">
     <div>
-        <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title=@Loc["FMI_RESET"] tabindex="25" @onclick=bFMI_reset></button>
-        <button type="button" class="btn btn-FMI oi oi-media-step-forward" title=@Loc["FMI_STEP"] tabindex="25" @onclick=bFMI_step></button>
-        <button type="button" class="btn btn-FMI oi oi-media-play" title=@Loc["FMI_PLAY"] tabindex="25" @onclick=bFMI_start></button>
+        <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title=@Loc["FMI_RESET"] tabindex="26" @onclick=bFMI_reset></button>
+        <button type="button" class="btn btn-FMI oi oi-media-step-forward" title=@Loc["FMI_STEP"] tabindex="26" @onclick=bFMI_step></button>
+        <button type="button" class="btn btn-FMI oi oi-media-play" title=@Loc["FMI_PLAY"] tabindex="26" @onclick=bFMI_start></button>
     </div>
     <div class="float-right">
-        <button type="button" class="btn btn-FMI oi oi-circle-check" title=@Loc["FMI_SHOW_ACTIVATED"] tabindex="25" @onclick=bFMI_wasActive></button>
-        <button type="button" class="btn btn-FMI oi oi-circle-x" title=@Loc["FMI_NOT_ACTIVATED"] tabindex="25" @onclick=bFMI_notActive></button>
-        <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="25" @onclick=bFMI_showlog></button>
+        <button type="button" class="btn btn-FMI oi oi-circle-check" title=@Loc["FMI_SHOW_ACTIVATED"] tabindex="26" @onclick=bFMI_wasActive></button>
+        <button type="button" class="btn btn-FMI oi oi-circle-x" title=@Loc["FMI_NOT_ACTIVATED"] tabindex="26" @onclick=bFMI_notActive></button>
+        <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="26" @onclick=bFMI_showlog></button>
     </div>
 </div>
 <div class="navbar p-0">
-    <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"]><i class="btn-FMIs oi oi-timer"></i><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
+    <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"] tabindex="26"><i class="btn-FMIs oi oi-timer"></i><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
 </div>
 
 @code {
@@ -209,7 +209,8 @@
                 return returnString;
             }
             //If the previous loop passes, then this loop starts the initialisation
-            var IProfile = "Interpretation Profile\n";
+            var IProfile = "";
+            var IProfileExit = "";
             var ICycle0 =  "BEGIN CYCLE 0\n";
             foreach (var fnBG in stateContainer.functionList)
             {
@@ -278,6 +279,7 @@
                         {
                             fnBG.fmiHighlight = "hold-fill";
                         }
+                        IProfile = "Function <" + fnBG.label + ">:\n    Output: " + (fnBG.profileFn == "" ? "0" : fnBG.profileFn) + "\n" + IProfile;
                     }
                     else if (check2 == 0 && check3 > 0) //is Exit function
                     {
@@ -286,6 +288,7 @@
                         fnBG.fmiHighlight = "exit-fill";
                         trackHighlights += 1;
                         trackExitFunctions.Add(fnBG.label);
+                        IProfileExit += "Function <" + fnBG.label + ">:\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3) + "\n";
                     }
                     else if (check2 == 0 || check3 == 0)
                     { //other Background functions (not Entry or Exit)
@@ -337,24 +340,26 @@
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
                         fnBG.fmiType = "Passthrough";
+                        IProfile += "Function <" + fnBG.label + ">:";
+                        IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
+                        IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
+                        IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
+                        IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
+                        IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
                     }
                 }
                 else
                 {
                     fnBG.fmiType = "Foreground";
+                    IProfile += "Function <" + fnBG.label + ">:";
+                    IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
+                    IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
+                    IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
+                    IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
+                    IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
                 }
-                IProfile += "Function <" + fnBG.label + ">:";
-                if (fnBG.fmiType == "Entry")
-                {
-                    IProfile += "    Output: " + fnBG.profileFn;
-                }
-                IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
-                IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
-                IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
-                IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
-                IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
             }
-            stateContainer.fmiMessage += "\n" + IProfile + "\nSummary of FMIlog\nBegin initialisation\n";
+            stateContainer.fmiMessage += "\nInterpretation Profile\n" + IProfile + IProfileExit + "\nSummary of FMIlog\nBegin initialisation\n";
             stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
             stateContainer.fmiMessage += ICycle0;
             returnString = "0";
