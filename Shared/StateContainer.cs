@@ -208,7 +208,10 @@ namespace FMV_Standard.Shared
                 labelDy = double.Parse(aspectI.SelectSingleNode("@y")?.InnerText ?? "0");
                 directionX = aspectI.SelectSingleNode("@directionX")?.InnerText ?? "from";
                 directionY = aspectI.SelectSingleNode("@directionY")?.InnerText ?? "to";
-                aspectI.RemoveChild(aspectI.SelectSingleNode("Curve")!);
+                if (aspectI.SelectSingleNode("Curve") != null)
+                {
+                    aspectI.RemoveChild(aspectI.SelectSingleNode("Curve")!);
+                }
                 if (aspectI.SelectSingleNode("Curve2") != null)
                 {
                     aspectI.RemoveChild(aspectI.SelectSingleNode("Curve2")!);

@@ -12,8 +12,12 @@ namespace FMV_Standard.Shared
         public Function(XmlNode fn)
         {
             this.IDNr = fn.SelectSingleNode("IDNr")!.InnerText;
-            this.x = double.Parse(fn.SelectSingleNode("@x")?.Value ?? "120");
-            this.y = double.Parse(fn.SelectSingleNode("@y")?.Value ?? "120");
+            var _x = fn.SelectSingleNode("@x")?.Value ?? "50";
+            if (_x == "") _x = "50";
+            this.x = double.Parse(_x);
+            var _y = fn.SelectSingleNode("@y")?.Value ?? "50";
+            if (_y == "") _y = "50";
+            this.y = double.Parse(_y);
             _fnStyle = fn.SelectSingleNode("@fnStyle")?.Value ?? "0";
             _FunctionType = fn.SelectSingleNode("FunctionType")?.InnerText ?? "2";
             _label = fn.SelectSingleNode("IDName")?.InnerText ?? "";
@@ -216,6 +220,7 @@ namespace FMV_Standard.Shared
             totalC.Clear();
             totalT.Clear();
             fmiHighlight = "";
+            wasActive = false;
         }
     }
 }

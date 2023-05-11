@@ -79,6 +79,7 @@
         foreach (var coupling in stateContainer.couplingList)
         {
             coupling.activated = false;
+            coupling.wasActive = false;
             coupling.fmiHighlight = "";
         }
         refreshParent.InvokeAsync();

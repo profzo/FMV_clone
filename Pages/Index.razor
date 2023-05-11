@@ -380,8 +380,20 @@
                 //as the Functions are read from the loaded file, add them to the functionList
                 maxFn = Math.Max(maxFn, int.Parse(fn.SelectSingleNode("IDNr")?.InnerText??"0"));
                 stateContainer.functionList.Add(new Function(fn));
-                stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, Convert.ToDouble(fn.SelectSingleNode("@x")?.Value??"120") + 120);
-                stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, Convert.ToDouble(fn.SelectSingleNode("@y")?.Value ?? "120") + 120);
+                var _x = fn.SelectSingleNode("@x")?.Value ?? "50";
+                if (_x == "") 
+                {
+                    _x = "50"; 
+                    fn.SelectSingleNode("@x")!.Value = "50";
+                }
+                var _y = fn.SelectSingleNode("@y")?.Value ?? "50";
+                if (_y == "")
+                {
+                    _y = "50";
+                    fn.SelectSingleNode("@y")!.Value = "50";
+                }
+                stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, Convert.ToDouble(_x) + 120);
+                stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, Convert.ToDouble(_y) + 120);
             }
         }
         if (stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects") == null)
