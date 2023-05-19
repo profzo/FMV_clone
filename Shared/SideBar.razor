@@ -660,7 +660,6 @@
     }
     private void AspectBlank(string tempType, string tempId)
     {
-        Console.WriteLine("AspectBlank");
         if (stateContainer.selectedFn != "-1")
         {
             string oldName = stateContainer.projectData_Undo[0].SelectSingleNode("//FM/" + tempType + "s/" + tempType + "[IDNr=\"" + tempId + "\"]/IDName")?.InnerText ?? "NULL";
@@ -674,7 +673,6 @@
     }
     private void AspectChange(ChangeEventArgs e, string tempType, string tempId)
     {
-        Console.WriteLine("AspectChange");
         if (stateContainer.selectedFn != "-1")
         {
             stateContainer.updateUndo();

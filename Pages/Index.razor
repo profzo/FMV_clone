@@ -333,9 +333,20 @@
         var getFns = stateContainer.projectData_Undo[0].SelectNodes("//FM/Functions/Function");
         if (getFns != null)
         {
+            var updateFnStyle = false;
             stateContainer.newFnStyle = int.Parse(getFns[0]?.Attributes?["fnStyle"]?.Value ?? "0");
+            if (render[stateContainer.newFnStyle + ":Name"] == null)
+            {
+                stateContainer.newFnStyle = 0;
+                updateFnStyle = true;
+            }
             foreach (XmlNode fn in getFns)
             {
+                //update fnStyle if the style index is not present in the current renderoptions.json, as caught in the check above
+                if (updateFnStyle)
+                {
+                    fn.SelectSingleNode("@fnStyle")!.Value = "0";
+                }
                 //this is for modern background functions to indicate which side to place the aspect circle, Input (left) or Output (right)
                 if (fn.SelectSingleNode("@orphans") == null)
                 {
@@ -392,8 +403,8 @@
                     _y = "50";
                     fn.SelectSingleNode("@y")!.Value = "50";
                 }
-                stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, Convert.ToDouble(_x) + 120);
-                stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, Convert.ToDouble(_y) + 120);
+                stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, double.Parse(_x) + 120);
+                stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, double.Parse(_y) + 120);
             }
         }
         if (stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects") == null)
@@ -564,9 +575,15 @@
             }
             aspectsA.SelectSingleNode("@WebEnhanced")!.Value = "notupdated";
         }
-        stateContainer.tempZoomA = Convert.ToDouble(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleAspect")!.Value);
-        stateContainer.tempZoomF = Convert.ToDouble(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleFunction")!.Value);
-        stateContainer.scaleZoom = Convert.ToDouble(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleZoom")!.Value);
+        double tryZoomA = 1;
+        double tryZoomF = 1;
+        double tryZoomS = 1.5;
+        double.TryParse(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleAspect")!.Value, out tryZoomA);
+        double.TryParse(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleFunction")!.Value, out tryZoomF);
+        double.TryParse(stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects/@scaleZoom")!.Value, out tryZoomS);
+        stateContainer.tempZoomA = tryZoomA;
+        stateContainer.tempZoomF = tryZoomF;
+        stateContainer.scaleZoom = tryZoomS;
         stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
         stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
         newFnX = 20;

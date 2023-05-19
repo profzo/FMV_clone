@@ -16,7 +16,7 @@
     </div>
 </div>
 <div class="navbar p-0">
-    <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"] tabindex="26"><i class="btn-FMIs oi oi-timer"></i><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" />&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</div>
+    <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"] tabindex="26"><span class="btn-FMIs oi oi-timer unselectable"></span><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" /><span class="unselectable">&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</span></div>
 </div>
 
 @code {
@@ -136,7 +136,6 @@
     }
     private string bFMI_cycle()
     {
-        Console.WriteLine("===================================================");
         var returnString = "error";
         var check1 = 0;
         var fmiError = false;
@@ -161,12 +160,6 @@
                             case "C": getFn.totalC.Add(pCoupling.Name); break;
                             case "T": getFn.totalT.Add(pCoupling.Name); break;
                         }
-                        Console.WriteLine("Fn:" + getFn.IDNr + " <" + getFn.label + ">");
-                        Console.WriteLine("    - " + getFn.activeI.Count + "/" + getFn.totalI.Count);
-                        Console.WriteLine("    - " + getFn.activeP.Count + "/" + getFn.totalP.Count);
-                        Console.WriteLine("    - " + getFn.activeR.Count + "/" + getFn.totalR.Count);
-                        Console.WriteLine("    - " + getFn.activeC.Count + "/" + getFn.totalC.Count);
-                        Console.WriteLine("    - " + getFn.activeT.Count + "/" + getFn.totalT.Count);
                     }
                 }
             }
@@ -272,7 +265,6 @@
                                         case "C": nextFn.activeC.Add(coupling.Name); break;
                                         case "T": nextFn.activeT.Add(coupling.Name); break;
                                     }
-                                    Console.WriteLine("== ==" + coupling.Name);
                                 }
                             }
                         }
@@ -329,7 +321,6 @@
                                         case "C": nextFn.activeC.Add(coupling.Name); break;
                                         case "T": nextFn.activeT.Add(coupling.Name); break;
                                     }
-                                    Console.WriteLine("==0==" + coupling.Name);
                                 }
                             }
                         }
@@ -373,7 +364,8 @@
                 if (fnBG2.fmiType == "Entry")
                 {
                     //CYCLE TEST
-                    double checkProfileFn = double.Parse(fnBG2.profileFn == "" ? "0" : fnBG2.profileFn);
+                    double checkProfileFn = 0;
+                    double.TryParse(fnBG2.profileFn, out checkProfileFn);
                     if (checkProfileFn > 0)
                     {
                         var cycleFn = false;
@@ -439,20 +431,8 @@
                 }
                 else if (fnBG2.fmiType != "Background")
                 {
-                    Console.WriteLine("Fn:" + fnBG2.IDNr + " <" + fnBG2.label + ">");
-                    Console.WriteLine("    - " + fnBG2.activeI.Count + "/" + fnBG2.totalI.Count);
-                    Console.WriteLine("    - " + fnBG2.activeP.Count + "/" + fnBG2.totalP.Count);
-                    Console.WriteLine("    - " + fnBG2.activeR.Count + "/" + fnBG2.totalR.Count);
-                    Console.WriteLine("    - " + fnBG2.activeC.Count + "/" + fnBG2.totalC.Count);
-                    Console.WriteLine("    - " + fnBG2.activeT.Count + "/" + fnBG2.totalT.Count);
                     if (fnBG2.isActive())
                     {
-                        Console.WriteLine("    Fn:" + fnBG2.IDNr + " <" + fnBG2.label + ">");
-                        foreach (var I in fnBG2.activeI) { Console.WriteLine("        - " + I); }
-                        foreach (var P in fnBG2.activeP) { Console.WriteLine("        - " + P); }
-                        foreach (var R in fnBG2.activeR) { Console.WriteLine("        - " + R); }
-                        foreach (var C in fnBG2.activeC) { Console.WriteLine("        - " + C); }
-                        foreach (var T in fnBG2.activeT) { Console.WriteLine("        - " + T); }
                         //if (enableTheLab) evaluate(iBG2);
                         var canActivate2 = true;
                         /*
@@ -541,7 +521,6 @@
                             case "C": if (!nextFn.activeC.Contains(coupling.Name)) nextFn.activeC.Add(coupling.Name); break;
                             case "T": if (!nextFn.activeT.Contains(coupling.Name)) nextFn.activeT.Add(coupling.Name); break;
                         }
-                        Console.WriteLine("==k==" + coupling.Name);
                     }
                 }
             }

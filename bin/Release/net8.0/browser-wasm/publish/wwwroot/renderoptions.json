@@ -398,7 +398,7 @@
       "aspect-stroke": "none",
       "aspect-fill": "white",
       "aspect-r": "4.5",
-      "aspect-font-size": "8",
+      "aspect-font-size": "7",
       "aspect-font-color": "#800000"
     },
     "1": {
@@ -417,7 +417,7 @@
       "aspect-stroke": "none",
       "aspect-fill": "white",
       "aspect-r": "4.5",
-      "aspect-font-size": "8",
+      "aspect-font-size": "7",
       "aspect-font-color": "#800000"
     },
     "2": {
@@ -436,7 +436,7 @@
       "aspect-stroke": "none",
       "aspect-fill": "white",
       "aspect-r": "4.5",
-      "aspect-font-size": "8",
+      "aspect-font-size": "7",
       "aspect-font-color": "#800000"
     },
     "aspectX": {

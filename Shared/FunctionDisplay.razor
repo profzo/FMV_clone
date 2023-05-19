@@ -14,18 +14,28 @@
             {
                 var displayAspectText = coupling.ReturnTextLines(int.Parse(render[function.fnStyle + ":aspect-font-wrap"]!));
                 var aspectTextCount = displayAspectText.Count;
-                var fnX = function.x;
-                var fnY = function.y;
+                double fnX = function.x;
+                double fnY = function.y;
+                double deltaX;
+                double deltaY;
                 var isOutput = (coupling.outputFn == function.IDNr);
                 if (isOutput)
                 {
-                    fnX += double.Parse(render[function.fnStyle + ":aspectX:O"]!);
-                    fnY += double.Parse(render[function.fnStyle + ":aspectY:O"]!);
+                    deltaX = 93.5;
+                    deltaY = 50;
+                    double.TryParse(render[function.fnStyle + ":aspectX:O"], out deltaX);
+                    double.TryParse(render[function.fnStyle + ":aspectY:O"], out deltaY);
+                    fnX += deltaX;
+                    fnY += deltaY;
                 }
                 else
                 {
-                    fnX += double.Parse(render[function.fnStyle + ":aspectX:" + coupling.toType]!);
-                    fnY += double.Parse(render[function.fnStyle + ":aspectY:" + coupling.toType]!);
+                    deltaX = 6;
+                    deltaY = 50;
+                    double.TryParse(render[function.fnStyle + ":aspectX:" + coupling.toType], out deltaX);
+                    double.TryParse(render[function.fnStyle + ":aspectY:" + coupling.toType], out deltaY);
+                    fnX += deltaX;
+                    fnY += deltaY;
                 }
                 <path fill="none" stroke-width="5" stroke=@render[function.fnStyle+":selected-fill"] stroke-linecap="round" opacity="0.5" d=@coupling.reDrawLines(fnX,fnY,isOutput) />
                 <g transform="scale(@(stateContainer.tempZoomA))" display="@stateContainer.aspectLabelsDisplay">
