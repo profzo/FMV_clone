@@ -141,7 +141,7 @@
       "url": "_framework\/icudt_no_CJK.dat"
     },
     {
-      "hash": "sha256-MK7wSi4jWo9QZNJZom\/tmKMbThYhWiHfNeGx5uKtFLI=",
+      "hash": "sha256-ETywtTx5CGqFJDHXlMo4LkYESxiOd51+jim2jNvUB0Q=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -149,7 +149,7 @@
       "url": "_framework\/Blazored.LocalStorage.dll"
     },
     {
-      "hash": "sha256-yC67KewglpFwpRTW1DgveiJP1SN58npQg8xGoKMQPeM=",
+      "hash": "sha256-Fgo7HfeIlbuWwMGvQ+hbKpGsj2iKkjtVMiBajCF\/c7w=",
       "url": "_framework\/FMV_Standard.dll"
     },
     {
@@ -353,59 +353,59 @@
       "url": "appsettings.json"
     },
     {
-      "hash": "sha256-aMohSlDCqv3R+wDWKt7wXMmdimMB4CBPpI8ht\/7gCu8=",
+      "hash": "sha256-U4vhq5t1tDkBATUV9hv6Ia6UWwHznwZrh4QtMTqRmMk=",
       "url": "_framework\/cy\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-kYncueKB+CZDeMtbjViwIbQz9m1TN\/3ANipgu4Ehnls=",
+      "hash": "sha256-IZEChvA8rhMSmxVU\/\/8a0NXrUWFQRNEsJFhxgNzuWnI=",
       "url": "_framework\/da\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-No+qbHTs4vTId2kxXM2ZC88wgZp9Uq+Gn1LrQl+hUgg=",
+      "hash": "sha256-VQUyTedrT3WVyZXEgFOLUiItWQpMKWSnO\/hfSxATmfw=",
       "url": "_framework\/de\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-74b0ashN7DkBhqHpyS\/tJ6CoughpAasF0J5P3wiFNSA=",
+      "hash": "sha256-os0Ih5iZf10w7mnq5498adzPNfD3NSPGo3drhBAjUEE=",
       "url": "_framework\/en\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-Q+BHWtwaNYKr3ZTL+X8df5VK6OkXLeKxsHaUVJea3i8=",
+      "hash": "sha256-ZzBSNQ4JEXNGo5Yb9dZtqeq\/lRekqJLyoK6kIZAEjHw=",
       "url": "_framework\/en-US\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-NgerD68Zak7cDtEAU5Kuf6Y+XJxDswbQ0h1u5Tnv3S4=",
+      "hash": "sha256-AmV0t07EZ8cIdPlkHei3om6TGHcE2XKdOmS1cUEOweg=",
       "url": "_framework\/es\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-yk8cAUgOh2h3bIhbA3UrL6C0hCZsTknBFgCkcjopKgM=",
+      "hash": "sha256-eFlBwDQtdZS8OQRws9+EbUft9L7c6y8EFZ87T5w1B9o=",
       "url": "_framework\/fr\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-hqDccl5EkT8NgxLmN1Y8GlNmykMreuRMpWYu29OTKms=",
+      "hash": "sha256-3ivS7Uns8f0XCIkbUrISjt4lUorJ8J7pL0xljSwmhDM=",
       "url": "_framework\/it\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-VsC6g9VdVEuXDLrMrywuY1zdL7pi2+pp9mOifVUZU0k=",
+      "hash": "sha256-XKt5vk35oLsDi++8fjrN64jVWIK7qEkbzche58DXbh0=",
       "url": "_framework\/ja\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-d5Yq9kzYlZj9QhExZERsIDzc4wOqt2P0Mt9XOiAUYRY=",
+      "hash": "sha256-6lTfVz1v04FOKTxkwPZI7tjf1xQpCq4D5gXIWD9ulBc=",
       "url": "_framework\/ko\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-mM8I0oFCotXAyo7xoCoAKcBV4+TvSyMybyZlSAIm1cE=",
+      "hash": "sha256-BI8Y9XNP9gB0\/sdA7Q1Y4tnzwmMS\/6RQiWC+OrzcKY8=",
       "url": "_framework\/nl\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-06dkcy0XxlHa6cRWEz1jFnEL6Vv\/ADVPQ8XcrowGCUI=",
+      "hash": "sha256-yvYmeuulzu7+T\/hOq2U9GD1I3+JKUoUDZdN4XOsMN70=",
       "url": "_framework\/pt\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-RCQWfYq7qNFHRJmY1s0ZQZsP3b+rFvNa8lXEkuH6kHM=",
+      "hash": "sha256-SjmmohgXjh3xFdodf452UY+zhHz54epLJLxm0SE2oHI=",
       "url": "_framework\/sv\/FMV_Standard.resources.dll"
     },
     {
-      "hash": "sha256-nhBTDdgKEUq3\/24L2kN3fWf8mfjEchN6M2XH6eYvfQ8=",
+      "hash": "sha256-24uxGmjctF4XdYWnSTgWkLvho\/hMrX\/8cehAUsbUGuA=",
       "url": "_framework\/zh\/FMV_Standard.resources.dll"
     },
     {
@@ -425,5 +425,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "RLogaDai"
+  "version": "9On+U+pX"
 };

@@ -145,7 +145,7 @@
         if (firstRender)
         {
             UpdateFileContent = OpenFileContent;
-            var content = "waiting"; //await JSRuntime.InvokeAsync<string>("fileOpenAs");
+            var content = await JSRuntime.InvokeAsync<string>("fileOpenAs");
             if (content != "waiting")
             {
                 stateContainer.selectedFn = "-1";
