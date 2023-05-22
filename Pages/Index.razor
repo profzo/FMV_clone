@@ -5,7 +5,6 @@
 @inject StateContainer stateContainer
 @inject IConfiguration render
 @inject IStringLocalizer<Localization.SharedResource> Loc
-@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>@ReturnTitle()</PageTitle>
 
@@ -167,19 +166,20 @@
             }
         }
     }
-    private async Task GetClaimsPrincipalData()
-    {
+    //private async Task GetClaimsPrincipalData()
+    //{
         // Gets an AuthenticationState that describes the current user.
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        //@inject AuthenticationStateProvider AuthStateProvider
+        //var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        //var user = authState.User;
         // Checks if the user has been authenticated.
-        if (user.Identity is not null && user.Identity.IsAuthenticated)
-        {
-            Console.WriteLine($"{user.Identity.Name} is authenticated.");
+        //if (user.Identity is not null && user.Identity.IsAuthenticated)
+        //{
+        //    Console.WriteLine($"{user.Identity.Name} is authenticated.");
             // The claims mentioned in returnClaims variable are selected only.
             //_claims = user.Claims; //.Where(x => returnClaims.Contains(x.Type));
-        }
-    }
+        //}
+    //}
 
     [JSInvokable]  //gets called by js if opened with file content
     public static async Task FileContent(string content, string name)
