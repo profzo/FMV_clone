@@ -5,6 +5,7 @@
 @inject StateContainer stateContainer
 @inject IConfiguration render
 @inject IStringLocalizer<Localization.SharedResource> Loc
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>@ReturnTitle()</PageTitle>
 
@@ -113,6 +114,7 @@
     public bool isNewModel = true;
     protected Spreadsheet? spreadsheet;
     private static Func<string, string, Task>? UpdateFileContent;
+    //protected IEnumerable<Claim> _claims = Enumerable.Empty<Claim>(); //private string[] returnClaims = { "idp", "name", "oid" };
 
     private string ReturnTitle()
     {
@@ -150,6 +152,7 @@
                 stateContainer.selectedFn = "-1";
                 await Restore();
             }
+            //await GetClaimsPrincipalData(); //
         }
         else
         {
@@ -164,6 +167,20 @@
             }
         }
     }
+    private async Task GetClaimsPrincipalData()
+    {
+        // Gets an AuthenticationState that describes the current user.
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        // Checks if the user has been authenticated.
+        if (user.Identity is not null && user.Identity.IsAuthenticated)
+        {
+            Console.WriteLine($"{user.Identity.Name} is authenticated.");
+            // The claims mentioned in returnClaims variable are selected only.
+            //_claims = user.Claims; //.Where(x => returnClaims.Contains(x.Type));
+        }
+    }
+
     [JSInvokable]  //gets called by js if opened with file content
     public static async Task FileContent(string content, string name)
     {
