@@ -21,7 +21,7 @@
     <FMIPopup OnClose="ModalClose"></FMIPopup>
 }
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
-<SideBar refreshParent="refreshParent" newFunction="NewFunction" />
+<SideBar refreshParent="refreshParent" newFunction="NewFunction" nextFn="NextFn"/>
 <div id="mainWindow" class="main">
     @if (stateContainer.spreadsheetVisible > 0) {
         <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")">
@@ -89,11 +89,11 @@
                     {
                         <FunctionDisplay function=@function refreshParent="refreshParent" />
                     }
-                    foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.Name == stateContainer.selectedLabel))
+                    if (stateContainer.selectedCoupling is not null)
                     {
-                        <CouplingDisplay coupling=@coupling refreshParent="refreshParent" />
+                        <CouplingDisplay coupling=@stateContainer.selectedCoupling refreshParent="refreshParent" />
                     }
-                    if (stateContainer.selectedFn != "-1")
+                    if (stateContainer.selectedFunction is not null)
                     {
                         <FunctionDisplay function=@stateContainer.selectedFunction refreshParent="refreshParent" />
                     }
@@ -144,6 +144,7 @@
     {
         if (firstRender)
         {
+            FocusElement("openFileBtn");
             UpdateFileContent = OpenFileContent;
             var content = await JSRuntime.InvokeAsync<string>("fileOpenAs");
             if (content != "waiting")
@@ -193,7 +194,7 @@
         }
         catch
         {
-            
+
         }
     }
     private async Task OpenFileContent(string content, string name)
@@ -221,7 +222,7 @@
     }
     private void NewFunction()
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -232,7 +233,7 @@
             stateContainer.tempZoomF = 1;
             stateContainer.scaleZoom = 1.5;
             stateContainer.projectData_Undo[0] = new XmlDocument();
-            stateContainer.projectData_Undo[0].LoadXml("<FM><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
+            stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
             stateContainer.inputDropStatus = "file-input-zone-hide";
             stateContainer.fileLoaded = true;
         }
@@ -259,15 +260,15 @@
         }
         else
         {
-            if (stateContainer.selectedFn == "-1")
+            if (stateContainer.selectedFn == "-1" || stateContainer.selectedFunction is null)
             {
                 newFnX = 20;
                 newFnY = 20;
             }
             else
             {
-                newFnX = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.x + 90??20;
-                newFnY = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.y + 110??20;
+                newFnX = stateContainer.selectedFunction.x + 90;
+                newFnY = stateContainer.selectedFunction.y + 110;
             }
         }
         stateContainer.viewWidth = Math.Max(stateContainer.viewWidth, newFnX + 120);
@@ -616,16 +617,21 @@
         stateContainer.fileLoaded = true;
         stateContainer.debugOutput = "";
         spreadsheet?.InitialState();
+        FocusElement("newFnButton");
     }
     private async void UnSelect(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
         }
         if (stateContainer.selectedFunction is not null)
         {
             stateContainer.selectedFunction.fnClass = "fn-point";
+        }
+        if (stateContainer.selectedCoupling is not null)
+        {
+            stateContainer.selectedCoupling.aspectClass = "fn-point";
         }
         stateContainer.selectedFn = "-1";
         stateContainer.isDisabled = true;
@@ -648,73 +654,72 @@
     }
     private void NextFn(KeyboardEventArgs e)
     {
-        var findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-        var findCoupling = stateContainer.couplingList.Find(x => x.Name == stateContainer.selectedLabel);
-        if (stateContainer.selectedFn != "-1" && findFn?.label == "")
+        if (stateContainer.fileLoaded)
         {
-            stateContainer.defaultFnLabel();
-        }
-        if (findFn != null)
-        {
-            findFn.dragFn = false;
-        }
-        if (findCoupling != null)
-        {
-            findCoupling.dragAspect = false;
-            stateContainer.selectedLabel = "";
-        }
-        if (e.Key == "ArrowRight")
-        {
-            stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) + 1).ToString();
-            findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-            if (findFn == null)
+            if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
             {
-                findFn = stateContainer.functionList.First();
-                stateContainer.selectedFn = findFn.IDNr;
+                stateContainer.defaultFnLabel();
             }
-            stateContainer.fnName = findFn.label;
-            FocusElement("newFnButton");
-        }
-        else if (e.Key == "ArrowLeft")
-        {
-            stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) - 1).ToString();
-            findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-            if (findFn == null)
+            if (stateContainer.selectedFunction is not null)
             {
-                findFn = stateContainer.functionList.Last();
-                stateContainer.selectedFn = findFn.IDNr;
+                stateContainer.selectedFunction.dragFn = false;
             }
-            stateContainer.fnName = findFn.label;
-            stateContainer.isDisabled = false;
-            FocusElement("newFnButton");
-        }
-        else if (e.Code == "KeyI")
-        {
-            FocusElement("newIButton");
-        }
-        else if (e.Code == "KeyO")
-        {
-            FocusElement("newOButton");
-        }
-        else if (e.Code == "KeyP")
-        {
-            FocusElement("newPButton");
-        }
-        else if (e.Code == "KeyR")
-        {
-            FocusElement("newRButton");
-        }
-        else if (e.Code == "KeyT")
-        {
-            FocusElement("newTButton");
-        }
-        else if (e.Code == "KeyC")
-        {
-            FocusElement("newCButton");
-        }
-        else if (e.Key == "+")
-        {
-            FocusElement("newFnButton");
+            if (stateContainer.selectedCoupling is not null)
+            {
+                stateContainer.selectedCoupling.dragAspect = false;
+                stateContainer.selectedCoupling.aspectClass = "fn-point";
+                stateContainer.selectedLabel = "";
+            }
+            if (e.Key == "ArrowRight")
+            {
+                stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) + 1).ToString();
+                if (stateContainer.selectedFunction is null)
+                {
+                    stateContainer.selectedFn = stateContainer.functionList.First().IDNr;
+                }
+                stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                stateContainer.isDisabled = false;
+                FocusElement("newFnButton");
+            }
+            else if (e.Key == "ArrowLeft")
+            {
+                stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) - 1).ToString();
+                if (stateContainer.selectedFunction is null)
+                {
+                    stateContainer.selectedFn = stateContainer.functionList.Last().IDNr;
+                }
+                stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                stateContainer.isDisabled = false;
+                FocusElement("newFnButton");
+            }
+            else if (e.Code == "KeyI")
+            {
+                FocusElement("newIButton");
+            }
+            else if (e.Code == "KeyO")
+            {
+                FocusElement("newOButton");
+            }
+            else if (e.Code == "KeyP")
+            {
+                FocusElement("newPButton");
+            }
+            else if (e.Code == "KeyR")
+            {
+                FocusElement("newRButton");
+            }
+            else if (e.Code == "KeyT")
+            {
+                FocusElement("newTButton");
+            }
+            else if (e.Code == "KeyC")
+            {
+                FocusElement("newCButton");
+            }
+            else if (e.Key == "+")
+            {
+                FocusElement("newFnButton");
+            }
         }
     }
     private async Task Restore()

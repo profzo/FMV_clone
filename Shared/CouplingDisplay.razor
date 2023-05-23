@@ -70,7 +70,7 @@
     }
     private void SelectLabelBasic(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -89,6 +89,14 @@
         {
             if (coupling.Name != stateContainer.selectedLabel)
             {
+                if (stateContainer.selectedCoupling is not null)
+                {
+                    stateContainer.selectedCoupling.aspectClass = "fn-point";
+                }
+                if (stateContainer.selectedFunction is not null)
+                {
+                    stateContainer.selectedFunction.fnClass = "fn-point";
+                }
                 stateContainer.selectedLabel = coupling.Name;
                 stateContainer.selectedFn = "-1";
                 stateContainer.fnName = "";
@@ -99,7 +107,7 @@
     }
     private void MoveLabelStart(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
         }

@@ -58,7 +58,7 @@
             }
         }
         public bool dragAspect { get; set; } = false;
-        public string aspectClass { get; set; } = "fn-hover";
+        public string aspectClass { get; set; } = "fn-point";
         public double labelX { get; set; }
         public double labelY { get; set; }
         public double startLabelX { get; set; } = 0;

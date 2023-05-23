@@ -257,9 +257,17 @@
         {
             if (function.IDNr != stateContainer.selectedFn)
             {
+                if (stateContainer.selectedCoupling is not null)
+                {
+                    stateContainer.selectedCoupling.aspectClass = "fn-point";
+                }
+                if (stateContainer.selectedFunction is not null)
+                {
+                    stateContainer.selectedFunction.fnClass = "fn-point";
+                }
                 stateContainer.selectedLabel = "";
                 stateContainer.selectedFn = function.IDNr;
-                stateContainer.fnName = function.label; //stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label ?? "";
+                stateContainer.fnName = function.label;
                 stateContainer.isDisabled = false;
                 refreshParent.InvokeAsync();
             }
@@ -267,13 +275,9 @@
     }
     private void MoveFnStartTouch(TouchEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
-        }
-        if (stateContainer.selectedFunction is not null)
-        {
-            stateContainer.selectedFunction.fnClass = "fn-point";
         }
         if (function != null)
         {
@@ -289,13 +293,9 @@
     }
     private void MoveFnStart(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
             stateContainer.defaultFnLabel();
-        }
-        if (stateContainer.selectedFunction is not null)
-        {
-            stateContainer.selectedFunction.fnClass = "fn-point";
         }
         if (function != null)
         {

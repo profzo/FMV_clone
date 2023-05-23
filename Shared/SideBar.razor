@@ -257,6 +257,8 @@
     public EventCallback refreshParent { get; set; }
     [Parameter]
     public EventCallback newFunction { get; set; }
+    [Parameter]
+    public EventCallback<KeyboardEventArgs> nextFn { get; set; }
 
     private List<Aspect>? GetNodesI;
     private List<Aspect>? GetNodesO;
@@ -504,70 +506,7 @@
     }
     private void NextFn(KeyboardEventArgs e)
     {
-        var findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-        if (stateContainer.selectedFn != "-1" && findFn?.label == "")
-        {
-            stateContainer.defaultFnLabel();
-        }
-        if (findFn != null)
-        {
-            findFn.dragFn = false;
-        }
-        if (e.Key == "ArrowRight")
-        {
-            stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) + 1).ToString();
-            findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-            if (findFn == null)
-            {
-                findFn = stateContainer.functionList.First();
-                stateContainer.selectedFn = findFn.IDNr;
-            }
-            stateContainer.fnName = findFn.label;
-            refreshParent.InvokeAsync();
-            FocusElement("newFnButton");
-        }
-        else if (e.Key == "ArrowLeft")
-        {
-            stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) - 1).ToString();
-            findFn = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn);
-            if (findFn == null)
-            {
-                findFn = stateContainer.functionList.Last();
-                stateContainer.selectedFn = findFn.IDNr;
-            }
-            stateContainer.fnName = findFn.label;
-            refreshParent.InvokeAsync();
-            FocusElement("newFnButton");
-        }
-        else if (e.Code == "KeyI")
-        {
-            FocusElement("newIButton");
-        }
-        else if (e.Code == "KeyO")
-        {
-            FocusElement("newOButton");
-        }
-        else if (e.Code == "KeyP")
-        {
-            FocusElement("newPButton");
-        }
-        else if (e.Code == "KeyR")
-        {
-            FocusElement("newRButton");
-        }
-        else if (e.Code == "KeyT")
-        {
-            FocusElement("newTButton");
-        }
-        else if (e.Code == "KeyC")
-        {
-            FocusElement("newCButton");
-        }
-        else if (e.Key == "+")
-        {
-            FocusElement("newFnButton");
-        }
-        else if (e.Key == "Escape")
+        if (e.Key == "Escape")
         {
             if (focusCheck == "zoomF")
             {
@@ -584,6 +523,10 @@
             {
                 FocusElement("newFnButton");
             }
+        } 
+        else
+        {
+            nextFn.InvokeAsync(e);
         }
     }
     public async void FocusElement(string elementName)
@@ -789,7 +732,7 @@
                 stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects")!.RemoveChild(oldChild);
                 stateContainer.couplingList.RemoveAll(x => x.Name == oldChild.SelectSingleNode("Name")?.InnerText);
             }
-            orphans = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)!.orphans;
+            orphans = stateContainer.selectedFunction!.orphans;
             if (hasOrphan)
             {
                 stateContainer.sFnOrphans(orphans |= 1 << 1);
@@ -880,7 +823,7 @@
                     oldOget.Orphan = "true";
                 }
             }
-            orphans = stateContainer.functionList.Find(x => x.IDNr == stateContainer.selectedFn)!.orphans;
+            orphans = stateContainer.selectedFunction!.orphans;
             if (tempNewName != "" && stateContainer.projectData_Undo[0].SelectNodes("//FM/Outputs/Output[IDName=\"" + tempNewName + "\" and FunctionIDNr!=\"" + stateContainer.selectedFn + "\"]")?.Count == 0)
             {
                 switch (tempType)
