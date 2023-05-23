@@ -10,7 +10,7 @@
   "resources": {
     "assembly": {
       "Blazored.LocalStorage.dll": "sha256-eXVgTw72kEn74FZgDQbLtvAmXbiZDSj5gzUnxVmwowQ=",
-      "FMV_Standard.dll": "sha256-YBOYbW3FDu++tie44L6E0z+8GQwPZ9bMm62yIDP6H+c=",
+      "FMV_Standard.dll": "sha256-eDwgcFX7CLXI6Hactp5EE\/eKwUt8QGvZqXCqbtId\/AI=",
       "Microsoft.AspNetCore.Authorization.dll": "sha256-YxTAcAEtSFZouMB6kt\/HL55GLA4issjSXrttc2ThhMo=",
       "Microsoft.AspNetCore.Components.Authorization.dll": "sha256-Z3VjtR3h14hlrYUIICUEAqRdoqgCA0h1WwV\/NxK9g0c=",
       "Microsoft.AspNetCore.Components.dll": "sha256-D38v3gyIWhx1BvFiTJiwUI+TlNddRnx1FE+e9WlTJtU=",
@@ -81,46 +81,46 @@
     },
     "satelliteResources": {
       "cy": {
-        "cy\/FMV_Standard.resources.dll": "sha256-cfhjdibetGvL0LLIXGFSJX\/sCAn8cgYbP+Yqxt8\/yW8="
+        "cy\/FMV_Standard.resources.dll": "sha256-pvnzElOKWvfm0M1Ikbt1+BioggN6B\/jRmw8OflrB7Xw="
       },
       "da": {
-        "da\/FMV_Standard.resources.dll": "sha256-DIHEfY1BSrs63um+3p6MzjHmN5Fq5PI5REWhuELGj6w="
+        "da\/FMV_Standard.resources.dll": "sha256-5zXywWNqoR3HvTblcze+lJn36665+WJ3RQ7SrXubsdg="
       },
       "de": {
-        "de\/FMV_Standard.resources.dll": "sha256-5GsB7cIlvDRIcg9E7XxsD4e5+xEj0BbOHI95j+gCRIw="
+        "de\/FMV_Standard.resources.dll": "sha256-J7l5LVChZnyn5ecooOEHLBsH9qAKHjy8zrUD\/IuJbo8="
       },
       "en": {
-        "en\/FMV_Standard.resources.dll": "sha256-TJzePUtuEVMg812hhuhEGQxQ4hexctcAd2gGC5j+8p0="
+        "en\/FMV_Standard.resources.dll": "sha256-b24HP5DAAL5w1w8y6FqhRAdh7c8h+EwFWduPprfe7v8="
       },
       "en-US": {
-        "en-US\/FMV_Standard.resources.dll": "sha256-GIrPMXAjNVFpia2uzGAdw3JZ+\/cb+can\/ypjFQhDkRs="
+        "en-US\/FMV_Standard.resources.dll": "sha256-6dcz4A\/LuLDWisaYwitDZ4K3hIcRE+BQQkS9qMNjAp4="
       },
       "es": {
-        "es\/FMV_Standard.resources.dll": "sha256-arz9r\/\/RSwL\/Y1wd+rU3\/RilU9I1Xukxhsjh3MGr3Ws="
+        "es\/FMV_Standard.resources.dll": "sha256-qZ2dOkQixeI46CPRwwLI+x1IPg2HRHjgv1srUvMEdmY="
       },
       "fr": {
-        "fr\/FMV_Standard.resources.dll": "sha256-cqFoquYuY7hYtPodbBID5YbqblSaJk2TdG1X89oS1ic="
+        "fr\/FMV_Standard.resources.dll": "sha256-wagCGppBJL6eGSB2DuncpMXPiuKI4nH6vF4RwfoOCkU="
       },
       "it": {
-        "it\/FMV_Standard.resources.dll": "sha256-dqXN3TMhJBoN\/3gGH1tG5p2UKk6nSV8w82RTTXF4EI0="
+        "it\/FMV_Standard.resources.dll": "sha256-nQCBm1MGWZWpsYnIK3gV36AoFLFlfVG4WmqjIuPwiDY="
       },
       "ja": {
-        "ja\/FMV_Standard.resources.dll": "sha256-HV5206ZfPd\/FOE5sJzUxitEe6SVy4N3LfhSsE7+HSVE="
+        "ja\/FMV_Standard.resources.dll": "sha256-m5rd3cg\/RwdbmLD3NWFk+xBdMpZninMy5NHdbMoJq0E="
       },
       "ko": {
-        "ko\/FMV_Standard.resources.dll": "sha256-AwxGL9vgOK5yxpiO+cTU+5ncdqZfww5XMfYTrUmF9rk="
+        "ko\/FMV_Standard.resources.dll": "sha256-Qg5eeKRk0BkZP9TSPSE0r8as1H3SkmbSxBt3\/qQTGE8="
       },
       "nl": {
-        "nl\/FMV_Standard.resources.dll": "sha256-vA8raqxEaNhr+mdIQdnK1N1cTsI7PKMRg7ThBvmzBgc="
+        "nl\/FMV_Standard.resources.dll": "sha256-hZQyKtV+dA4+keqezT52ir5mZCh4q7z0kbsfOoGTA0c="
       },
       "pt": {
-        "pt\/FMV_Standard.resources.dll": "sha256-CPWQBycOEOy8Zv718z\/bRiZkLIK77ZfKYYDCBVtsciI="
+        "pt\/FMV_Standard.resources.dll": "sha256-dFNqGAgFeRG7+wDRtyCELpD434UlJZJajfiM96M8GeI="
       },
       "sv": {
-        "sv\/FMV_Standard.resources.dll": "sha256-LFJDOAVvSJuKuL1J03nWbSYcCdBxvjHEnQkI0MnZsNA="
+        "sv\/FMV_Standard.resources.dll": "sha256-nLjR8YdadArtkzeTI2mEUBbriWS1o85GG6qjkx3OEeU="
       },
       "zh": {
-        "zh\/FMV_Standard.resources.dll": "sha256-8qoHT+3u6tIFyhZ28l5YidPW43OB8bk5g73HRDzb8So="
+        "zh\/FMV_Standard.resources.dll": "sha256-10C295ct5h7IcxIFjCt7x8cSB6b\/TEAWetpmLQrxAeE="
       }
     }
   },

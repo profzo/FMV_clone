@@ -94,6 +94,7 @@ namespace FMV_Standard.Shared
         {
             projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/IDName")!.InnerText = selectedFn;
             selectedFunction!.label = selectedFn;
+            fnName = selectedFn;
         }
         public void sFnIsInput(string isInput)
         {
