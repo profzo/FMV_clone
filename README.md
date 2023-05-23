@@ -1,9 +1,9 @@
-# FMV-with-FMI-integration
+# FMV-with-Analysis
 This is based on the standard version of the FRAM Model Visualiser that is freely available as a Progressive Web App at https://fmv.zerprize.co.nz.
 
-The **FMI-Interpreter** branch of this project is in active development to add the FMI functionality to the FMV application. The FMI was developed as a separate software tool (https://functionalresonance.com/the-fram-model-interpreter.html) and consequently integrated into the paid (Pro) version of the FMV. It is the intention of the developers to eventually release this functionality to the Community Edition, making it freely available.
+The **FMV-Analysis** branch of this project is in active development to add Metadata and equation functionality from the paid (Pro) version of the FMV.
 
-While under development, this private repository and pre-release version of the FMV/FMI is available as a sponsorship tier.
+While under development, this private repository and pre-release version of the FMV is available as a sponsorship tier.
 
 A working version of the latest test build is available here: https://rpet.zerprize.co.nz
 
