@@ -6,14 +6,16 @@
 <div>
     <div class="d-inline-flex align-items-center mb-2">
         @Loc["S_SHOW"]:
-        <label class="show-properties"><input type="checkbox" @bind="showProperties" /> @Loc["S_PROPERTIES"]</label>
-        <label class="show-aspects"><input type="checkbox" @bind="showAspects" /> @Loc["S_ASPECTS"]</label>
-        <label class="show-fmiprofile"><input type="checkbox" @bind="showFMIProfile" /> @Loc["FMI_PROFILE_SHORT"]</label>
+        <label class="show-properties"><input type="checkbox" @bind="stateContainer.showProperties" /> @Loc["S_PROPERTIES"]</label>
+        <label class="show-aspects"><input type="checkbox" @bind="stateContainer.showAspects" /> @Loc["S_ASPECTS"]</label>
+        <label class="show-fmiprofile"><input type="checkbox" @bind="stateContainer.showFMIProfile" /> @Loc["FMI_PROFILE_SHORT"]</label>
+        <label class="show-metadata"><input type="checkbox" @onchange="updateSidebar" /> Metadata</label>
         <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_FN"] @onclick=saveSpreadsheet></button>
-        <button class="btn btn-menu oi oi-document ml-2" title=@Loc["S_SAVE_COUPLING"] @onclick=saveCouplings></button>
+        <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_COUPLING"] @onclick=saveCouplings></button>
+        <button class="btn btn-menu oi oi-document ml-2" title="Metadata" @onclick=saveMetadata></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
-        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.Center" IsDefaultSortColumn="true" >
+        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true">
             <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.IDNr</a>
         </TemplateColumn>
         <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
@@ -26,16 +28,16 @@
                 <a @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.label</a>
             </ChildContent>
         </TemplateColumn>
-        @if (showProperties)
+        @if (stateContainer.showProperties)
         {
-            <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[stateContainer.newFnStyle+":"+fn.FunctionType+":Name"])" Sortable="true" />
+            <PropertyColumn Title="FunctionType" Class="show-properties" Property="@(fn => render[$"{stateContainer.newFnStyle}:{fn.FunctionType}:Name"])" Sortable="true" />
             <TemplateColumn Title=@Loc["COLOUR"] Class="show-properties" SortBy="@sortByColour">
                 <input type="color" value=@returnColor(context.fnColorValue, false) inert />
             </TemplateColumn>
             <PropertyColumn Title=@Loc["FN_ORPHAN"] Class="show-properties" Property="@(fn => Convert.ToString(fn.orphans,2))" Sortable="true" />
             <PropertyColumn Title=@Loc["FN_INPUT"] Class="show-properties" Property="@(fn => fn.isInput)" Sortable="true" />
         }
-        @if (showAspects)
+        @if (stateContainer.showAspects)
         {
             <TemplateColumn Title="O" Class="show-aspects search">
                 <ColumnOptions>
@@ -51,7 +53,7 @@
                 </ChildContent>
             </TemplateColumn>
             <TemplateColumn Title="I" Class="show-aspects">
-            @foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == context.IDNr))
+                @foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == context.IDNr))
                 {
                     <div>[@GetListI.IDName]</div>
                 }
@@ -81,7 +83,7 @@
                 }
             </TemplateColumn>
         }
-        @if (showFMIProfile)
+        @if (stateContainer.showFMIProfile)
         {
             <PropertyColumn Title=@Loc["FMI_TYPE"] Class="show-fmiprofile" Property="@(fn => fn.fmiType)" Sortable="true" />
             <PropertyColumn Title="p O" Class="show-fmiprofile" Property="@(fn => fn.profileFn)" Sortable="true" />
@@ -92,26 +94,78 @@
             <PropertyColumn Title="p T" Class="show-fmiprofile" Property="@(fn => fn.profileT)" Sortable="true" />
             <PropertyColumn Title=@Loc["FMI_ACTIVATED"] Class="show-fmiprofile" Property="@(fn => fn.wasActive)" Sortable="true" />
         }
+        @if (stateContainer.showMetadata)
+        {
+            @foreach (var key in stateContainer.metaDataKeys)
+            {
+                <TemplateColumn Title=@key Class="show-metadata">
+                    @if (context.metadata.Find(x => x[0] == key) is not null)
+                    {
+                        <div>@context.metadata.Find(x => x[0] == key)![1]</div>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title=@($"{key}-active") Class="show-metadata">
+                    @if (context.metadata.Find(x => x[0] == key) is not null)
+                    {
+                        <div>@context.metadata.Find(x => x[0] == key)![2]</div>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title=@($"{key}-equation") Class="show-metadata">
+                    @if (context.metadata.Find(x => x[0] == key) is not null)
+                    {
+                        <div>@context.metadata.Find(x => x[0] == key)![3]</div>
+                    }
+                </TemplateColumn>
+            }
+        }
     </QuickGrid>
+    <p></p>
+    @if (stateContainer.showMetadata)
+    {
+        <QuickGrid TGridItem="DataRow" Items=@MetaData Theme="fmv">
+            @foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+            {
+                if (!col.ColumnName.EndsWith("-active") && !col.ColumnName.EndsWith("-equation"))
+                {
+                    if (col.ColumnName == "Cycle" || col.ColumnName == "IDNr")
+                    {
+                        <TemplateColumn Title=@col.ColumnName Align="Align.End" Class="@ShowSelected()" >
+                            <a>@(context!.Field<int>(col.ColumnName))</a>
+                        </TemplateColumn>
+                    }
+                    else
+                    {
+                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class="@ShowSelected()" />
+                    }
+                }
+            }
+        </QuickGrid>
+    }
 </div>
 @code {
     QuickGrid<Function>? thisGrid;
-    bool showProperties = true;
-    bool showAspects = false;
-    bool showFMIProfile = false;
+    //bool showProperties = true;
+    //bool showAspects = false;
+    //bool showFMIProfile = false;
     string? nameFilter;
     string? aspectFilter;
     [Parameter]
     public EventCallback refreshParent { get; set; }
 
-    public async Task UpdateState()
+    private void updateSidebar(ChangeEventArgs e)
     {
-        await  thisGrid!.RefreshDataAsync();
+        stateContainer.showMetadata = bool.Parse(e.Value?.ToString() ?? "false");
+        refreshParent.InvokeAsync();
     }
-    public void InitialState()
-    {
-        StateHasChanged();
-    }
+
+    //public async Task UpdateState()
+    //{
+        //await thisGrid!.RefreshDataAsync();
+    //}
+    //public void InitialState()
+    //{
+        //StateHasChanged();
+    //}
 
     GridSort<Function> sortByColour = GridSort<Function>
         .ByAscending(fn => fn.fnColorValue)
@@ -150,7 +204,7 @@
         }
         else if (clr != "")
         {
-            return "#" + uint.Parse(clr).ToString("X6");
+            return $"#{uint.Parse(clr).ToString("X6")}";
         }
         else
         {
@@ -200,74 +254,96 @@
     private async void saveSpreadsheet()
     {
         string saveCsv = "IDNr,IDName";
-        if (showProperties)
+        if (stateContainer.showProperties)
         {
-            saveCsv += ",FunctionType," + @Loc["COLOUR"] + "," + @Loc["FN_ORPHAN"] + "," + @Loc["FN_INPUT"];
+            saveCsv += $",FunctionType,{@Loc["COLOUR"]},{@Loc["FN_ORPHAN"]},{@Loc["FN_INPUT"]}";
         }
-        if (showAspects)
+        if (stateContainer.showAspects)
         {
             saveCsv += ",O,I,P,R,C,T";
         }
-        if (showFMIProfile)
+        if (stateContainer.showFMIProfile)
         {
-            saveCsv += "," + Loc["FMI_TYPE"] + ",p O,p I,p P,p R,p C,p T," + @Loc["FMI_ACTIVATED"];
+            saveCsv += $",{Loc["FMI_TYPE"]},p O,p I,p P,p R,p C,p T,{@Loc["FMI_ACTIVATED"]}";
+        }
+        if (stateContainer.showMetadata)
+        {
+            @foreach (var key in stateContainer.metaDataKeys)
+            {
+                saveCsv += $",{key},{key}-active,{key}-equation";
+            }
         }
         foreach (var fn in FilteredFunctions)
         {
-            saveCsv += "\n" + fn.IDNr + ",\"" + fn.label + "\"";
-            if (showProperties)
+            saveCsv += $"\n{fn.IDNr},\"{fn.label}\"";
+            if (stateContainer.showProperties)
             {
-                saveCsv += "," + fn.FunctionType + "," + returnColor(fn.fnColorValue, true) + "," + Convert.ToString(fn.orphans, 2) +"," + fn.isInput;
+                saveCsv += $",{fn.FunctionType},{returnColor(fn.fnColorValue, true)},{Convert.ToString(fn.orphans, 2)},{fn.isInput}";
             }
-            if (showAspects)
+            if (stateContainer.showAspects)
             {
                 saveCsv += ",\"";
                 var newA = "[";
                 foreach (var GetListO in stateContainer.outputsList.FindAll(x => x.Type == "Output" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListO.IDName + "]";
+                    saveCsv += $"{newA}{GetListO.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListI in stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListI.IDName + "]";
+                    saveCsv += $"{newA}{GetListI.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListP in stateContainer.aspectsList.FindAll(x => x.Type == "Precondition" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListP.IDName + "]";
+                    saveCsv += $"{newA}{GetListP.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListR in stateContainer.aspectsList.FindAll(x => x.Type == "Resource" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListR.IDName + "]";
+                    saveCsv += $"{newA}{GetListR.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListC in stateContainer.aspectsList.FindAll(x => x.Type == "Control" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListC.IDName + "]";
+                    saveCsv += $"{newA}{GetListC.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\",\"";
                 newA = "[";
                 foreach (var GetListT in stateContainer.aspectsList.FindAll(x => x.Type == "Time" && x.FunctionIDNr == fn.IDNr))
                 {
-                    saveCsv += newA + GetListT.IDName + "]";
+                    saveCsv += $"{newA}{GetListT.IDName}]";
                     newA = "\n[";
                 }
                 saveCsv += "\"";
             }
-            if (showFMIProfile)
+            if (stateContainer.showFMIProfile)
             {
-                saveCsv += "," + fn.fmiType + "," + fn.profileFn + "," + fn.profileI + "," + fn.profileP + "," + fn.profileR + "," + fn.profileC + "," + fn.profileT + "," + fn.wasActive;
+                saveCsv += $",{fn.fmiType},{fn.profileFn},{fn.profileI},{fn.profileP},{fn.profileR},{fn.profileC},{fn.profileT},{fn.wasActive}";
+            }
+            if (stateContainer.showMetadata)
+            {
+                @foreach (var key in stateContainer.metaDataKeys)
+                {
+                    var getData = fn.metadata.Find(x => x[0] == key);
+                    if (getData is not null)
+                    {
+                        saveCsv += $",{getData[1]},{getData[2]},\"{getData[3]}\"";
+                    }
+                    else
+                    {
+                        saveCsv += ",,,";
+                    }
+                }
             }
         }
         await JSRuntime.InvokeAsync<object>(
@@ -278,16 +354,89 @@
     }
     private async void saveCouplings()
     {
-        string saveCsv = Loc["COUPLING_NAME"] + "," + Loc["FN_OUTPUT"] + " IDNr," + Loc["FN_OUTPUT"] + " IDName," + Loc["ASPECT_LABEL"] + "," + Loc["FN_TO"] + " IDNr," + Loc["FN_TO"] + " IDName," + Loc["FN_TO_ASPECT"];
+        string saveCsv = $"{Loc["COUPLING_NAME"]},{Loc["FN_OUTPUT"]} IDNr,{Loc["FN_OUTPUT"]} IDName,{Loc["ASPECT_LABEL"]},{Loc["FN_TO"]} IDNr,{Loc["FN_TO"]} IDName,{Loc["FN_TO_ASPECT"]}";
         foreach (var coupling in stateContainer.couplingList)
         {
-            saveCsv += "\n\"" + coupling.Name + "\"," + coupling.outputFn + ",\"<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label + ">\",\"["
-                + coupling.label +"]\"," + coupling.toFn + ",\"<" + stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label + ">\"," + coupling.toType;
+            saveCsv += $"\n\"{coupling.Name}\",{coupling.outputFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label}>\"";
+            saveCsv += $",\"[{coupling.label}]\",{coupling.toFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label}>\",{coupling.toType}";
         }
         await JSRuntime.InvokeAsync<object>(
             "FileSaveAs",
             stateContainer.fileName.Replace(".xfmv", "-couplings.csv"),
             saveCsv
         );
+    }
+    private async void saveMetadata()
+    {
+        string saveCsv = "";
+        foreach (DataColumn col0 in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+        {
+            if (!col0.ColumnName.EndsWith("-active") && !col0.ColumnName.EndsWith("-equation"))
+            {
+                if (col0.ColumnName == "Cycle")
+                {
+                    saveCsv += "Cycle";
+                }
+                else 
+                {
+                    saveCsv += $",{col0.ColumnName}";
+                }
+            }
+        }
+        saveCsv += "\n";
+        foreach (DataRow row in stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1"))
+        {
+            foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+            {
+                if (!col.ColumnName.EndsWith("-active") && !col.ColumnName.EndsWith("-equation"))
+                {
+                    if (col.ColumnName == "Cycle")
+                    {
+                        saveCsv += row[col];
+                    }
+                    else if (col.ColumnName == "IDName")
+                    {
+                        saveCsv += $",\"{row[col]}\"";
+                    }
+                    else
+                    {
+                        saveCsv += $",{row[col]}";
+                    }
+                }
+            }
+            saveCsv += "\n";
+        }
+        await JSRuntime.InvokeAsync<object>(
+            "FileSaveAs",
+            stateContainer.fileName.Replace(".xfmv", "-metadata.csv"),
+            saveCsv
+        );
+    }
+    private string ShowSelected()
+    {
+        if (stateContainer.selectedFn != "-1")
+        {
+            return "show-selected";
+        }
+        else
+        {
+            return "";
+        }
+
+    }
+
+    IQueryable<DataRow> MetaData
+    {
+        get
+        {
+            if (stateContainer.selectedFn != "-1")
+            {
+                return stateContainer.metadataDS.Tables["Metadata"]!.Select($"Cycle > -1 and IDNr = {stateContainer.selectedFn}").AsEnumerable().AsQueryable();
+            }
+            else
+            {
+                return stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1").AsEnumerable().AsQueryable();
+            }
+        }
     }
 }

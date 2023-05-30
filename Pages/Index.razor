@@ -126,13 +126,13 @@
             return "FRAM Model Visualiser";
         }
     }
-    private async void refreshParent()
+    private void refreshParent()
     {
         StateHasChanged();
-        if (spreadsheet is not null)
-        {
-            await spreadsheet.UpdateState();
-        }
+        //if (spreadsheet is not null)
+        //{
+        //    await spreadsheet.UpdateState();
+        //}
     }
     private void ModalClose(bool state)
     {
@@ -295,6 +295,8 @@
         XmlNode IDName = stateContainer.projectData_Undo[0].CreateElement("IDName");
         IDName.InnerText = "";
         itemF.AppendChild(IDName);
+        XmlNode metadata = stateContainer.projectData_Undo[0].CreateElement("metadata");
+        itemF.AppendChild(metadata);
         XmlAttribute profileFn = stateContainer.projectData_Undo[0].CreateAttribute("profileFn");
         profileFn.Value = "";
         itemF.Attributes.Append(profileFn);
@@ -354,6 +356,9 @@
         stateContainer.outputsList = new List<Aspect>();
         stateContainer.couplingList = new List<Coupling>();
         stateContainer.functionList = new List<Function>();
+        stateContainer.metadataDS = new DataSet();
+        stateContainer.metaDataKeys = new List<string>();
+        stateContainer.cycleFMI = 0;
         maxFn = -1;
         var getFns = stateContainer.projectData_Undo[0].SelectNodes("//FM/Functions/Function");
         if (getFns != null)
@@ -413,6 +418,12 @@
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileT"));
                 }
+                if (fn.SelectSingleNode("metadata") == null)
+                {
+                    fn.AppendChild(stateContainer.projectData_Undo[0].CreateElement("metadata"));
+                }
+                //add the Function to the DataTable, and potentially metadata
+                stateContainer.CreateMetadataTable(fn);
                 //as the Functions are read from the loaded file, add them to the functionList
                 maxFn = Math.Max(maxFn, int.Parse(fn.SelectSingleNode("IDNr")?.InnerText??"0"));
                 stateContainer.functionList.Add(new Function(fn));
@@ -616,10 +627,10 @@
         isNewModel = false;
         stateContainer.fileLoaded = true;
         stateContainer.debugOutput = "";
-        spreadsheet?.InitialState();
+        //spreadsheet?.InitialState();
         FocusElement("openFileBtn");
     }
-    private async void UnSelect(MouseEventArgs e)
+    private void UnSelect(MouseEventArgs e)
     {
         if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
         {
@@ -639,10 +650,10 @@
         stateContainer.fnName = "";
         stateContainer.touchAction = "auto";
         StateHasChanged();
-        if (spreadsheet is not null)
-        {
-            await spreadsheet.UpdateState();
-        }
+        //if (spreadsheet is not null)
+        //{
+        //    await spreadsheet.UpdateState();
+        //}
     }
     public async void ClearElement(string elementName)
     {

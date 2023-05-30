@@ -5,6 +5,14 @@
 
 <div class="sidebar">
     <div class="v-panel pr-2">
+        @if (stateContainer.showMetadata)
+        {
+            <AuthorizeView>
+                <Authorized>
+                    <FMIControl refreshParent=updateAll />
+                </Authorized>
+            </AuthorizeView>
+        }
         <div class="d-flex pt-2">
             <div class="d-flex flex-column">
                 <button id="newFnButton" class="btn btn-menu oi oi-plus" title=@Loc["NEW_TOOLTIP"] tabindex="3" @onclick=newFunction @onfocusin=@(() => stateContainer.isDisabled = false) @onkeydown=NextFn></button>
@@ -246,7 +254,10 @@
                     <button class="btn btn-half btn-half-l" title=@Loc["ASPECT_FONT_INCREASE"] tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title=@Loc["FN_COLOUR"] tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
-                <FMIControl refreshParent=updateAll />
+                @if (!stateContainer.showMetadata)
+                {
+                    <FMIControl refreshParent=updateAll />
+                }
             </Authorized>
         </AuthorizeView>
     </div>

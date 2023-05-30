@@ -23,7 +23,6 @@
     [Parameter]
     public EventCallback refreshParent { get; set; }
 
-    private int cycleFMI = 0;
     private List<string> activeAspectsArray = new List<string>();
     private List<string> trackExitFunctions = new List<string>();
     private string stepTOTAL = "";
@@ -70,17 +69,34 @@
         stateContainer.selectedLabel = "";
         stateContainer.isDisabled = true;
         stateContainer.fnName = "";
-        cycleFMI = 0;
+        stateContainer.cycleFMI = 0;
         stateContainer.fmiMessage = "";
         foreach (var fn in stateContainer.functionList)
         {
             fn.resetAspects();
+            fn.resetVariables();
+            foreach (string[] mdKey in fn.metadata) //[0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute
+            {
+                if (mdKey[1].Length > 0) //metadata key has a value
+                {
+                    mdKey[1] = mdKey[4]; //return to initial value
+                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select("IDNr = '" + fn.IDNr + "' and Cycle = -1");
+                    if (fnMD.Length > 0 && fnMD[0][mdKey[0]] is not null)
+                    {
+                        fnMD[0][mdKey[0]] = mdKey[1];
+                    }
+                }
+            }
         }
         foreach (var coupling in stateContainer.couplingList)
         {
             coupling.activated = false;
             coupling.wasActive = false;
             coupling.fmiHighlight = "";
+        }
+        foreach (var row in stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1"))
+        {
+            stateContainer.metadataDS.Tables["Metadata"]!.Rows.Remove(row);
         }
         refreshParent.InvokeAsync();
     }
@@ -143,7 +159,7 @@
         foreach (var pCoupling in stateContainer.couplingList) //.FindAll(x => x.activated == true))
         {
             pCoupling.activated = false;
-            if (cycleFMI == 0)
+            if (stateContainer.cycleFMI == 0)
             {
                 pCoupling.wasActive = false;
                 pCoupling.fmiHighlight = "";
@@ -164,9 +180,9 @@
                 }
             }
         }
-        if (cycleFMI == 0)
+        if (stateContainer.cycleFMI == 0)
         {
-            stateContainer.fmiMessage = "FRAM Model Interpreter - FMI Basic  -----  (c) Erik Hollnagel, 2020\nFMI session log: " + DateTime.Now.ToString() + "\n\n";
+            //stateContainer.fmiMessage = "FRAM Model Interpreter - FMI Basic  -----  (c) Erik Hollnagel, 2020\nFMI session log: " + DateTime.Now.ToString() + "\n\n";
             activeAspectsArray = new List<string>();
             trackExitFunctions = new List<string>();
             //This loop checks for Orphans and then for functions that have Aspects but not an Input or Output
@@ -203,9 +219,9 @@
                 return returnString;
             }
             //If the previous loop passes, then this loop starts the initialisation
-            var IProfile = "";
-            var IProfileExit = "";
-            var ICycle0 =  "BEGIN CYCLE 0\n";
+            //var IProfile = "";
+            //var IProfileExit = "";
+            //var ICycle0 =  "BEGIN CYCLE 0\n";
             foreach (var fnBG in stateContainer.functionList)
             {
                 fnBG.wasActive = false;
@@ -229,9 +245,32 @@
                     {
                         fnBG.fmiType = "Entry";
                         //if (fnBG.profileFn == "") fnBG.profileFn = "0";
-                        stateContainer.fmiMessage += "Entry function <" + fnBG.label + ">\n";
-                        ICycle0 += "Entry function <" + fnBG.label + "> has been activated\n";
+                        //stateContainer.fmiMessage += "Entry function <" + fnBG.label + ">\n";
+                        //ICycle0 += "Entry function <" + fnBG.label + "> has been activated\n";
+
                         // if (enableTheLab) evaluate(iBG);
+                        evaluate(fnBG);
+                        DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
+                        foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+                        {
+                            switch (col.ColumnName)
+                            {
+                                case "Cycle": row[col] = stateContainer.cycleFMI; break;
+                                case "IDNr": row[col] = fnBG.IDNr; break;
+                                case "IDName": row[col] = fnBG.label; break;
+                                default: 
+                                {
+                                    DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1");
+                                    if (evalRow.Length > 0)
+                                    {
+                                        row[col] = evalRow[0][col];
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
+                        //
                         var canActivate = true;
                         /*
                         var getMetaData:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
@@ -272,22 +311,44 @@
                         {
                             fnBG.fmiHighlight = "hold-fill";
                         }
-                        IProfile = "Function <" + fnBG.label + ">:\n    Output: " + (fnBG.profileFn == "" ? "0" : fnBG.profileFn) + "\n" + IProfile;
+                        //IProfile = "Function <" + fnBG.label + ">:\n    Output: " + (fnBG.profileFn == "" ? "0" : fnBG.profileFn) + "\n" + IProfile;
                     }
                     else if (check2 == 0 && check3 > 0) //is Exit function
                     {
                         fnBG.fmiType = "Exit";
-                        stateContainer.fmiMessage += "Exit function <" + fnBG.label + ">\n";
+                        //stateContainer.fmiMessage += "Exit function <" + fnBG.label + ">\n";
                         fnBG.fmiHighlight = "exit-fill";
                         trackHighlights += 1;
                         trackExitFunctions.Add(fnBG.label);
-                        IProfileExit += "Function <" + fnBG.label + ">:\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3) + "\n";
+                        //IProfileExit += "Function <" + fnBG.label + ">:\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3) + "\n";
                     }
                     else if (check2 == 0 || check3 == 0)
                     { //other Background functions (not Entry or Exit)
                         fnBG.fmiType = "Background";
-                        ICycle0 += "Background function <" + fnBG.label + "> has been activated\n";
+                        //ICycle0 += "Background function <" + fnBG.label + "> has been activated\n";
                         //if (enableTheLab) evaluate(iBG);
+                        evaluate(fnBG);
+                        DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
+                        foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+                        {
+                            switch (col.ColumnName)
+                            {
+                                case "Cycle": row[col] = stateContainer.cycleFMI; break;
+                                case "IDNr": row[col] = fnBG.IDNr; break;
+                                case "IDName": row[col] = fnBG.label; break;
+                                default:
+                                    {
+                                        DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1");
+                                        if (evalRow.Length > 0)
+                                        {
+                                            row[col] = evalRow[0][col];
+                                        }
+                                        break;
+                                    }
+                            }
+                        }
+                        stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
+                        //
                         var canActivate0 = true;
                         /*
                         var getMetaData0:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
@@ -332,33 +393,37 @@
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
                         fnBG.fmiType = "Passthrough";
+                        /*
                         IProfile += "Function <" + fnBG.label + ">:";
                         IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
                         IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
                         IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
                         IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
                         IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
+                    */
                     }
                 }
                 else
                 {
                     fnBG.fmiType = "Foreground";
+                    /*
                     IProfile += "Function <" + fnBG.label + ">:";
                     IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
                     IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
                     IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
                     IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
                     IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
+                */
                 }
             }
-            stateContainer.fmiMessage += "\nInterpretation Profile\n" + IProfile + IProfileExit + "\nSummary of FMIlog\nBegin initialisation\n";
-            stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
-            stateContainer.fmiMessage += ICycle0;
+            //stateContainer.fmiMessage += "\nInterpretation Profile\n" + IProfile + IProfileExit + "\nSummary of FMIlog\nBegin initialisation\n";
+            //stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
+            //stateContainer.fmiMessage += ICycle0;
             returnString = "0";
         }
-        else if (cycleFMI > 0)
+        else if (stateContainer.cycleFMI > 0)
         {
-            stateContainer.fmiMessage += "BEGIN CYCLE " + cycleFMI.ToString() + "\n";
+            //stateContainer.fmiMessage += "BEGIN CYCLE " + cycleFMI.ToString() + "\n";
             foreach (var fnBG2 in stateContainer.functionList)
             {
                 if (fnBG2.fmiType == "Entry")
@@ -371,7 +436,7 @@
                         var cycleFn = false;
                         if (checkProfileFn >= 1)
                         {
-                            double checkCycle = (double)cycleFMI / checkProfileFn;
+                            double checkCycle = (double)stateContainer.cycleFMI / checkProfileFn;
                             if (checkCycle == (int)checkCycle)
                             {
                                 cycleFn = true;
@@ -387,6 +452,28 @@
                         if (cycleFn)
                         {
                             //if (enableTheLab) evaluate(iBG2);
+                            evaluate(fnBG2);
+                            DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
+                            foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+                            {
+                                switch (col.ColumnName)
+                                {
+                                    case "Cycle": row[col] = stateContainer.cycleFMI; break;
+                                    case "IDNr": row[col] = fnBG2.IDNr; break;
+                                    case "IDName": row[col] = fnBG2.label; break;
+                                    default:
+                                        {
+                                            DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1");
+                                            if (evalRow.Length > 0)
+                                            {
+                                                row[col] = evalRow[0][col];
+                                            }
+                                            break;
+                                        }
+                                }
+                            }
+                            stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
+                            //
                             var canActivate1 = true;
                             /*
                             var getMetaData1:XML = projectData_Undo[0].Functions.Function.(Number(IDNr) == iBG2).metadata[0];
@@ -434,6 +521,28 @@
                     if (fnBG2.isActive())
                     {
                         //if (enableTheLab) evaluate(iBG2);
+                        evaluate(fnBG2);
+                        DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
+                        foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
+                        {
+                            switch (col.ColumnName)
+                            {
+                                case "Cycle": row[col] = stateContainer.cycleFMI; break;
+                                case "IDNr": row[col] = fnBG2.IDNr; break;
+                                case "IDName": row[col] = fnBG2.label; break;
+                                default:
+                                    {
+                                        DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1");
+                                        if (evalRow.Length > 0)
+                                        {
+                                            row[col] = evalRow[0][col];
+                                        }
+                                        break;
+                                    }
+                            }
+                        }
+                        stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
+                        //
                         var canActivate2 = true;
                         /*
                         var getMetaData2:XML = projectData_Undo[0].Functions.Function.(Number(IDNr) == iBG2).metadata[0];
@@ -457,14 +566,14 @@
                             {
                                 fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
-                                stateContainer.fmiMessage += "Function <" + fnBG2.label + "> has been activated\n";
+                                //stateContainer.fmiMessage += "Function <" + fnBG2.label + "> has been activated\n";
                             }
                             else
                             {
                                 fnBG2.fmiHighlight = "exit-fill";
                                 trackHighlights += 1;
                                 trackExitFunctions.Remove(fnBG2.label);
-                                stateContainer.fmiMessage += "Exit function <" + fnBG2.label + "> has been activated\n";
+                                //stateContainer.fmiMessage += "Exit function <" + fnBG2.label + "> has been activated\n";
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG2.IDNr && !x.activated))
                             {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle
@@ -524,7 +633,7 @@
                     }
                 }
             }
-            returnString = cycleFMI.ToString();
+            returnString = stateContainer.cycleFMI.ToString();
             if (stepTOTAL == "" || stepTOTAL == null || stepTOTAL == "0")
             {
                 if (trackExitFunctions.Count == 0)
@@ -534,7 +643,7 @@
                     returnString = "End";
                 }
             }
-            else if (stepTOTAL == cycleFMI.ToString())
+            else if (stepTOTAL == stateContainer.cycleFMI.ToString())
             {
                 //bFMI.enabled = false;
                 //stateContainer.fmiMessage += "\nEnd";
@@ -543,9 +652,435 @@
         }
         if (trackHighlights == 0)
         {
-            stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
+            //stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
         }
-        cycleFMI += 1;
+        stateContainer.cycleFMI += 1;
         return returnString;
+    }
+    private void evaluate(Function iBG)
+    {
+        calcVariables(iBG); //calculate the new variable values for the given function
+        if (iBG.metadata is not null)
+        {
+            foreach (string[] md3Key in iBG.metadata) //[0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute
+            {
+                if (md3Key[1].Length > 0 || md3Key[3].Length > 0) //metadata key has a value or has an equation
+                {
+                    iBG.newVariable(md3Key[0], md3Key[1]);
+                    if (md3Key[2] == "true")
+                    {
+                        //if api else
+                        md3Key[1] = eval(md3Key[3], iBG.getVariables());
+                    }
+                    iBG.newVariable(md3Key[0], md3Key[1]);
+
+                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select("IDNr = '" + iBG.IDNr + "' and Cycle = -1");
+                    if (fnMD.Length > 0 && fnMD[0][md3Key[0]] is not null)
+                    {
+                        fnMD[0][md3Key[0]] = md3Key[1];
+                    }
+                    //
+                    //if (fnMD.name() == tracer_t.text)
+                    //{
+                    //    getFunction.@Kt = fnMD.text();
+                    //    functionArray[iBG].xmlData.@Kt = fnMD.text();
+                    //}
+                    //if (fnMD.name() == tracer_p.text)
+                    //{
+                    //    getFunction.@Kp = fnMD.text();
+                    //    functionArray[iBG].xmlData.@Kp = fnMD.text();
+                    //}
+                //
+                }
+            }
+            //if (windowINSTLOG.visible == true)
+            //{
+            //    for (var md3Key1:String in metaDataKeys)
+            //    {
+            //        if (getMetaData.elements(md3Key1).length() > 0)
+            //        {
+            //            var fnMD1:XML = getMetaData.elements(md3Key1)[0];
+            //            windowINSTLOG.LOG_text.text += "," + fnMD1.toString();
+            //        }
+            //        else
+            //        {
+            //            windowINSTLOG.LOG_text.text += ",";
+            //        }
+            //    }
+            //}
+        }
+        //if (windowINSTLOG.visible == true)
+        //{
+        //    windowINSTLOG.LOG_text.text += "\n";
+        //}
+        //showVariability = true;
+
+        //checkVariability_DrawResults(getFunction);
+    }
+    private void calcVariables(Function iBG)
+    {
+        iBG.newVariable("Cycle", stateContainer.cycleFMI.ToString());
+        foreach (var mdKey in stateContainer.metaDataKeys)
+        {
+            double Isum = 0;
+            double In = 0;
+            double Imin = 0;
+            double Imax = 0;
+            double Psum = 0;
+            double Pn = 0;
+            double Pmin = 0;
+            double Pmax = 0;
+            double Rsum = 0;
+            double Rn = 0;
+            double Rmin = 0;
+            double Rmax = 0;
+            double Csum = 0;
+            double Cn = 0;
+            double Cmin = 0;
+            double Cmax = 0;
+            double Tsum = 0;
+            double Tn = 0;
+            double Tmin = 0;
+            double Tmax = 0;
+            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
+            {
+                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
+                if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
+                {
+                    var fnMDValue = double.Parse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1]); //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    switch (coupling.toType)
+                    {
+                        case "I":
+                            {
+                                In++;
+                                Isum += fnMDValue;
+                                Imin = Math.Min(Imin, fnMDValue);
+                                Imax = Math.Max(Imax, fnMDValue);
+                                break;
+                            }
+                        case "P": 
+                            {
+                                Pn++;
+                                Psum += fnMDValue;
+                                Pmin = Math.Min(Pmin, fnMDValue);
+                                Pmax = Math.Max(Pmax, fnMDValue);
+                                break;
+                            }
+                        case "R":
+                            {
+                                Rn++;
+                                Rsum += fnMDValue;
+                                Rmin = Math.Min(Rmin, fnMDValue);
+                                Rmax = Math.Max(Rmax, fnMDValue);
+                                break;
+                            }
+                        case "C":
+                            {
+                                Cn++;
+                                Csum += fnMDValue;
+                                Cmin = Math.Min(Cmin, fnMDValue);
+                                Cmax = Math.Max(Cmax, fnMDValue);
+                                break;
+                            }
+                        case "T":
+                            {
+                                Tn++;
+                                Tsum += fnMDValue;
+                                Tmin = Math.Min(Tmin, fnMDValue);
+                                Tmax = Math.Max(Tmax, fnMDValue);
+                                break;
+                            }
+                    }
+                }
+            }
+            if (In > 0)
+            {
+                iBG.newVariable("In_" + mdKey, In.ToString());
+                iBG.newVariable("Isum_" + mdKey, Isum.ToString());
+                iBG.newVariable("Iavg_" + mdKey, (Isum / In).ToString());
+                iBG.newVariable("Imin_" + mdKey, Imin.ToString());
+                iBG.newVariable("Imax_" + mdKey, Imax.ToString());
+            }
+            if (Pn > 0)
+            {
+                iBG.newVariable("Pn_" + mdKey, Pn.ToString());
+                iBG.newVariable("Psum_" + mdKey, Psum.ToString());
+                iBG.newVariable("Pavg_" + mdKey, (Psum / Pn).ToString());
+                iBG.newVariable("Pmin_" + mdKey, Pmin.ToString());
+                iBG.newVariable("Pmax_" + mdKey, Pmax.ToString());
+            }
+            if (Rn > 0)
+            {
+                iBG.newVariable("Rn_" + mdKey, Rn.ToString());
+                iBG.newVariable("Rsum_" + mdKey, Rsum.ToString());
+                iBG.newVariable("Ravg_" + mdKey, (Rsum / Rn).ToString());
+                iBG.newVariable("Rmin_" + mdKey, Rmin.ToString());
+                iBG.newVariable("Rmax_" + mdKey, Rmax.ToString());
+            }
+            if (Cn > 0)
+            {
+                iBG.newVariable("Cn_" + mdKey, Cn.ToString());
+                iBG.newVariable("Csum_" + mdKey, Csum.ToString());
+                iBG.newVariable("Cavg_" + mdKey, (Csum / Cn).ToString());
+                iBG.newVariable("Cmin_" + mdKey, Cmin.ToString());
+                iBG.newVariable("Cmax_" + mdKey, Cmax.ToString());
+            }
+            if (Tn > 0)
+            {
+                iBG.newVariable("Tn_" + mdKey, Tn.ToString());
+                iBG.newVariable("Tsum_" + mdKey, Tsum.ToString());
+                iBG.newVariable("Tavg_" + mdKey, (Tsum / Tn).ToString());
+                iBG.newVariable("Tmin_" + mdKey, Tmin.ToString());
+                iBG.newVariable("Tmax_" + mdKey, Tmax.ToString());
+            }
+            if (In + Pn + Rn + Cn + Tn > 0)
+            {
+                iBG.newVariable("An_" + mdKey, (In + Pn + Rn + Cn + Tn).ToString());
+                iBG.newVariable("Asum_" + mdKey, (Isum + Psum + Rsum + Csum + Tsum).ToString());
+                iBG.newVariable("Aavg_" + mdKey, ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString());
+                iBG.newVariable("Amin_" + mdKey, new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString());
+                iBG.newVariable("Amax_" + mdKey, new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString());
+            }
+        } 
+    }
+    private string eval(string str, Dictionary<string, string> variables)
+    {
+        int pos = -1;
+        char ch;
+        void nextChar() 
+        {
+            ch = (++pos < str.Length) ? str[pos] : '`';
+        }
+        bool eat(char charToEat)
+        {
+            while (ch == ' ') nextChar();
+            if (ch == charToEat)
+            {
+                nextChar();
+                return true;
+            }
+            return false;
+        }
+        string parse() 
+        {
+            nextChar();
+            string x = parseExpression();
+            if (pos < str.Length)
+            {
+                return "NaN";
+            }
+            return x;
+        }
+        // Grammar:
+        // expression = term | expression `+` term | expression `-` term
+        // term = factor | term `*` factor | term `/` factor
+        // factor = `+` factor | `-` factor | `(` expression `)`
+        //
+        string parseExpression() 
+        {
+            string x = parseTerm();
+            for (; ; )
+            {
+                if (eat('+')) x = (double.Parse(x) + double.Parse(parseTerm())).ToString(); // addition
+                else if (eat('-')) x = (double.Parse(x) - double.Parse(parseTerm())).ToString(); // subtraction
+                else if (eat('?'))
+                { // conditionals. Grammer: if ? then : else | [if?then:else]
+                    if (double.Parse(x) > 0)
+                    {
+                        str = str.Substring(pos, str.IndexOf(':') - pos);
+                    }
+                    else
+                    {
+                        str = str.Substring(str.IndexOf(':') + 1);
+                    }
+                    pos = -1;
+                    nextChar();
+                    if (eat('"'))
+                    {
+                        int startPos = pos;
+                        while (ch != '"' && pos < str.Length) nextChar();
+                        string subText = str.Substring(startPos, pos - startPos);
+                        pos = str.Length;
+                        return subText;
+                    }
+                    return parseExpression();
+                }
+                else if (eat('&'))
+                { // boolean AND
+                    bool tA = double.Parse(parseTerm()) > 0;
+                    x = double.Parse(x) > 0 && tA ? "1" : "0";
+                    eat('&');
+                }
+                else if (eat('|'))
+                { // boolean OR
+                    bool tO = double.Parse(parseTerm()) > 0;
+                    x = double.Parse(x) > 0 || tO ? "1" : "0";
+                    eat('|');
+                }
+                else return x;
+            }
+            //return x;
+        }
+        string parseTerm() 
+        {
+            string x = parseFactor();
+            for (; ; )
+            {
+                if (eat('*')) x = (double.Parse(x) * double.Parse(parseFactor())).ToString(); // multiplication
+                else if (eat('/')) x = (double.Parse(x) / double.Parse(parseFactor())).ToString(); // division
+                else return x;
+            }
+            //return x;
+        }
+        string parseFactor() 
+        {
+            if (eat('+')) return parseFactor(); // unary plus
+            if (eat('-')) return '-' + parseFactor(); // unary minus
+            if (eat('!')) return double.Parse(parseFactor()) > 0 ? "0" : "1"; // unary NOT
+            string x;
+            int startPos = pos;
+            if (eat('"'))
+            {
+                startPos = pos;
+                while (ch != '"' && pos < str.Length) nextChar();
+                string subText = str.Substring(startPos, pos - startPos);
+                x = subText;
+                eat('"');
+            }
+            else if (eat('('))
+            { // parentheses
+                x = parseExpression();
+                eat(')');
+            }
+            else if (eat('π'))
+            {
+                x = Math.PI.ToString(); //Pi
+            }
+            else if ((ch >= '0' && ch <= '9') || ch == '.')
+            { // numbers
+                while ((ch >= '0' && ch <= '9') || ch == '.') nextChar();
+                x = str.Substring(startPos, pos - startPos);
+            }
+            else if (ch >= 'a' && ch <= 'z')
+            { // functions (must start with lowercase letter)
+                while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
+                string func = str.Substring(startPos, pos - startPos);
+                if (func == "lookup")
+                {
+                    return "NaN";
+                    //    if (!eat('(')) return "NaN";
+                    //    string row = parseFactor();
+                    //    if (!eat(',')) return "NaN";
+                    //    string col = parseFactor();
+                    //    if (!eat(')')) return "NaN";
+                    //    if (int.Parse(row) >= dataRows.length) return 'NaN';
+                    //    if (int(col) >= dataRows[row].length) return 'NaN';
+                    //    x = dataRows[row][col].toString();
+                    //}
+                    //else if (func == "xref")
+                    //{
+                    //    if (!eat('(')) return 'NaN';
+                    //    var key:String = parseFactor();
+                    //    if (!eat(',')) return 'NaN';
+                    //    var value:String = parseFactor();
+                    //    if (!eat(')')) return 'NaN';
+                    //    key = key + "," + value;
+                    //    if (dataKeys[key] == null) return 'NaN';
+                    //    x = dataKeys[key].toString();
+                }
+                else
+                {
+                    x = parseFactor();
+                    if (func == "sqrt") x = Math.Sqrt(double.Parse(x)).ToString();
+                    else if (func == "sin") x = Math.Sin(double.Parse(x) * Math.PI / 180).ToString();
+                    else if (func == "cos") x = Math.Cos(double.Parse(x) * Math.PI / 180).ToString();
+                    else if (func == "tan") x = Math.Tan(double.Parse(x) * Math.PI / 180).ToString();
+                    else if (func == "abs") x = Math.Abs(double.Parse(x)).ToString();
+                    else if (func == "exp") x = Math.Exp(double.Parse(x)).ToString();
+                    else if (func == "log") x = Math.Log(double.Parse(x)).ToString();
+                    else if (func == "round") x = Math.Round(double.Parse(x)).ToString();
+                    else if (func == "rnd") x = rnd.NextDouble().ToString();
+                    else if (func == "int") x = int.Parse(x).ToString();
+                    else x = func;
+                }
+            }
+            else if (ch >= 'A' && ch <= 'Z')
+            { // variables - must start with Capital Letter
+                while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
+                string variable = str.Substring(startPos, pos - startPos);
+                x = (variables[variable] == null) ? variable : variables[variable];
+            }
+            else
+            {
+                return "NaN";
+            }
+            if (eat('^')) x = Math.Pow(double.Parse(x), double.Parse(parseFactor())).ToString(); // exponentiation
+            else if (eat('π')) x = (double.Parse(x) * Math.PI).ToString(); // if Pi follows a number directly
+            else if (eat('='))
+            { // comparison operations
+                eat('=');
+                double isNumberE;
+                if (double.TryParse(x, out isNumberE))
+                {
+                    x = isNumberE == double.Parse(parseFactor()) ? "1" : "0";
+                }
+                else
+                {
+                    x = x == parseFactor() ? "1" : "0";
+                }
+            }
+            else if (eat('<'))
+            {
+                double isNumberL;
+                if (double.TryParse(x, out isNumberL))
+                {
+                    if (eat('=')) x = isNumberL <= double.Parse(parseFactor()) ? "1" : "0";
+                    else if (eat('>')) x = isNumberL != double.Parse(parseFactor()) ? "1" : "0";
+                    else x = isNumberL < double.Parse(parseFactor()) ? "1" : "0";
+                }
+                else
+                {
+                    int compareL = x.CompareTo(parseFactor());
+                    if (eat('=')) x = compareL <= 0 ? "1" : "0";
+                    else if (eat('>')) x = compareL != 0 ? "1" : "0";
+                    else x = compareL < 0 ? "1" : "0";
+                }
+            }
+            else if (eat('>'))
+            {
+                double isNumberG;
+                if (double.TryParse(x, out isNumberG))
+                {
+                    if (eat('<'))
+                    {
+                        bool tX = double.Parse(parseFactor()) > 0;
+                        x = (isNumberG > 0 || tX) && !(isNumberG > 0 && tX) ? "1" : "0";
+                    }
+                    else if (eat('=')) x = isNumberG >= double.Parse(parseFactor()) ? "1" : "0";
+                    else x = isNumberG > double.Parse(parseFactor()) ? "1" : "0";
+                }
+                else
+                {
+                    int compareG = x.CompareTo(parseFactor());
+                    if (eat('=')) x = compareG >= 0 ? "1" : "0";
+                    else x = compareG > 0 ? "1" : "0";
+                }
+            }
+            else if (eat('!') && eat('='))
+            {
+                double isNumberN;
+                if (double.TryParse(x, out isNumberN))
+                {
+                    x = isNumberN != double.Parse(parseFactor()) ? "1" : "0";
+                }
+                else
+                {
+                    int compareN = x.CompareTo(parseFactor());
+                    x = compareN != 0 ? "1" : "0";
+                }
+            }
+            return x == null ? "NaN" : x;
+        }
+        return parse();
     }
 }

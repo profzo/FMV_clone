@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using FMV_Standard.Shared;
+using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Xml;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -9,6 +11,7 @@ namespace FMV_Standard.Shared
         private string _label;
         private string _fnStyle;
         private string _FunctionType;
+        private Dictionary<string, string> _variables = new Dictionary<string, string>();
         public Function(XmlNode fn)
         {
             this.IDNr = fn.SelectSingleNode("IDNr")!.InnerText;
@@ -32,7 +35,16 @@ namespace FMV_Standard.Shared
             this.profileR = fn.SelectSingleNode("@profileR")?.Value ?? "";
             this.profileC = fn.SelectSingleNode("@profileC")?.Value ?? "";
             this.profileT = fn.SelectSingleNode("@profileT")?.Value ?? "";
+            this.metadata = new List<string[]>();
+            if (fn.SelectSingleNode("metadata") is not null)
+            {
+                foreach (XmlElement key in fn.SelectSingleNode("metadata")!)
+                {
+                    this.metadata.Add(new string[] { key.Name, key.InnerText, key.Attributes["active"]?.Value ?? "", key.Attributes["equation"]?.Value ?? "", key.InnerText });
+                }
+            }
         }
+        public List<string[]> metadata { get; set; }
         public string options { get; set; }
         public string IDNr { get; set; }
         public int orphans { get; set; }
@@ -222,5 +234,21 @@ namespace FMV_Standard.Shared
             fmiHighlight = "";
             wasActive = false;
         }
+        public Dictionary<string, string> getVariables()
+        {
+            return _variables;
+        }
+        public void newVariable(string key, string value) 
+        {
+			_variables[key] = value;
+		}
+        public string getVariable(string key) 
+        {
+			return _variables[key];
+		}
+        public void resetVariables() 
+        {
+			_variables = new Dictionary<string, string> ();
+		}
     }
 }

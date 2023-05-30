@@ -1,5 +1,6 @@
 ﻿using FMV_Standard.Shared;
 using Microsoft.AspNetCore.Components;
+using System.Data;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
@@ -10,8 +11,15 @@ namespace FMV_Standard.Shared
     {
         private string _selectedFn = "-1";
         private string _selectedLabel = "";
+        public bool showProperties = true;
+        public bool showAspects = false;
+        public bool showFMIProfile = false;
+        public bool showMetadata = false;
+        public int cycleFMI = 0;
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
+        public DataSet metadataDS = new DataSet();
+        public List<string> metaDataKeys = new List<string>();
         public string selectedFn 
         { 
             get 
@@ -260,6 +268,40 @@ namespace FMV_Standard.Shared
             aspectI.AppendChild(aspectIcurve);
             aspectI.AppendChild(aspectIcurve2);
             if (appendNew) projectData_Undo[0].SelectSingleNode("//FM/Aspects")!.AppendChild(aspectI);
+        }
+        public void CreateMetadataTable(XmlNode fn)
+        {
+            if (!metadataDS.Tables.Contains("Metadata"))
+            {
+                DataTable metadataTable = new DataTable("Metadata");
+                metadataTable.Columns.Add(new DataColumn("Cycle", typeof(int)));
+                DataColumn colIdNr = new DataColumn("IDNr", typeof(int));
+                metadataTable.Columns.Add(colIdNr);
+                //metadataTable.PrimaryKey = new DataColumn[] { colIdNr };
+                metadataTable.Columns.Add(new DataColumn("IDName", typeof(string)));
+                metadataDS.Tables.Add(metadataTable);
+            }
+            foreach (XmlElement key in fn.SelectSingleNode("metadata")!)
+            {
+                if (!metadataDS.Tables["Metadata"]!.Columns.Contains(key.Name))
+                {
+                    metaDataKeys.Add(key.Name);
+                    metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn(key.Name, typeof(string)));
+                    metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn(key.Name + "-active", typeof(string)));
+                    metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn(key.Name + "-equation", typeof(string)));
+                }
+            }
+            var row = metadataDS.Tables["Metadata"]!.NewRow();
+            row["Cycle"] = -1;
+            row["IDNr"] = fn.SelectSingleNode("IDNr")!.InnerText;
+            row["IDName"] = fn.SelectSingleNode("IDName")!.InnerText;
+            foreach (XmlElement key in fn.SelectSingleNode("metadata")!)
+            {
+                row[key.Name] = key.InnerText;
+                row[key.Name + "-active"] = key.Attributes["active"]?.Value ?? "";
+                row[key.Name + "-equation"] = key.Attributes["equation"]?.Value ?? "";
+            }
+            metadataDS.Tables["Metadata"]!.Rows.Add(row);
         }
     }
 }
