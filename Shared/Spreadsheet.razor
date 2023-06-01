@@ -9,7 +9,7 @@
         <label class="show-properties"><input type="checkbox" @bind="stateContainer.showProperties" /> @Loc["S_PROPERTIES"]</label>
         <label class="show-aspects"><input type="checkbox" @bind="stateContainer.showAspects" /> @Loc["S_ASPECTS"]</label>
         <label class="show-fmiprofile"><input type="checkbox" @bind="stateContainer.showFMIProfile" /> @Loc["FMI_PROFILE_SHORT"]</label>
-        <label class="show-metadata"><input type="checkbox" @onchange="updateSidebar" /> Metadata</label>
+        <label class="show-metadata"><input type="checkbox" @bind="stateContainer.showMetadata" /> Metadata</label>
         <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_FN"] @onclick=saveSpreadsheet></button>
         <button class="btn btn-menu oi oi-file ml-2" title=@Loc["S_SAVE_COUPLING"] @onclick=saveCouplings></button>
         <button class="btn btn-menu oi oi-document ml-2" title="Metadata" @onclick=saveMetadata></button>
@@ -151,12 +151,6 @@
     string? aspectFilter;
     [Parameter]
     public EventCallback refreshParent { get; set; }
-
-    private void updateSidebar(ChangeEventArgs e)
-    {
-        stateContainer.showMetadata = bool.Parse(e.Value?.ToString() ?? "false");
-        refreshParent.InvokeAsync();
-    }
 
     //public async Task UpdateState()
     //{
@@ -429,6 +423,16 @@
     {
         get
         {
+            if (!stateContainer.metadataDS.Tables.Contains("Metadata"))
+            {
+                DataTable metadataTable = new DataTable("Metadata");
+                metadataTable.Columns.Add(new DataColumn("Cycle", typeof(int)));
+                DataColumn colIdNr = new DataColumn("IDNr", typeof(int));
+                metadataTable.Columns.Add(colIdNr);
+                //metadataTable.PrimaryKey = new DataColumn[] { colIdNr };
+                metadataTable.Columns.Add(new DataColumn("IDName", typeof(string)));
+                stateContainer.metadataDS.Tables.Add(metadataTable);
+            }
             if (stateContainer.selectedFn != "-1")
             {
                 return stateContainer.metadataDS.Tables["Metadata"]!.Select($"Cycle > -1 and IDNr = {stateContainer.selectedFn}").AsEnumerable().AsQueryable();

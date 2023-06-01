@@ -15,6 +15,8 @@ namespace FMV_Standard.Shared
         public bool showAspects = false;
         public bool showFMIProfile = false;
         public bool showMetadata = false;
+        public bool showKeys = false;
+        public string lastKey = "";
         public int cycleFMI = 0;
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
@@ -41,6 +43,7 @@ namespace FMV_Standard.Shared
                 {
                     selectedFunction!.fnClass = "fn-hover";
                 }
+                lastKey = "";
             } 
         }
         public string selectedLabel

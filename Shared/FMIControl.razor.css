@@ -35,3 +35,23 @@
         color: #fff;
         background-color: dimgrey;
     }
+
+.fmi-key {
+    text-align: left;
+    border-color: dimgrey;
+    width: 70%;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-weight: 600;
+}
+    .fmi-key::placeholder {
+        color: #A1A3A4;
+    }
+.fmi-equation {
+    height: 2rem;
+    width: 100%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}

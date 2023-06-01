@@ -2,7 +2,6 @@
 @inject StateContainer stateContainer
 @inject IStringLocalizer<Localization.SharedResource> Loc
 
-<hr class="mt-2 mb-0" />
 <div class="navbar p-0 pt-2">
     <div>
         <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title=@Loc["FMI_RESET"] tabindex="26" @onclick=bFMI_reset></button>
@@ -12,12 +11,59 @@
     <div class="float-right">
         <button type="button" class="btn btn-FMI oi oi-circle-check" title=@Loc["FMI_SHOW_ACTIVATED"] tabindex="26" @onclick=bFMI_wasActive></button>
         <button type="button" class="btn btn-FMI oi oi-circle-x" title=@Loc["FMI_NOT_ACTIVATED"] tabindex="26" @onclick=bFMI_notActive></button>
-        <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="26" @onclick=bFMI_showlog></button>
+        <button type="button" class="btn btn-FMI oi oi-code" title="Metadata" tabindex="26" @onclick=bFMI_MD></button>
     </div>
 </div>
 <div class="navbar p-0">
     <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"] tabindex="26"><span class="btn-FMIs oi oi-timer unselectable"></span><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" /><span class="unselectable">&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</span></div>
 </div>
+@if (stateContainer.showKeys)
+{
+    <div class="navbar p-0">
+        <div>
+            <button type="button" class="btn btn-FMI oi oi-arrow-circle-top" title="" tabindex="26" @onclick=bKey_MoveUp></button>
+            <button type="button" class="btn btn-FMI oi oi-arrow-circle-bottom" title="" tabindex="26" @onclick=bKey_MoveDown></button>
+        </div>
+        <div class="float-right">
+            <button type="button" class="btn btn-FMI oi oi-dashboard" title="" tabindex="26"></button>
+        </div>
+    </div>
+    @if (stateContainer.selectedFn == "-1")
+    {
+        foreach (var key in stateContainer.metaDataKeys)
+        {
+            <div class="navbar p-0">
+                <input class="fmi-key" type="text" value="@key" disabled />
+            </div>
+        }
+    } 
+    else
+    {
+        if (stateContainer.selectedFunction?.metadata is not null)
+        {
+            foreach (var keyValue in stateContainer.selectedFunction.metadata) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
+            {
+                <div class="navbar p-0">
+                    <div class="d-flex">
+                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) onInput="this.reportValidity()" @onfocusout=@((e) => setLastKey(e, keyValue[0])) value="@keyValue[0]" spellcheck="false" />
+                        <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue[0])) spellcheck="false" />
+                    </div>
+                    <div class="d-flex">
+                        <input id=@($"eqCheck_{keyValue[0]}") class="m-0 ml-2" type="checkbox" checked="@equationCheck(keyValue[2])" @onchange=@((e) => eqCheckChange(e, keyValue[0])) />
+                        <label for=@($"eqCheck_{keyValue[0]}") class="btn p-1"><i>f(x)=</i></label>
+                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue[0])) spellcheck="false" />
+                    </div>
+                </div>
+            }
+        }
+        <div class="navbar p-0">
+            <div class="d-flex">
+                <input id="New_Key" class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=addNewMetadata onInput="this.reportValidity()" spellcheck="false" placeholder="New_Key0" />
+                <input class="w-50" type="text" value="" disabled />
+            </div>
+        </div>
+    }
+}
 
 @code {
     [Parameter]
@@ -28,7 +74,147 @@
     private string stepTOTAL = "";
     private bool isPlaying = false;
     private Random rnd = new Random();
+    private bool gotoKey = false;
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            if (!String.IsNullOrEmpty(stateContainer.lastKey) && gotoKey)
+            {
+                await JSRuntime.InvokeVoidAsync("focusInput", $"Key_{stateContainer.lastKey}");
+                stateContainer.lastKey = "";
+                gotoKey = false;
+            }
+        }
+    }
+    private async void addNewMetadata(ChangeEventArgs e)
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
+        {
+            var newKey = e.Value?.ToString() ?? $"New_{getMeta.Count}";
+            getMeta.Add(new string[] { newKey, "", "", "" });
+            if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+            {
+                stateContainer.metaDataKeys.Add(newKey);
+            }
+        }
+        await JSRuntime.InvokeVoidAsync("clearInput", "New_Key");
+    }
+    private async void keyCheckChange(ChangeEventArgs e, string keyName)
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
+        {
+            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
+            if (getMeta is not null && getKeyMeta is not null)
+            {
+                if (String.IsNullOrEmpty(e.Value?.ToString()))
+                {
+                    if (String.IsNullOrEmpty($"{getKeyMeta[1]}{getKeyMeta[3]}"))
+                    {
+                        getMeta.Remove(getKeyMeta);
+                    }
+                    else
+                    {
+                        await JSRuntime.InvokeVoidAsync("setInput", $"Key_{keyName}", keyName);
+                    }
+                }
+                else
+                {
+                    var newKey = e.Value.ToString() ?? "";
+                    getKeyMeta[0] = newKey;
+                    if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+                    {
+                        stateContainer.metaDataKeys.Add(newKey);
+                    }
+                }
+            }
+        }
+    }
+    private void valueCheckChange(ChangeEventArgs e, string keyName)
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
+        {
+            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
+            if (getMeta is not null && getKeyMeta is not null)
+            {
+                getKeyMeta[1] = e.Value?.ToString() ?? "";
+            }
+        }
+    }
+    private void equationCheckChange(ChangeEventArgs e, string keyName)
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
+        {
+            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
+            if (getMeta is not null && getKeyMeta is not null)
+            {
+                getKeyMeta[3] = e.Value?.ToString() ?? "";
+            }
+        }
+    }
+    private void setLastKey(FocusEventArgs e, string key)
+    {
+        stateContainer.lastKey = key;
+    }
+    private void bKey_MoveUp()
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null && !String.IsNullOrEmpty(stateContainer.lastKey))
+        {
+            var indexA = getMeta.FindIndex(x => x[0] == stateContainer.lastKey);
+            if (indexA > 0)
+            {
+                string[] tmp = getMeta[indexA];
+                getMeta[indexA] = getMeta[indexA - 1];
+                getMeta[indexA - 1] = tmp;
+            }
+            gotoKey = true;
+        }
+    }
+    private void bKey_MoveDown()
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null && !String.IsNullOrEmpty(stateContainer.lastKey))
+        {
+            var indexA = getMeta.FindIndex(x => x[0] == stateContainer.lastKey);
+            if (indexA > -1 && indexA < getMeta.Count - 1)
+            {
+                string[] tmp = getMeta[indexA];
+                getMeta[indexA] = getMeta[indexA + 1];
+                getMeta[indexA + 1] = tmp;
+            }
+            gotoKey = true;
+        }
+    }
+    private void eqCheckChange(ChangeEventArgs e, string key)
+    {
+        var getKey = stateContainer.selectedFunction?.metadata.Find(x => x[0] == key);
+        if (getKey is not null)
+        {
+            getKey[2] = e.Value?.ToString()?.ToLower() ?? "";
+        }
+    }
+    private bool equationCheck(string check)
+    {
+        if (check.ToLower() == "true")
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    private void bFMI_MD()
+    {
+        stateContainer.showKeys = !stateContainer.showKeys;
+        refreshParent.InvokeAsync();
+    }
     private void bFMI_wasActive()
     {
         stateContainer.selectedFn = "-1";
@@ -94,9 +280,12 @@
             coupling.wasActive = false;
             coupling.fmiHighlight = "";
         }
-        foreach (var row in stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1"))
+        if (stateContainer.metadataDS.Tables.Contains("Metadata"))
         {
-            stateContainer.metadataDS.Tables["Metadata"]!.Rows.Remove(row);
+            foreach (var row in stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1"))
+            {
+                stateContainer.metadataDS.Tables["Metadata"]!.Rows.Remove(row);
+            }
         }
         refreshParent.InvokeAsync();
     }

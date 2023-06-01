@@ -5,11 +5,13 @@
 
 <div class="sidebar">
     <div class="v-panel pr-2">
-        @if (stateContainer.showMetadata)
+        @if (stateContainer.showKeys)
         {
             <AuthorizeView>
                 <Authorized>
+                    <hr class="mt-0 mb-0" />
                     <FMIControl refreshParent=updateAll />
+                    <hr class="mt-2 mb-2" />
                 </Authorized>
             </AuthorizeView>
         }
@@ -25,9 +27,7 @@
                     </Authorized>
                 </AuthorizeView>
             </div>
-            <div class="d-flex">
-                <textarea id="fnNameText" title=@Loc["NAME_FN"] tabindex="4" disabled=@stateContainer.isDisabled value=@stateContainer.fnName @onchange="FnNameChange" />
-            </div>
+            <textarea id="fnNameText" title=@Loc["NAME_FN"] tabindex="4" disabled=@stateContainer.isDisabled value=@stateContainer.fnName @onchange="FnNameChange" />
         </div>
         <div class="d-flex pt-2">
             <div class="d-flex flex-column align-items-center">
@@ -79,9 +79,7 @@
                 GetNodesI = stateContainer.aspectsList.FindAll(x => x.Type == "Input" && x.FunctionIDNr == stateContainer.selectedFn);
                 if (GetNodesI.Count > 0)
                 {
-                    <div class="d-flex">
-                        <textarea @ref=GetNodesI[0].elementReference tabindex="9" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
-                    </div>
+                    <textarea @ref=GetNodesI[0].elementReference tabindex="9" class=@(GetNodesI[0].Orphan=="true"?"aspect-orphan":"") value=@GetNodesI[0].IDName @onchange=@((e) => AspectChange(e, "Input", GetNodesI[0].IDNr)) @onblur=@(() => AspectBlank("Input", GetNodesI[0].IDNr)) />
                 }
             }
             else
@@ -254,8 +252,9 @@
                     <button class="btn btn-half btn-half-l" title=@Loc["ASPECT_FONT_INCREASE"] tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title=@Loc["FN_COLOUR"] tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
-                @if (!stateContainer.showMetadata)
+                @if (!stateContainer.showKeys)
                 {
+                    <hr class="mt-2 mb-0" />
                     <FMIControl refreshParent=updateAll />
                 }
             </Authorized>
