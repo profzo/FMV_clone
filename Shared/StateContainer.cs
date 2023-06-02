@@ -22,14 +22,36 @@ namespace FMV_Standard.Shared
         public Coupling? selectedCoupling;
         public DataSet metadataDS = new DataSet();
         public List<string> metaDataKeys = new List<string>();
+        public bool metaIsDirty = false;
         public string selectedFn 
         { 
             get 
             {
                 return _selectedFn;
             } 
-            set 
-            { 
+            set
+            {
+                if (metaIsDirty && selectedFunction is not null)
+                {
+                    var fnMD = projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/metadata");
+                    if (fnMD is not null)
+                    {
+                        fnMD.RemoveAll();
+                        foreach (var keyValue in selectedFunction.metadata)
+                        {
+                            XmlNode addMeta = projectData_Undo[0].CreateElement(keyValue[0]);
+                            addMeta.InnerText = keyValue[1];
+                            XmlAttribute metaCheck = projectData_Undo[0].CreateAttribute("active");
+                            metaCheck.Value = keyValue[2];
+                            addMeta.Attributes!.Append(metaCheck);
+                            XmlAttribute metaEquation = projectData_Undo[0].CreateAttribute("equation");
+                            metaEquation.Value = keyValue[3];
+                            addMeta.Attributes.Append(metaEquation);
+                            fnMD.AppendChild(addMeta);
+                        }
+                    }
+                    metaIsDirty = false;
+                }
                 _selectedFn = value;
                 if (functionList is not null)
                 {
