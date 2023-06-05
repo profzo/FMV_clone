@@ -25,6 +25,7 @@
             <button type="button" class="btn btn-FMI oi oi-arrow-circle-bottom" title="" tabindex="26" @onclick=bKey_MoveDown></button>
         </div>
         <div class="float-right">
+            <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="26" @onclick=bFMI_showlog></button>
             <button type="button" class="btn btn-FMI oi oi-dashboard" title="" tabindex="26"></button>
         </div>
     </div>
@@ -56,7 +57,7 @@
                 </div>
             }
         }
-        <div class="navbar p-0">
+        <div class="navbar p-0 pb-2">
             <div class="d-flex">
                 <input id="New_Key" class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=addNewMetadata onInput="this.reportValidity()" spellcheck="false" placeholder="New_Key0" />
                 <input class="w-50" type="text" value="" disabled />
@@ -69,7 +70,7 @@
     [Parameter]
     public EventCallback refreshParent { get; set; }
 
-    private List<string> activeAspectsArray = new List<string>();
+    private List<Coupling> activeAspectsArray = new List<Coupling>();
     private List<string> trackExitFunctions = new List<string>();
     private string stepTOTAL = "";
     private bool isPlaying = false;
@@ -94,44 +95,59 @@
         if (getMeta is not null)
         {
             var newKey = e.Value?.ToString() ?? $"New_{getMeta.Count}";
-            getMeta.Add(new string[] { newKey, "", "", "" });
+            getMeta.Add(new string[] { newKey, "", "", "", "" });
             stateContainer.metaIsDirty = true;
             if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
             {
                 stateContainer.metaDataKeys.Add(newKey);
             }
+            var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
+            if (cols is not null && !cols.Contains(newKey))
+            {
+                cols.Add(new DataColumn(newKey, typeof(string)));
+                cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
+                cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+            }
         }
         await JSRuntime.InvokeVoidAsync("clearInput", "New_Key");
     }
-    private async void keyCheckChange(ChangeEventArgs e, string keyName)
+    private async void keyCheckChange(ChangeEventArgs e, string oldKey)
     {
         var getMeta = stateContainer.selectedFunction?.metadata;
         if (getMeta is not null)
         {
-            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getMeta is not null && getKeyMeta is not null)
+            var getKeyMeta = getMeta.Find(x => x[0] == oldKey);
+            if (getKeyMeta is not null)
             {
-                if (String.IsNullOrEmpty(e.Value?.ToString()))
+                var newKey = e.Value?.ToString();
+                if (String.IsNullOrEmpty(newKey))
                 {
-                    if (String.IsNullOrEmpty($"{getKeyMeta[1]}{getKeyMeta[3]}"))
+                    if (String.IsNullOrEmpty($"{getKeyMeta[1]}{getKeyMeta[3]}")) //if new key name is empty (deleted) AND there is no value nor equation, then delete key from Function
                     {
                         getMeta.Remove(getKeyMeta);
                         stateContainer.metaIsDirty = true;
                     }
-                    else
+                    else //if there is a value or an equation then undo the edit and return the key name to the old value
                     {
-                        await JSRuntime.InvokeVoidAsync("setInput", $"Key_{keyName}", keyName);
+                        await JSRuntime.InvokeVoidAsync("setInput", $"Key_{oldKey}", oldKey);
                     }
                 }
-                else
+                else //if new key name is not empty then update the key to the new name
                 {
-                    var newKey = e.Value.ToString() ?? "";
                     getKeyMeta[0] = newKey;
                     stateContainer.metaIsDirty = true;
                     if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
                     {
                         stateContainer.metaDataKeys.Add(newKey);
                     }
+                    var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
+                    if (cols is not null && !cols.Contains(newKey))
+                    {
+                        cols.Add(new DataColumn(newKey, typeof(string)));
+                        cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
+                        cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+                    }
+                    //we are not going to search all functions to check if the old key can be removed from the Metadata Table, the columns will remain but not update, until the file is reopened and the Table is rebuilt
                 }
             }
         }
@@ -142,10 +158,15 @@
         if (getMeta is not null)
         {
             var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getMeta is not null && getKeyMeta is not null)
+            if (getKeyMeta is not null)
             {
                 getKeyMeta[1] = e.Value?.ToString() ?? "";
                 stateContainer.metaIsDirty = true;
+                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+                if (fnMD is not null && fnMD[keyName] is not null)
+                {
+                    fnMD[keyName] = getKeyMeta[1];
+                }
             }
         }
     }
@@ -155,10 +176,15 @@
         if (getMeta is not null)
         {
             var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getMeta is not null && getKeyMeta is not null)
+            if (getKeyMeta is not null)
             {
                 getKeyMeta[3] = e.Value?.ToString() ?? "";
                 stateContainer.metaIsDirty = true;
+                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+                if (fnMD is not null && fnMD[$"{keyName}-active"] is not null)
+                {
+                    fnMD[$"{keyName}-active"] = getKeyMeta[3];
+                }
             }
         }
     }
@@ -198,13 +224,22 @@
             gotoKey = true;
         }
     }
-    private void eqCheckChange(ChangeEventArgs e, string key)
+    private void eqCheckChange(ChangeEventArgs e, string keyName)
     {
-        var getKey = stateContainer.selectedFunction?.metadata.Find(x => x[0] == key);
-        if (getKey is not null)
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
         {
-            getKey[2] = e.Value?.ToString()?.ToLower() ?? "";
-            stateContainer.metaIsDirty = true;
+            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
+            if (getKeyMeta is not null)
+            {
+                getKeyMeta[2] = e.Value?.ToString()?.ToLower() ?? "";
+                stateContainer.metaIsDirty = true;
+                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+                if (fnMD is not null && fnMD[$"{keyName}-equation"] is not null)
+                {
+                    fnMD[$"{keyName}-equation"] = getKeyMeta[2];
+                }
+            }
         }
     }
     private bool equationCheck(string check)
@@ -261,8 +296,6 @@
         isPlaying = false;
         stateContainer.selectedFn = "-1";
         stateContainer.selectedLabel = "";
-        stateContainer.isDisabled = true;
-        stateContainer.fnName = "";
         stateContainer.cycleFMI = 0;
         stateContainer.fmiMessage = "";
         foreach (var fn in stateContainer.functionList)
@@ -274,10 +307,10 @@
                 if (mdKey[1].Length > 0) //metadata key has a value
                 {
                     mdKey[1] = mdKey[4]; //return to initial value
-                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select("IDNr = '" + fn.IDNr + "' and Cycle = -1");
-                    if (fnMD.Length > 0 && fnMD[0][mdKey[0]] is not null)
+                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {fn.IDNr} and Cycle = -1")[0];
+                    if (fnMD is not null && fnMD[mdKey[0]] is not null)
                     {
-                        fnMD[0][mdKey[0]] = mdKey[1];
+                        fnMD[mdKey[0]] = mdKey[1];
                     }
                 }
             }
@@ -319,10 +352,13 @@
             {
                 foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
                 {
-                    trackExitFunctions.Add(Exitfn.label);
+                    trackExitFunctions.Add(Exitfn.IDName);
                 }
             }
         }
+        await refreshParent.InvokeAsync();
+        await Task.Delay(stateContainer.cycleDelay + 1);
+        bFMI_cycle_Couplings();
         await refreshParent.InvokeAsync();
         if (isPlaying)
         {
@@ -338,12 +374,42 @@
             return;
         }
         var checkCycle = bFMI_cycle();
+        bFMI_cycle_Couplings();
         refreshParent.InvokeAsync();
         if (checkCycle == "End")
         {
             foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
             {
-                trackExitFunctions.Add(Exitfn.label);
+                trackExitFunctions.Add(Exitfn.IDName);
+            }
+        }
+    }
+    private void bFMI_cycle_Couplings()
+    {
+        foreach (var coupling in activeAspectsArray)
+        {
+            coupling.activated = true;
+            coupling.fmiHighlight = "entry-fill";
+            coupling.wasActive = true;
+            var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
+            if (nextFn is not null)
+            {
+                switch (coupling.toType)
+                {
+                    case "I": if (!nextFn.activeI.Contains(coupling.Name)) nextFn.activeI.Add(coupling.Name); break;
+                    case "P": if (!nextFn.activeP.Contains(coupling.Name)) nextFn.activeP.Add(coupling.Name); break;
+                    case "R": if (!nextFn.activeR.Contains(coupling.Name)) nextFn.activeR.Add(coupling.Name); break;
+                    case "C": if (!nextFn.activeC.Contains(coupling.Name)) nextFn.activeC.Add(coupling.Name); break;
+                    case "T": if (!nextFn.activeT.Contains(coupling.Name)) nextFn.activeT.Add(coupling.Name); break;
+                }
+                var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
+                if (outputFn is not null)
+                {
+                    foreach (var meta in outputFn.metadata)
+                    {
+                        nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", meta[1]);
+                    }
+                }
             }
         }
     }
@@ -379,8 +445,8 @@
         }
         if (stateContainer.cycleFMI == 0)
         {
-            //stateContainer.fmiMessage = "FRAM Model Interpreter - FMI Basic  -----  (c) Erik Hollnagel, 2020\nFMI session log: " + DateTime.Now.ToString() + "\n\n";
-            activeAspectsArray = new List<string>();
+            stateContainer.fmiMessage = $"FRAM Model Interpreter - FMI Basic  -----  (c) Erik Hollnagel, 2020\nFMI session log: {DateTime.Now.ToString()}\n\n";
+            activeAspectsArray = new List<Coupling>();
             trackExitFunctions = new List<string>();
             //This loop checks for Orphans and then for functions that have Aspects but not an Input or Output
             //(Can't be a Background Function if it has other Aspects)
@@ -388,7 +454,7 @@
             {
                 if (fnO.orphans > 0)
                 {
-                    stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> has an orphan\n";
+                    stateContainer.fmiMessage += $"WARNING: <{fnO.IDName}> has an orphan\n";
                     fnO.fmiHighlight = "exit-fill";
                     fmiError = true;
                 }
@@ -398,13 +464,13 @@
                 {
                     if (stateContainer.aspectsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Input").Count == 0)
                     {
-                        stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Inputs\n";
+                        stateContainer.fmiMessage += $"WARNING: <{fnO.IDName}> does not have any Inputs\n";
                         fnO.fmiHighlight = "exit-fill";
                         fmiError = true;
                     }
                     if (stateContainer.outputsList.FindAll(x => x.FunctionIDNr == fnO.IDNr && x.Type == "Output").Count == 0)
                     {
-                        stateContainer.fmiMessage += "WARNING: <" + fnO.label + "> does not have any Outputs\n";
+                        stateContainer.fmiMessage += $"WARNING: <{fnO.IDName}> does not have any Outputs\n";
                         fnO.fmiHighlight = "exit-fill";
                         fmiError = true;
                     }
@@ -416,9 +482,9 @@
                 return returnString;
             }
             //If the previous loop passes, then this loop starts the initialisation
-            //var IProfile = "";
-            //var IProfileExit = "";
-            //var ICycle0 =  "BEGIN CYCLE 0\n";
+            var IProfile = "";
+            var IProfileExit = "";
+            var ICycle0 =  "BEGIN CYCLE 0\n";
             foreach (var fnBG in stateContainer.functionList)
             {
                 fnBG.wasActive = false;
@@ -441,45 +507,41 @@
                     if (check3 == 0 && checkOtoI > 0) //is Entry function (has no Input and has at least 1 Output going to other function Input)
                     {
                         fnBG.fmiType = "Entry";
-                        //if (fnBG.profileFn == "") fnBG.profileFn = "0";
-                        //stateContainer.fmiMessage += "Entry function <" + fnBG.label + ">\n";
-                        //ICycle0 += "Entry function <" + fnBG.label + "> has been activated\n";
-
-                        // if (enableTheLab) evaluate(iBG);
+                        //if (fnBG.profileFn == "") fnBG.profileFn = "0"; // changed, blank FMI Profile is ok, will default
+                        stateContainer.fmiMessage += $"Entry function <{fnBG.IDName}>\n";
+                        ICycle0 += $"Entry function <{fnBG.IDName}> has been activated\n";
+                        // if (enableTheLab)
                         evaluate(fnBG);
                         DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
                         foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
-                        {
+                        { //this section adds a new row to the Metadata table for the results of the evaluated Function (for the current Cycle)
                             switch (col.ColumnName)
                             {
                                 case "Cycle": row[col] = stateContainer.cycleFMI; break;
                                 case "IDNr": row[col] = fnBG.IDNr; break;
-                                case "IDName": row[col] = fnBG.label; break;
+                                case "IDName": row[col] = fnBG.IDName; break;
                                 default: 
-                                {
-                                    DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1");
-                                    if (evalRow.Length > 0)
                                     {
-                                        row[col] = evalRow[0][col];
+                                        var evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1")[0];
+                                        if (evalRow is not null)
+                                        {
+                                            row[col] = evalRow[col];
+                                        }
+                                        break;
                                     }
-                                    break;
-                                }
                             }
                         }
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate = true;
-                        /*
-                        var getMetaData:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
-                                if (getMetaData!=null) {
-                                if (getMetaData.elements("Activate").length()>0) {
-                                    var fnMD:XML = getMetaData.elements("Activate")[0];
-                                    if (fnMD.text() == "0" || fnMD.text() == "false") {
-                                        canActivate = false;
+                        var fnMD = fnBG.metadata.Find(x => x[0] == "Activate");
+                        if (fnMD is not null)
+                        {
+                            if (fnMD[1] == "0" || fnMD[1] == "false")
+                            {
+                                canActivate = false;
+                            }
                         }
-                        }
-                        }
-                        */
                         if (canActivate)
                         {
                             fnBG.wasActive = true;
@@ -487,58 +549,44 @@
                             trackHighlights += 1;
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
                             {
-                                coupling.wasActive = true;
-                                coupling.activated = true;
-                                coupling.fmiHighlight = "entry-fill";
-                                var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
-                                if (nextFn is not null)
-                                {
-                                    switch (coupling.toType)
-                                    {
-                                        case "I": nextFn.activeI.Add(coupling.Name); break;
-                                        case "P": nextFn.activeP.Add(coupling.Name); break;
-                                        case "R": nextFn.activeR.Add(coupling.Name); break;
-                                        case "C": nextFn.activeC.Add(coupling.Name); break;
-                                        case "T": nextFn.activeT.Add(coupling.Name); break;
-                                    }
-                                }
+                                activeAspectsArray.Add(coupling);
                             }
                         }
                         else
                         {
                             fnBG.fmiHighlight = "hold-fill";
                         }
-                        //IProfile = "Function <" + fnBG.label + ">:\n    Output: " + (fnBG.profileFn == "" ? "0" : fnBG.profileFn) + "\n" + IProfile;
+                        IProfile = $"Function <{fnBG.IDName}>:\n    Output: {(fnBG.profileFn == "" ? "0" : fnBG.profileFn)}\n{IProfile}";
                     }
                     else if (check2 == 0 && check3 > 0) //is Exit function
                     {
                         fnBG.fmiType = "Exit";
-                        //stateContainer.fmiMessage += "Exit function <" + fnBG.label + ">\n";
+                        stateContainer.fmiMessage += $"Exit function <{fnBG.IDName}>\n";
                         fnBG.fmiHighlight = "exit-fill";
                         trackHighlights += 1;
-                        trackExitFunctions.Add(fnBG.label);
-                        //IProfileExit += "Function <" + fnBG.label + ">:\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3) + "\n";
+                        trackExitFunctions.Add(fnBG.IDName);
+                        IProfileExit += $"Function <{fnBG.IDName}>:\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}\n";
                     }
                     else if (check2 == 0 || check3 == 0)
                     { //other Background functions (not Entry or Exit)
                         fnBG.fmiType = "Background";
-                        //ICycle0 += "Background function <" + fnBG.label + "> has been activated\n";
-                        //if (enableTheLab) evaluate(iBG);
+                        ICycle0 += $"Background function <{fnBG.IDName}> has been activated\n";
+                        //if (enableTheLab)
                         evaluate(fnBG);
                         DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
                         foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
-                        {
+                        { //this section adds a new row to the Metadata table for the results of the evaluated Function (for the current Cycle)
                             switch (col.ColumnName)
                             {
                                 case "Cycle": row[col] = stateContainer.cycleFMI; break;
                                 case "IDNr": row[col] = fnBG.IDNr; break;
-                                case "IDName": row[col] = fnBG.label; break;
+                                case "IDName": row[col] = fnBG.IDName; break;
                                 default:
                                     {
-                                        DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1");
-                                        if (evalRow.Length > 0)
+                                        var evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1")[0];
+                                        if (evalRow is not null)
                                         {
-                                            row[col] = evalRow[0][col];
+                                            row[col] = evalRow[col];
                                         }
                                         break;
                                     }
@@ -547,17 +595,14 @@
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate0 = true;
-                        /*
-                        var getMetaData0:XML = projectData_Undo[0].Functions.Function.(Number(IDNr)==iBG).metadata[0];
-                            if (getMetaData0!=null) {
-                            if (getMetaData0.elements("Activate").length()>0) {
-                                var fnMD0:XML = getMetaData0.elements("Activate")[0];
-                                if (fnMD0.text() == "0" || fnMD0.text() == "false") {
-                                    canActivate = false;
+                        var fnMD0 = fnBG.metadata.Find(x => x[0] == "Activate");
+                        if (fnMD0 is not null)
+                        {
+                            if (fnMD0[1] == "0" || fnMD0[1] == "false")
+                            {
+                                canActivate0 = false;
+                            }
                         }
-                        }
-                        }
-                        */
                         if (canActivate0)
                         {
                             fnBG.wasActive = true;
@@ -579,6 +624,14 @@
                                         case "C": nextFn.activeC.Add(coupling.Name); break;
                                         case "T": nextFn.activeT.Add(coupling.Name); break;
                                     }
+                                    var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
+                                    if (outputFn is not null)
+                                    {
+                                        foreach (var meta in outputFn.metadata)
+                                        {
+                                            nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", meta[1]);
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -590,37 +643,35 @@
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
                         fnBG.fmiType = "Passthrough";
-                        /*
-                        IProfile += "Function <" + fnBG.label + ">:";
-                        IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
-                        IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
-                        IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
-                        IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
-                        IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
-                    */
+                        
+                        IProfile += $"Function <{fnBG.IDName}>:";
+                        IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
+                        IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
+                        IProfile += $"Resource: {(fnBG.profileR == "" ? "All" : fnBG.profileR)}{"        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length))}";
+                        IProfile += $"Control: {(fnBG.profileC == "" ? "All" : fnBG.profileC)}{"        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length))}";
+                        IProfile += $"Time: {(fnBG.profileT == "" ? "All" : fnBG.profileT)}{"        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length))}\n";
                     }
                 }
                 else
                 {
                     fnBG.fmiType = "Foreground";
-                    /*
-                    IProfile += "Function <" + fnBG.label + ">:";
-                    IProfile += "\n    Input: " + (fnBG.profileI == "" ? "All" : fnBG.profileI) + "        ".Substring(0, 8 - 3);
-                    IProfile += "Precondition: " + (fnBG.profileP == "" ? "All" : fnBG.profileP) + "        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length));
-                    IProfile += "Resource: " + (fnBG.profileR == "" ? "All" : fnBG.profileR) + "        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length));
-                    IProfile += "Control: " + (fnBG.profileC == "" ? "All" : fnBG.profileC) + "        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length));
-                    IProfile += "Time: " + (fnBG.profileT == "" ? "All" : fnBG.profileT) + "        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length)) + "\n";
-                */
+                    
+                    IProfile += $"Function <{fnBG.IDName}>:";
+                    IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
+                    IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
+                    IProfile += $"Resource: {(fnBG.profileR == "" ? "All" : fnBG.profileR)}{"        ".Substring(0, 8 - (fnBG.profileR.Length == 0 ? 3 : fnBG.profileR.Length))}";
+                    IProfile += $"Control: {(fnBG.profileC == "" ? "All" : fnBG.profileC)}{"        ".Substring(0, 8 - (fnBG.profileC.Length == 0 ? 3 : fnBG.profileC.Length))}";
+                    IProfile += $"Time: {(fnBG.profileT == "" ? "All" : fnBG.profileT)}{"        ".Substring(0, 8 - (fnBG.profileT.Length == 0 ? 3 : fnBG.profileT.Length))}\n";
                 }
             }
-            //stateContainer.fmiMessage += "\nInterpretation Profile\n" + IProfile + IProfileExit + "\nSummary of FMIlog\nBegin initialisation\n";
-            //stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
-            //stateContainer.fmiMessage += ICycle0;
+            stateContainer.fmiMessage += $"\nInterpretation Profile\n{IProfile}{IProfileExit}\nSummary of FMIlog\nBegin initialisation\n";
+            stateContainer.fmiMessage += "---  MODEL INITIALISATION COMPLETED.\n";
+            stateContainer.fmiMessage += ICycle0;
             returnString = "0";
         }
         else if (stateContainer.cycleFMI > 0)
         {
-            //stateContainer.fmiMessage += "BEGIN CYCLE " + cycleFMI.ToString() + "\n";
+            stateContainer.fmiMessage += $"BEGIN CYCLE {stateContainer.cycleFMI.ToString()}\n";
             foreach (var fnBG2 in stateContainer.functionList)
             {
                 if (fnBG2.fmiType == "Entry")
@@ -648,22 +699,22 @@
                         }
                         if (cycleFn)
                         {
-                            //if (enableTheLab) evaluate(iBG2);
+                            //if (enableTheLab)
                             evaluate(fnBG2);
                             DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
                             foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
-                            {
+                            { //this section adds a new row to the Metadata table for the results of the evaluated Function (for the current Cycle)
                                 switch (col.ColumnName)
                                 {
                                     case "Cycle": row[col] = stateContainer.cycleFMI; break;
                                     case "IDNr": row[col] = fnBG2.IDNr; break;
-                                    case "IDName": row[col] = fnBG2.label; break;
+                                    case "IDName": row[col] = fnBG2.IDName; break;
                                     default:
                                         {
-                                            DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1");
-                                            if (evalRow.Length > 0)
+                                            var evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1")[0];
+                                            if (evalRow is not null)
                                             {
-                                                row[col] = evalRow[0][col];
+                                                row[col] = evalRow[col];
                                             }
                                             break;
                                         }
@@ -672,29 +723,23 @@
                             stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                             //
                             var canActivate1 = true;
-                            /*
-                            var getMetaData1:XML = projectData_Undo[0].Functions.Function.(Number(IDNr) == iBG2).metadata[0];
-                                if (getMetaData1 != null)
+                            var fnMD1 = fnBG2.metadata.Find(x => x[0] == "Activate");
+                            if (fnMD1 is not null)
+                            {
+                                if (fnMD1[1] == "0" || fnMD1[1] == "false")
                                 {
-                                if (getMetaData1.elements("Activate").length() > 0)
-                                    {
-                                    var fnMD1:XML = getMetaData1.elements("Activate")[0];
-                                    if (fnMD1.text() == "0" || fnMD1.text() == "false")
-                                        {
-                                        canActivate1 = false;
+                                    canActivate1 = false;
+                                }
                             }
-                            }
-                            }*/
                             if (canActivate1)
                             {
                                 fnBG2.wasActive = true;
                                 fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
+                                stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
                                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
                                 { //This activates the Outputs of the current Function
-                                    activeAspectsArray.Add(coupling.Name);
-                                    coupling.activated = true;
-                                    coupling.fmiHighlight = "entry-fill";
+                                    activeAspectsArray.Add(coupling);
                                 }
                             }
                             else
@@ -717,22 +762,22 @@
                 {
                     if (fnBG2.isActive())
                     {
-                        //if (enableTheLab) evaluate(iBG2);
+                        //if (enableTheLab)
                         evaluate(fnBG2);
                         DataRow row = stateContainer.metadataDS.Tables["Metadata"]!.NewRow();
                         foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
-                        {
+                        { //this section adds a new row to the Metadata table for the results of the evaluated Function (for the current Cycle)
                             switch (col.ColumnName)
                             {
                                 case "Cycle": row[col] = stateContainer.cycleFMI; break;
                                 case "IDNr": row[col] = fnBG2.IDNr; break;
-                                case "IDName": row[col] = fnBG2.label; break;
+                                case "IDName": row[col] = fnBG2.IDName; break;
                                 default:
                                     {
-                                        DataRow[] evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1");
-                                        if (evalRow.Length > 0)
+                                        var evalRow = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG2.IDNr}' and Cycle = -1")[0];
+                                        if (evalRow is not null)
                                         {
-                                            row[col] = evalRow[0][col];
+                                            row[col] = evalRow[col];
                                         }
                                         break;
                                     }
@@ -741,20 +786,14 @@
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate2 = true;
-                        /*
-                        var getMetaData2:XML = projectData_Undo[0].Functions.Function.(Number(IDNr) == iBG2).metadata[0];
-                            if (getMetaData2 != null)
+                        var fnMD2 = fnBG2.metadata.Find(x => x[0] == "Activate");
+                        if (fnMD2 is not null)
+                        {
+                            if (fnMD2[1] == "0" || fnMD2[1] == "false")
                             {
-                            if (getMetaData2.elements("Activate").length() > 0)
-                                {
-                                var fnMD2:XML = getMetaData2.elements("Activate")[0];
-                                if (fnMD2.text() == "0" || fnMD2.text() == "false")
-                                    {
-                                    canActivate2 = false;
+                                canActivate2 = false;
+                            }
                         }
-                        }
-                        }
-                        */
                         if (canActivate2)
                         {
                             fnBG2.wasActive = true;
@@ -763,14 +802,14 @@
                             {
                                 fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
-                                //stateContainer.fmiMessage += "Function <" + fnBG2.label + "> has been activated\n";
+                                stateContainer.fmiMessage += $"Function <{fnBG2.IDName}> has been activated\n";
                             }
                             else
                             {
                                 fnBG2.fmiHighlight = "exit-fill";
                                 trackHighlights += 1;
-                                trackExitFunctions.Remove(fnBG2.label);
-                                //stateContainer.fmiMessage += "Exit function <" + fnBG2.label + "> has been activated\n";
+                                trackExitFunctions.Remove(fnBG2.IDName);
+                                stateContainer.fmiMessage += $"Exit function <{fnBG2.IDName}> has been activated\n";
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG2.IDNr && !x.activated))
                             {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle
@@ -784,15 +823,13 @@
                                         case "C": fnBG2.activeC.Remove(coupling.Name); break;
                                         case "T": fnBG2.activeT.Remove(coupling.Name); break;
                                     }
-                                    activeAspectsArray.Remove(coupling.Name);
+                                    activeAspectsArray.Remove(coupling);
                                     coupling.fmiHighlight = "";
                                 }
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
                             { //This activates the Outputs of the current Function
-                                activeAspectsArray.Add(coupling.Name);
-                                coupling.activated = true;
-                                coupling.fmiHighlight = "entry-fill";
+                                activeAspectsArray.Add(coupling);
                             }
                         }
                         else
@@ -810,26 +847,7 @@
                     }
                 }
             }
-            foreach (var key in activeAspectsArray)
-            {
-                var coupling = stateContainer.couplingList.Find(x => x.Name == key);
-                if (coupling is not null)
-                {
-                    coupling.wasActive = true;
-                    var nextFn = stateContainer.functionList.Find(x => x.IDNr == coupling.toFn);
-                    if (nextFn is not null)
-                    {
-                        switch (coupling.toType)
-                        {
-                            case "I": if (!nextFn.activeI.Contains(coupling.Name)) nextFn.activeI.Add(coupling.Name); break;
-                            case "P": if (!nextFn.activeP.Contains(coupling.Name)) nextFn.activeP.Add(coupling.Name); break;
-                            case "R": if (!nextFn.activeR.Contains(coupling.Name)) nextFn.activeR.Add(coupling.Name); break;
-                            case "C": if (!nextFn.activeC.Contains(coupling.Name)) nextFn.activeC.Add(coupling.Name); break;
-                            case "T": if (!nextFn.activeT.Contains(coupling.Name)) nextFn.activeT.Add(coupling.Name); break;
-                        }
-                    }
-                }
-            }
+            //foreach (var coupling in activeAspectsArray)
             returnString = stateContainer.cycleFMI.ToString();
             if (stepTOTAL == "" || stepTOTAL == null || stepTOTAL == "0")
             {
@@ -849,7 +867,7 @@
         }
         if (trackHighlights == 0)
         {
-            //stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
+            stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
         }
         stateContainer.cycleFMI += 1;
         return returnString;
@@ -871,10 +889,10 @@
                     }
                     iBG.newVariable(md3Key[0], md3Key[1]);
 
-                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select("IDNr = '" + iBG.IDNr + "' and Cycle = -1");
-                    if (fnMD.Length > 0 && fnMD[0][md3Key[0]] is not null)
+                    var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {iBG.IDNr} and Cycle = -1")[0];
+                    if (fnMD is not null && fnMD[md3Key[0]] is not null)
                     {
-                        fnMD[0][md3Key[0]] = md3Key[1];
+                        fnMD[md3Key[0]] = md3Key[1];
                     }
                     //
                     //if (fnMD.name() == tracer_t.text)
@@ -897,7 +915,7 @@
             //        if (getMetaData.elements(md3Key1).length() > 0)
             //        {
             //            var fnMD1:XML = getMetaData.elements(md3Key1)[0];
-            //            windowINSTLOG.LOG_text.text += "," + fnMD1.toString();
+            //            windowINSTLOG.LOG_text.text += $",{fnMD1.toString()}";
             //        }
             //        else
             //        {
@@ -944,7 +962,11 @@
                 var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
                 {
-                    var fnMDValue = double.Parse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1]); //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    double fnMDValue = 0;
+                    if (!Double.TryParse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1], out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    {
+                        if (fnMD[1].ToLower() == "true") fnMDValue = 1;
+                    }
                     switch (coupling.toType)
                     {
                         case "I":
@@ -992,51 +1014,51 @@
             }
             if (In > 0)
             {
-                iBG.newVariable("In_" + mdKey, In.ToString());
-                iBG.newVariable("Isum_" + mdKey, Isum.ToString());
-                iBG.newVariable("Iavg_" + mdKey, (Isum / In).ToString());
-                iBG.newVariable("Imin_" + mdKey, Imin.ToString());
-                iBG.newVariable("Imax_" + mdKey, Imax.ToString());
+                iBG.newVariable($"In_{mdKey}", In.ToString());
+                iBG.newVariable($"Isum_{mdKey}", Isum.ToString());
+                iBG.newVariable($"Iavg_{mdKey}", (Isum / In).ToString());
+                iBG.newVariable($"Imin_{mdKey}", Imin.ToString());
+                iBG.newVariable($"Imax_{mdKey}", Imax.ToString());
             }
             if (Pn > 0)
             {
-                iBG.newVariable("Pn_" + mdKey, Pn.ToString());
-                iBG.newVariable("Psum_" + mdKey, Psum.ToString());
-                iBG.newVariable("Pavg_" + mdKey, (Psum / Pn).ToString());
-                iBG.newVariable("Pmin_" + mdKey, Pmin.ToString());
-                iBG.newVariable("Pmax_" + mdKey, Pmax.ToString());
+                iBG.newVariable($"Pn_{mdKey}", Pn.ToString());
+                iBG.newVariable($"Psum_{mdKey}", Psum.ToString());
+                iBG.newVariable($"Pavg_{mdKey}", (Psum / Pn).ToString());
+                iBG.newVariable($"Pmin_{mdKey}", Pmin.ToString());
+                iBG.newVariable($"Pmax_{mdKey}", Pmax.ToString());
             }
             if (Rn > 0)
             {
-                iBG.newVariable("Rn_" + mdKey, Rn.ToString());
-                iBG.newVariable("Rsum_" + mdKey, Rsum.ToString());
-                iBG.newVariable("Ravg_" + mdKey, (Rsum / Rn).ToString());
-                iBG.newVariable("Rmin_" + mdKey, Rmin.ToString());
-                iBG.newVariable("Rmax_" + mdKey, Rmax.ToString());
+                iBG.newVariable($"Rn_{mdKey}", Rn.ToString());
+                iBG.newVariable($"Rsum_{mdKey}", Rsum.ToString());
+                iBG.newVariable($"Ravg_{mdKey}", (Rsum / Rn).ToString());
+                iBG.newVariable($"Rmin_{mdKey}", Rmin.ToString());
+                iBG.newVariable($"Rmax_{mdKey}", Rmax.ToString());
             }
             if (Cn > 0)
             {
-                iBG.newVariable("Cn_" + mdKey, Cn.ToString());
-                iBG.newVariable("Csum_" + mdKey, Csum.ToString());
-                iBG.newVariable("Cavg_" + mdKey, (Csum / Cn).ToString());
-                iBG.newVariable("Cmin_" + mdKey, Cmin.ToString());
-                iBG.newVariable("Cmax_" + mdKey, Cmax.ToString());
+                iBG.newVariable($"Cn_{mdKey}", Cn.ToString());
+                iBG.newVariable($"Csum_{mdKey}", Csum.ToString());
+                iBG.newVariable($"Cavg_{mdKey}", (Csum / Cn).ToString());
+                iBG.newVariable($"Cmin_{mdKey}", Cmin.ToString());
+                iBG.newVariable($"Cmax_{mdKey}", Cmax.ToString());
             }
             if (Tn > 0)
             {
-                iBG.newVariable("Tn_" + mdKey, Tn.ToString());
-                iBG.newVariable("Tsum_" + mdKey, Tsum.ToString());
-                iBG.newVariable("Tavg_" + mdKey, (Tsum / Tn).ToString());
-                iBG.newVariable("Tmin_" + mdKey, Tmin.ToString());
-                iBG.newVariable("Tmax_" + mdKey, Tmax.ToString());
+                iBG.newVariable($"Tn_{mdKey}", Tn.ToString());
+                iBG.newVariable($"Tsum_{mdKey}", Tsum.ToString());
+                iBG.newVariable($"Tavg_{mdKey}", (Tsum / Tn).ToString());
+                iBG.newVariable($"Tmin_{mdKey}", Tmin.ToString());
+                iBG.newVariable($"Tmax_{mdKey}", Tmax.ToString());
             }
             if (In + Pn + Rn + Cn + Tn > 0)
             {
-                iBG.newVariable("An_" + mdKey, (In + Pn + Rn + Cn + Tn).ToString());
-                iBG.newVariable("Asum_" + mdKey, (Isum + Psum + Rsum + Csum + Tsum).ToString());
-                iBG.newVariable("Aavg_" + mdKey, ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString());
-                iBG.newVariable("Amin_" + mdKey, new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString());
-                iBG.newVariable("Amax_" + mdKey, new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString());
+                iBG.newVariable($"An_{mdKey}", (In + Pn + Rn + Cn + Tn).ToString());
+                iBG.newVariable($"Asum_{mdKey}", (Isum + Psum + Rsum + Csum + Tsum).ToString());
+                iBG.newVariable($"Aavg_{mdKey}", ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString());
+                iBG.newVariable($"Amin_{mdKey}", new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString());
+                iBG.newVariable($"Amax_{mdKey}", new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString());
             }
         } 
     }
@@ -1181,7 +1203,7 @@
                     //    if (!eat(',')) return 'NaN';
                     //    var value:String = parseFactor();
                     //    if (!eat(')')) return 'NaN';
-                    //    key = key + "," + value;
+                    //    key = $"{key},{value}";
                     //    if (dataKeys[key] == null) return 'NaN';
                     //    x = dataKeys[key].toString();
                 }

@@ -16,7 +16,7 @@
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true">
-            <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.IDNr</a>
+            <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.IDName))>@context.IDNr</a>
         </TemplateColumn>
         <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
             <ColumnOptions>
@@ -25,7 +25,7 @@
                 </div>
             </ColumnOptions>
             <ChildContent>
-                <a @onclick=@((e) => selectGrid(context.IDNr, context.label))>@context.label</a>
+                <a @onclick=@((e) => selectGrid(context.IDNr, context.IDName))>@context.IDName</a>
             </ChildContent>
         </TemplateColumn>
         @if (stateContainer.showProperties)
@@ -163,13 +163,13 @@
 
     GridSort<Function> sortByColour = GridSort<Function>
         .ByAscending(fn => fn.fnColorValue)
-        .ThenAscending(fn => fn.label);
+        .ThenAscending(fn => fn.IDName);
 
     GridSort<Function> sortByIDNr = GridSort<Function>
         .ByAscending(fn => int.Parse(fn.IDNr));
 
     GridSort<Function> sortByIDName = GridSort<Function>
-        .ByAscending(fn => fn.label);
+        .ByAscending(fn => fn.IDName);
 
     IQueryable<Function> FilteredFunctions
     {
@@ -179,7 +179,7 @@
 
             if (!string.IsNullOrEmpty(nameFilter))
             {
-                result = result!.Where(fn => fn.label.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
+                result = result!.Where(fn => fn.IDName.Contains(nameFilter, StringComparison.CurrentCultureIgnoreCase));
             }
             if (!string.IsNullOrEmpty(aspectFilter))
             {
@@ -269,7 +269,7 @@
         }
         foreach (var fn in FilteredFunctions)
         {
-            saveCsv += $"\n{fn.IDNr},\"{fn.label}\"";
+            saveCsv += $"\n{fn.IDNr},\"{fn.IDName}\"";
             if (stateContainer.showProperties)
             {
                 saveCsv += $",{fn.FunctionType},{returnColor(fn.fnColorValue, true)},{Convert.ToString(fn.orphans, 2)},{fn.isInput}";
@@ -351,8 +351,8 @@
         string saveCsv = $"{Loc["COUPLING_NAME"]},{Loc["FN_OUTPUT"]} IDNr,{Loc["FN_OUTPUT"]} IDName,{Loc["ASPECT_LABEL"]},{Loc["FN_TO"]} IDNr,{Loc["FN_TO"]} IDName,{Loc["FN_TO_ASPECT"]}";
         foreach (var coupling in stateContainer.couplingList)
         {
-            saveCsv += $"\n\"{coupling.Name}\",{coupling.outputFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.label}>\"";
-            saveCsv += $",\"[{coupling.label}]\",{coupling.toFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.label}>\",{coupling.toType}";
+            saveCsv += $"\n\"{coupling.Name}\",{coupling.outputFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.outputFn)!.IDName}>\"";
+            saveCsv += $",\"[{coupling.label}]\",{coupling.toFn},\"<{stateContainer.functionList.Find(fn => fn.IDNr == coupling.toFn)!.IDName}>\",{coupling.toType}";
         }
         await JSRuntime.InvokeAsync<object>(
             "FileSaveAs",
