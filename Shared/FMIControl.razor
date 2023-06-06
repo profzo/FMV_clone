@@ -37,6 +37,7 @@
                 <input class="fmi-key" type="text" value="@key" disabled />
             </div>
         }
+        <p></p>
     } 
     else
     {
@@ -908,28 +909,8 @@
                 //
                 }
             }
-            //if (windowINSTLOG.visible == true)
-            //{
-            //    for (var md3Key1:String in metaDataKeys)
-            //    {
-            //        if (getMetaData.elements(md3Key1).length() > 0)
-            //        {
-            //            var fnMD1:XML = getMetaData.elements(md3Key1)[0];
-            //            windowINSTLOG.LOG_text.text += $",{fnMD1.toString()}";
-            //        }
-            //        else
-            //        {
-            //            windowINSTLOG.LOG_text.text += ",";
-            //        }
-            //    }
-            //}
         }
-        //if (windowINSTLOG.visible == true)
-        //{
-        //    windowINSTLOG.LOG_text.text += "\n";
-        //}
         //showVariability = true;
-
         //checkVariability_DrawResults(getFunction);
     }
     private void calcVariables(Function iBG)
@@ -1195,9 +1176,10 @@
                     //    if (int.Parse(row) >= dataRows.length) return 'NaN';
                     //    if (int(col) >= dataRows[row].length) return 'NaN';
                     //    x = dataRows[row][col].toString();
-                    //}
-                    //else if (func == "xref")
-                    //{
+                }
+                else if (func == "xref")
+                {
+                    return "NaN";
                     //    if (!eat('(')) return 'NaN';
                     //    var key:String = parseFactor();
                     //    if (!eat(',')) return 'NaN';

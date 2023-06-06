@@ -77,6 +77,9 @@
     .fmi-key[b-dyip4o5g6u]::placeholder {
         color: #A1A3A4;
     }
+    .fmi-key:focus[b-dyip4o5g6u] {
+        background-color: rgb(255, 216, 0, 0.5);
+    }
 .fmi-equation[b-dyip4o5g6u] {
     height: 2rem;
     width: 100%;

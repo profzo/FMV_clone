@@ -49,6 +49,9 @@
     .fmi-key::placeholder {
         color: #A1A3A4;
     }
+    .fmi-key:focus {
+        background-color: rgb(255, 216, 0, 0.5);
+    }
 .fmi-equation {
     height: 2rem;
     width: 100%;

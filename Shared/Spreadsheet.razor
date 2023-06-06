@@ -98,24 +98,9 @@
         {
             @foreach (var key in stateContainer.metaDataKeys)
             {
-                <TemplateColumn Title=@key Class="show-metadata">
-                    @if (context.metadata.Find(x => x[0] == key) is not null)
-                    {
-                        <div>@context.metadata.Find(x => x[0] == key)![1]</div>
-                    }
-                </TemplateColumn>
-                <TemplateColumn Title=@($"{key}-active") Class="show-metadata">
-                    @if (context.metadata.Find(x => x[0] == key) is not null)
-                    {
-                        <div>@context.metadata.Find(x => x[0] == key)![2]</div>
-                    }
-                </TemplateColumn>
-                <TemplateColumn Title=@($"{key}-equation") Class="show-metadata">
-                    @if (context.metadata.Find(x => x[0] == key) is not null)
-                    {
-                        <div>@context.metadata.Find(x => x[0] == key)![3]</div>
-                    }
-                </TemplateColumn>
+                <PropertyColumn Title=@key Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![1])" Class="show-metadata" Sortable="true" />
+                <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
+                <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata" Sortable="true" />
             }
         }
     </QuickGrid>
@@ -129,13 +114,11 @@
                 {
                     if (col.ColumnName == "Cycle" || col.ColumnName == "IDNr")
                     {
-                        <TemplateColumn Title=@col.ColumnName Align="Align.End" Class="@ShowSelected()" >
-                            <a>@(context!.Field<int>(col.ColumnName))</a>
-                        </TemplateColumn>
+                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<int>(col.ColumnName))" Align="Align.End" Class="@ShowSelected()" Sortable="true" />
                     }
                     else
                     {
-                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class="@ShowSelected()" />
+                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class="@ShowSelected()" Sortable="true" />
                     }
                 }
             }
