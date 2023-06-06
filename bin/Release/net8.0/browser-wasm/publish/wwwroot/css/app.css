@@ -196,12 +196,12 @@ text {
     overflow: hidden;
 }
 .main-visualiser {
-    width: calc(100vw - 150px);
+    width: calc(100vw - 175px);
     height: calc(100vh - 5rem);
     overflow: scroll;
 }
 .main-half {
-    width: calc((100vw - 150px)*0.5);
+    width: calc((100vw - 175px)*0.5);
 }
 .main .top-row {
     background-color: #f7f7f7;
@@ -219,7 +219,7 @@ text {
     text-overflow: ellipsis;
 }
 .sidebar {
-    width: 150px;
+    width: 175px;
     height: 100vh;
     position: fixed;
     top: 0;
@@ -338,7 +338,7 @@ text {
         margin-left: 0;
     }
     .main {
-        margin-left: 150px;
+        margin-left: 175px;
     }
 }
 @media (min-width: 576px) {
@@ -346,16 +346,16 @@ text {
         flex-direction: row;
     }
     .sidebar {
-        width: 175px;
+        width: 200px;
     }
     .main-visualiser {
-        width: calc(100vw - 175px);
+        width: calc(100vw - 200px);
     }
     .main-half {
-        width: calc((100vw - 175px)*0.5);
+        width: calc((100vw - 200px)*0.5);
     }
     .main {
-        margin-left: 175px;
+        margin-left: 200px;
     }
         .main .top-row {
             position: sticky;
@@ -371,36 +371,22 @@ text {
 }
 @media (min-width: 768px) {
     .sidebar {
-        width: 200px;
-        padding-top: 3rem;
-    }
-    .main-visualiser {
-        width: calc(100vw - 200px);
-        height: calc(100vh - 3rem);
-    }
-    .main-half {
-        width: calc((100vw - 200px)*0.5);
-    }
-    .main {
-        margin-left: 200px;
-        padding-top: 3rem;
-    }
-}
-@media (min-width: 992px) {
-    .sidebar {
         width: 225px;
+        padding-top: 3rem;
     }
     .main-visualiser {
         width: calc(100vw - 225px);
+        height: calc(100vh - 3rem);
     }
     .main-half {
         width: calc((100vw - 225px)*0.5);
     }
     .main {
         margin-left: 225px;
+        padding-top: 3rem;
     }
 }
-@media (min-width: 1200px) {
+@media (min-width: 992px) {
     .sidebar {
         width: 250px;
     }
@@ -412,5 +398,19 @@ text {
     }
     .main {
         margin-left: 250px;
+    }
+}
+@media (min-width: 1200px) {
+    .sidebar {
+        width: 275px;
+    }
+    .main-visualiser {
+        width: calc(100vw - 275px);
+    }
+    .main-half {
+        width: calc((100vw - 275px)*0.5);
+    }
+    .main {
+        margin-left: 275px;
     }
 }
