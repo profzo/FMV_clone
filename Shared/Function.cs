@@ -24,7 +24,7 @@ namespace FMV_Standard.Shared
             this.isInput = fn.SelectSingleNode("@isInput")?.Value ?? "false";
             this.fnColorStyle = fn.SelectSingleNode("@style")?.Value ?? "";
             this.fnColorValue = fn.SelectSingleNode("@color")?.Value ?? "";
-            options = fnStyle + ":" + FunctionType + ":";
+            options = $"{fnStyle}:{FunctionType}:";
             this.profileFn = fn.SelectSingleNode("@profileFn")?.Value ?? "";
             this.profileI = fn.SelectSingleNode("@profileI")?.Value ?? "";
             this.profileP = fn.SelectSingleNode("@profileP")?.Value ?? "";
@@ -70,7 +70,7 @@ namespace FMV_Standard.Shared
             set
             {
                 _fnStyle = value;
-                options = _fnStyle + ":" + _FunctionType + ":";
+                options = $"{_fnStyle}:{_FunctionType}:";
             }
         }
         public string FunctionType
@@ -79,7 +79,7 @@ namespace FMV_Standard.Shared
             set
             {
                 _FunctionType = value;
-                options = _fnStyle + ":" + _FunctionType + ":";
+                options = $"{_fnStyle}:{_FunctionType}:";
             }
         }
         public List<string> ReturnTextLines(int length)

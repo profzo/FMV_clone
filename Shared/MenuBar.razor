@@ -75,7 +75,7 @@
     }
     public async void OnImageSave()
     {
-        string imageName = stateContainer.fileName.Substring(0, stateContainer.fileName.LastIndexOf(".")) + ".svg";
+        string imageName = $"{stateContainer.fileName.Substring(0, stateContainer.fileName.LastIndexOf("."))}.svg";
         await JSRuntime.InvokeAsync<object>(
         "FileSaveAs",
         imageName,
@@ -208,7 +208,7 @@
         if (stateContainer.fileLoaded)
         {
             stateContainer.newFnStyle += 1;
-            if (render[stateContainer.newFnStyle + ":Name"] == null)
+            if (render[$"{stateContainer.newFnStyle}:Name"] == null)
             {
                 stateContainer.newFnStyle = 0;
             }
@@ -225,7 +225,7 @@
         await Backup();
         //await SignOutManager.SetSignOutState();
         NavManager.NavigateToLogout("./authentication/logout", Uri.EscapeDataString(NavManager.Uri));
-        //NavManager.NavigateTo("./authentication/logout?returnUrl=" + Uri.EscapeDataString(NavManager.Uri));
+        //NavManager.NavigateTo($"./authentication/logout?returnUrl={Uri.EscapeDataString(NavManager.Uri)}");
     }
     private async Task BeginLogin(MouseEventArgs args)
     {
