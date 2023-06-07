@@ -70,7 +70,7 @@
     }
     private void SelectLabelBasic(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -107,7 +107,7 @@
     }
     private void MoveLabelStart(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }

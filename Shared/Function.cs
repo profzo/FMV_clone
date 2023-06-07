@@ -6,7 +6,6 @@ namespace FMV_Standard.Shared
 {
     public class Function
     {
-        private string _label;
         private string _fnStyle;
         private string _FunctionType;
         public Function(XmlNode fn)
@@ -20,7 +19,7 @@ namespace FMV_Standard.Shared
             this.y = double.Parse(_y);
             _fnStyle = fn.SelectSingleNode("@fnStyle")?.Value ?? "0";
             _FunctionType = fn.SelectSingleNode("FunctionType")?.InnerText ?? "2";
-            _label = fn.SelectSingleNode("IDName")?.InnerText ?? "";
+            this.IDName = fn.SelectSingleNode("IDName")?.InnerText ?? "";
             this.orphans = int.Parse(fn.SelectSingleNode("@orphans")?.Value ?? "0");
             this.isInput = fn.SelectSingleNode("@isInput")?.Value ?? "false";
             this.fnColorStyle = fn.SelectSingleNode("@style")?.Value ?? "";
@@ -35,6 +34,7 @@ namespace FMV_Standard.Shared
         }
         public string options { get; set; }
         public string IDNr { get; set; }
+        public string IDName { get; set; }
         public int orphans { get; set; }
         public string isInput { get; set; }
         public string fnColorStyle { get; set; }
@@ -82,18 +82,10 @@ namespace FMV_Standard.Shared
                 options = _fnStyle + ":" + _FunctionType + ":";
             }
         }
-        public string label
-        {
-            get { return _label; }
-            set
-            {
-                _label = value;
-            }
-        }
         public List<string> ReturnTextLines(int length)
         {
             var textLines = new List<string>();
-            string[] textWords = _label.Split(" ");
+            string[] textWords = IDName.Split(" ");
             int tL = 0;
             textLines.Add("");
             int lL = length;

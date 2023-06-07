@@ -10,6 +10,7 @@ namespace FMV_Standard.Shared
     {
         private string _selectedFn = "-1";
         private string _selectedLabel = "";
+        public int cycleFMI = 0;
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
         public string selectedFn 
@@ -32,6 +33,11 @@ namespace FMV_Standard.Shared
                 if (_selectedFn != "-1" && selectedFunction is not null)
                 {
                     selectedFunction!.fnClass = "fn-hover";
+                }
+                else
+                {
+                    isDisabled = true;
+                    fnName = "";
                 }
             } 
         }
@@ -92,74 +98,72 @@ namespace FMV_Standard.Shared
         public int cycleDelay { get; set; } = 750;
         public void defaultFnLabel()
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/IDName")!.InnerText = selectedFn;
-            selectedFunction!.label = selectedFn;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;
+            selectedFunction!.IDName = selectedFn;
             fnName = selectedFn;
         }
         public void sFnIsInput(string isInput)
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@isInput")!.InnerText = isInput;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@isInput")!.InnerText = isInput;
             selectedFunction!.isInput = isInput;
         }
         public void sFnOrphans(int orphans)
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@orphans")!.InnerText = orphans.ToString();
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@orphans")!.InnerText = orphans.ToString();
             selectedFunction!.orphans = orphans;
         }
         public void sFnFunctionType(string FunctionType)
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/FunctionType")!.InnerText = FunctionType;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/FunctionType")!.InnerText = FunctionType;
             selectedFunction!.FunctionType = FunctionType;
         }
         public void deleteFn()
         {
-            if (aspectsList.FindAll(x => x.FunctionIDNr == selectedFn).Count == 0 && projectData_Undo[0].SelectNodes("//FM//Outputs/Output[FunctionIDNr=\"" + selectedFn + "\"]")?.Count == 0)
+            if (aspectsList.FindAll(x => x.FunctionIDNr == selectedFn).Count == 0 && projectData_Undo[0].SelectNodes($"//FM//Outputs/Output[FunctionIDNr=\"{selectedFn}\"]")?.Count == 0)
             {
                 updateUndo();
-                projectData_Undo[0].SelectSingleNode("//FM/Functions")!.RemoveChild(projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]")!);
+                projectData_Undo[0].SelectSingleNode("//FM/Functions")!.RemoveChild(projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!);
                 functionList.RemoveAll(x => x.IDNr == selectedFn);
                 couplingList.RemoveAll(x => x.outputFn == selectedFn || x.toFn == selectedFn);
-                XmlNodeList oldChildren = projectData_Undo[0].SelectNodes("//FM/Aspects/Aspect[@outputFn='" + selectedFn + "' or @toFn='" + selectedFn + "']")!;
+                XmlNodeList oldChildren = projectData_Undo[0].SelectNodes($"//FM/Aspects/Aspect[@outputFn='{selectedFn}' or @toFn='{selectedFn}']")!;
                 foreach (XmlNode oldChild in oldChildren)
                 {
                     projectData_Undo[0].SelectSingleNode("//FM/Aspects")!.RemoveChild(oldChild);
                 }
                 selectedFn = "-1";
-                isDisabled = true;
-                fnName = "";
             }
         }
         public void sFnIDName(string IDName)
         {
             updateUndo();
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/IDName")!.InnerText = IDName;
-            selectedFunction!.label = IDName;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = IDName;
+            selectedFunction!.IDName = IDName;
         }
         public void updateFnXY(double x, double y)
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@x")!.InnerText = x.ToString("0.##");
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@y")!.InnerText = y.ToString("0.##");
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@x")!.InnerText = x.ToString("0.##");
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@y")!.InnerText = y.ToString("0.##");
         }
         public void updateAspectXY(double x, double y, string directionX, string directionY)
         {
-            projectData_Undo[0].SelectSingleNode("//FM/Aspects/Aspect[Name=\"" + selectedLabel + "\"]/@x")!.InnerText = x.ToString("0.##");
-            projectData_Undo[0].SelectSingleNode("//FM/Aspects/Aspect[Name=\"" + selectedLabel + "\"]/@y")!.InnerText = y.ToString("0.##");
-            projectData_Undo[0].SelectSingleNode("//FM/Aspects/Aspect[Name=\"" + selectedLabel + "\"]/@directionX")!.InnerText = directionX;
-            projectData_Undo[0].SelectSingleNode("//FM/Aspects/Aspect[Name=\"" + selectedLabel + "\"]/@directionY")!.InnerText = directionY;
+            projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@x")!.InnerText = x.ToString("0.##");
+            projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@y")!.InnerText = y.ToString("0.##");
+            projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@directionX")!.InnerText = directionX;
+            projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@directionY")!.InnerText = directionY;
         }
         public void updateColor(string selectedColor)
         {
             updateUndo();
             var setStyle = "custom";
-            if (projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@style") == null)
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@style") == null)
             {
                 XmlAttribute fnColorStyle = projectData_Undo[0].CreateAttribute("style");
-                projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]")!.Attributes!.Append(fnColorStyle);
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!.Attributes!.Append(fnColorStyle);
             }
-            if (projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@color") == null)
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@color") == null)
             {
                 XmlAttribute fnColorValue = projectData_Undo[0].CreateAttribute("color");
-                projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]")!.Attributes!.Append(fnColorValue);
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!.Attributes!.Append(fnColorValue);
             }
             if (selectedColor == "")
             {
@@ -169,9 +173,9 @@ namespace FMV_Standard.Shared
             {
                 selectedColor = uint.Parse(selectedColor.Replace("#", ""), NumberStyles.HexNumber).ToString();
             }
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@style")!.InnerText = setStyle;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@style")!.InnerText = setStyle;
             selectedFunction!.fnColorStyle = setStyle;
-            projectData_Undo[0].SelectSingleNode("//FM/Functions/Function[IDNr=" + selectedFn + "]/@color")!.InnerText = selectedColor;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@color")!.InnerText = selectedColor;
             selectedFunction!.fnColorValue = selectedColor;
         }
         public void updateUndo()
@@ -200,7 +204,7 @@ namespace FMV_Standard.Shared
             string directionX = "from";
             string directionY = "to";
             string notGroup = "true";
-            XmlNode? aspectI = projectData_Undo[0].SelectSingleNode("//FM/Aspects/Aspect[Name=\"" + aName + "\"]");
+            XmlNode? aspectI = projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{aName}\"]");
             if (aspectI == null)
             {
                 aspectI = projectData_Undo[0].CreateElement("Aspect");

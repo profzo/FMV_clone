@@ -147,7 +147,7 @@
             stateContainer.selectedFn = stateContainer.selectedFn_Undo[stateContainer.undoIndex];
             if (stateContainer.selectedFn != "-1")
             {
-                stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
                 stateContainer.isDisabled = false;
             }
             stateContainer.undoIndex -= 1;
@@ -165,7 +165,7 @@
                 stateContainer.selectedFn = stateContainer.selectedFn_Undo[stateContainer.undoIndex + 1];
                 if (stateContainer.selectedFn != "-1")
                 {
-                    stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                    stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
                     stateContainer.isDisabled = false;
                 }
             }

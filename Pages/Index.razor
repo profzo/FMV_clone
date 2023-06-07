@@ -222,7 +222,7 @@
     }
     private void NewFunction()
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -621,7 +621,7 @@
     }
     private async void UnSelect(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -656,7 +656,7 @@
     {
         if (stateContainer.fileLoaded)
         {
-            if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+            if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
             {
                 stateContainer.defaultFnLabel();
             }
@@ -677,7 +677,7 @@
                 {
                     stateContainer.selectedFn = stateContainer.functionList.First().IDNr;
                 }
-                stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
                 stateContainer.isDisabled = false;
                 FocusElement("newFnButton");
             }
@@ -688,7 +688,7 @@
                 {
                     stateContainer.selectedFn = stateContainer.functionList.Last().IDNr;
                 }
-                stateContainer.fnName = stateContainer.selectedFunction?.label ?? "";
+                stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
                 stateContainer.isDisabled = false;
                 FocusElement("newFnButton");
             }

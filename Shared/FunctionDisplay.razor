@@ -267,7 +267,7 @@
                 }
                 stateContainer.selectedLabel = "";
                 stateContainer.selectedFn = function.IDNr;
-                stateContainer.fnName = function.label;
+                stateContainer.fnName = function.IDName;
                 stateContainer.isDisabled = false;
                 refreshParent.InvokeAsync();
             }
@@ -275,7 +275,7 @@
     }
     private void MoveFnStartTouch(TouchEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }
@@ -293,7 +293,7 @@
     }
     private void MoveFnStart(MouseEventArgs e)
     {
-        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.label == "")
+        if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
         }
