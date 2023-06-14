@@ -6,7 +6,7 @@
     <div>
         <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title=@Loc["FMI_RESET"] tabindex="26" @onclick=bFMI_reset></button>
         <button type="button" class="btn btn-FMI oi oi-media-step-forward" title=@Loc["FMI_STEP"] tabindex="26" @onclick=bFMI_step></button>
-        <button type="button" class="btn btn-FMI oi oi-media-play" title=@Loc["FMI_PLAY"] tabindex="26" @onclick=bFMI_start></button>
+        <button type="button" class=@checkForPlay() title=@Loc["FMI_PLAY"] tabindex="26" @onclick=bFMI_start></button>
     </div>
     <div class="float-right">
         <button type="button" class="btn btn-FMI oi oi-circle-check" title=@Loc["FMI_SHOW_ACTIVATED"] tabindex="26" @onclick=bFMI_wasActive></button>
@@ -19,8 +19,9 @@
 </div>
 @if (stateContainer.showKeys)
 {
-    <div class="navbar p-0">
+    <div class="navbar p-0 pt-2 pb-2">
         <div>
+            <input type="number" min="0" class="fmi-cycle oi" title=@cycleTooltip() tabindex="26" @bind=stepTOTAL />
             <button type="button" class="btn btn-FMI oi oi-arrow-circle-top" title="Move up" tabindex="26" @onclick=bKey_MoveUp></button>
             <button type="button" class="btn btn-FMI oi oi-arrow-circle-bottom" title="Move down" tabindex="26" @onclick=bKey_MoveDown></button>
         </div>
@@ -83,11 +84,15 @@
     private List<string> trackExitFunctions = new List<string>();
     private List<string[]> dataRows = new List<string[]>();
     private Dictionary<string, string> dataKeys = new Dictionary<string, string>();
-    private string stepTOTAL = "";
+    private int? stepTOTAL = null;
     private bool isPlaying = false;
     private Random rnd = new Random();
     private bool gotoKey = false;
 
+    private string cycleTooltip()
+    {
+        return $"Cycle limit {System.Environment.NewLine}0 = ∞ {System.Environment.NewLine}n = Cycle number{System.Environment.NewLine}[blank] = default";
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)
@@ -425,6 +430,17 @@
             bFMI_play();
         }
     }
+    private string checkForPlay()
+    {
+        if (isPlaying)
+        {
+            return "btn btn-FMIp oi oi-media-stop";
+        } 
+        else
+        {
+            return "btn btn-FMIp oi oi-media-play";
+        }
+    }
     private async void bFMI_play()
     {
         var checkCycle = bFMI_cycle();
@@ -436,6 +452,7 @@
                 foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
                 {
                     trackExitFunctions.Add(Exitfn.IDName);
+                    Exitfn.fmiHighlight = "exit-fill";
                 }
             }
         }
@@ -464,6 +481,7 @@
             foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
             {
                 trackExitFunctions.Add(Exitfn.IDName);
+                Exitfn.fmiHighlight = "exit-fill";
             }
         }
     }
@@ -922,17 +940,17 @@
                     }
                     else
                     {
-                        if (fnBG2.fmiType != "Exit" || trackExitFunctions.Count > 0)
-                        {
+                        //if (fnBG2.fmiType != "Exit" || trackExitFunctions.Count > 0)
+                        //{
                             //check for group?
                             fnBG2.fmiHighlight = "";
-                        }
+                        //}
                     }
                 }
             }
             //foreach (var coupling in activeAspectsArray)
             returnString = stateContainer.cycleFMI.ToString();
-            if (stepTOTAL == "" || stepTOTAL == null || stepTOTAL == "0")
+            if (stepTOTAL == null)
             {
                 if (trackExitFunctions.Count == 0)
                 {
@@ -941,7 +959,7 @@
                     returnString = "End";
                 }
             }
-            else if (stepTOTAL == stateContainer.cycleFMI.ToString())
+            else if (stepTOTAL != 0 && stepTOTAL >= stateContainer.cycleFMI)
             {
                 //bFMI.enabled = false;
                 //stateContainer.fmiMessage += "\nEnd";
