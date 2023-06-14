@@ -71,6 +71,7 @@ namespace FMV_Standard.Shared
                     fnName = "";
                 }
                 lastKey = "";
+                showVariables = "";
             }
         }
         public string selectedLabel
@@ -128,6 +129,7 @@ namespace FMV_Standard.Shared
         public string debugOutput { get; set; } = "";
         public bool isBackup { get; set; } = false;
         public int cycleDelay { get; set; } = 750;
+        public string showVariables { get; set; } = "";
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;

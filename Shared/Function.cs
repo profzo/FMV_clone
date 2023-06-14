@@ -10,7 +10,7 @@ namespace FMV_Standard.Shared
     {
         private string _fnStyle;
         private string _FunctionType;
-        private Dictionary<string, string> _variables = new Dictionary<string, string>();
+        private Dictionary<string, string[]> _variables = new Dictionary<string, string[]>();
         public Function(XmlNode fn)
         {
             this.IDNr = fn.SelectSingleNode("IDNr")!.InnerText;
@@ -226,21 +226,21 @@ namespace FMV_Standard.Shared
             fmiHighlight = "";
             wasActive = false;
         }
-        public Dictionary<string, string> getVariables()
+        public Dictionary<string, string[]> getVariables()
         {
             return _variables;
         }
-        public void newVariable(string key, string value) 
+        public void newVariable(string key, string[] value) 
         {
 			_variables[key] = value;
 		}
-        public string getVariable(string key) 
+        public string[] getVariable(string key) 
         {
 			return _variables[key];
 		}
         public void resetVariables() 
         {
-			_variables = new Dictionary<string, string> ();
+			_variables = new Dictionary<string, string[]> ();
 		}
     }
 }

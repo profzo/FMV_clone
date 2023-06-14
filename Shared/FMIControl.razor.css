@@ -1,11 +1,4 @@
-﻿.modal-fmi {
-    max-width: fit-content;
-    margin-top: 0;
-    margin-right: auto;
-    margin-bottom: auto;
-    margin-left: 3.5rem;
-}
-.text-FMI {
+﻿.text-FMI {
     font-size: smaller;
     color: dimgrey
 }

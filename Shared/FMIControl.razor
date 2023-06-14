@@ -21,12 +21,15 @@
 {
     <div class="navbar p-0">
         <div>
-            <button type="button" class="btn btn-FMI oi oi-arrow-circle-top" title="" tabindex="26" @onclick=bKey_MoveUp></button>
-            <button type="button" class="btn btn-FMI oi oi-arrow-circle-bottom" title="" tabindex="26" @onclick=bKey_MoveDown></button>
+            <button type="button" class="btn btn-FMI oi oi-arrow-circle-top" title="Move up" tabindex="26" @onclick=bKey_MoveUp></button>
+            <button type="button" class="btn btn-FMI oi oi-arrow-circle-bottom" title="Move down" tabindex="26" @onclick=bKey_MoveDown></button>
         </div>
         <div class="float-right">
+            <div class="btn btn-FMI file-input-zone oi oi-external-link" tabindex="26">
+                <InputFile id="openFileBtn" OnChange="bFMI_dataImport" single accept=".csv" title="Link to external data" />
+            </div>
             <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="26" @onclick=bFMI_showlog></button>
-            <button type="button" class="btn btn-FMI oi oi-dashboard" title="" tabindex="26"></button>
+            <button type="button" class="btn btn-FMI oi oi-dashboard" title="Display results setup" tabindex="26"></button>
         </div>
     </div>
     @if (stateContainer.selectedFn == "-1")
@@ -34,7 +37,7 @@
         foreach (var key in stateContainer.metaDataKeys)
         {
             <div class="navbar p-0">
-                <input class="fmi-key" type="text" value="@key" disabled />
+                <input class="fmi-key" type="text" value="@key" @onfocus=@((e) => highlightKey(e, key)) readonly />
             </div>
         }
         <p></p>
@@ -53,9 +56,14 @@
                     <div class="d-flex">
                         <input id=@($"eqCheck_{keyValue[0]}") class="m-0 ml-2" type="checkbox" checked="@equationCheck(keyValue[2])" @onchange=@((e) => eqCheckChange(e, keyValue[0])) />
                         <label for=@($"eqCheck_{keyValue[0]}") class="btn p-1"><i>f(x)=</i></label>
-                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue[0])) spellcheck="false" />
+                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue[0])) spellcheck="false"
+                        @onfocusin=@((e) => variablesUpdateShow(e, keyValue[0])) />
                     </div>
                 </div>
+                @if (stateContainer.showVariables == keyValue[0])
+                {
+                    <FMIVariables></FMIVariables>
+                }
             }
         }
         <div class="navbar p-0 pb-2">
@@ -73,6 +81,8 @@
 
     private List<Coupling> activeAspectsArray = new List<Coupling>();
     private List<string> trackExitFunctions = new List<string>();
+    private List<string[]> dataRows = new List<string[]>();
+    private Dictionary<string, string> dataKeys = new Dictionary<string, string>();
     private string stepTOTAL = "";
     private bool isPlaying = false;
     private Random rnd = new Random();
@@ -89,6 +99,77 @@
                 gotoKey = false;
             }
         }
+    }
+    private async Task bFMI_dataImport(InputFileChangeEventArgs e)
+    {
+        var buffer = new byte[e.File.Size];
+        await e.File.OpenReadStream(1050000).ReadAsync(buffer);
+        dataRows = new List<string[]>();
+        dataKeys = new Dictionary<string, string>();
+        int i = 0;
+        int j = 0;
+        using (StringReader sr = new StringReader(Encoding.UTF8.GetString(buffer)))
+        {
+            string? line = null;
+            while ((line = sr.ReadLine()) != null)
+            {
+                dataRows.Add(line.Split(","));
+                //previous for the lookup function, next loop for the xref function
+                var colsN = dataRows[i].Length;
+                for (j = 0; j < colsN; j++)
+                {
+                    dataKeys[$"{dataRows[i][0]},{dataRows[0][j]}"] = dataRows[i][j];
+                    //Console.WriteLine($"{dataRows[i][0]},{dataRows[0][j]} = {dataKeys[dataRows[i][0] + "," + dataRows[0][j]]}");
+                }
+                i++;
+            }
+        }
+
+    }
+    private void variablesUpdateShow(FocusEventArgs e, string key)
+    {
+        stateContainer.showVariables = key;
+        if (stateContainer.selectedFunction is not null)
+        {
+            //if (stateContainer.selectedFunction.getVariables().Count == 0)
+            //{
+            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == stateContainer.selectedFn))
+            {
+                var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
+                if (outputFn is not null)
+                {
+                    foreach (var meta in outputFn.metadata)
+                    {
+                        stateContainer.selectedFunction.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], $"Value of {meta[0]}\nOn {coupling.toType} [{coupling.label}]\nFrom Function <{outputFn.IDName}>" });
+                    }
+                }
+            }
+            calcVariables(stateContainer.selectedFunction);
+            //}
+            foreach (var Key in stateContainer.selectedFunction.getVariables().Keys)
+            {
+                Console.WriteLine(Key);
+            }
+            Console.WriteLine($"\"{stateContainer.showVariables}\" == \"{key}\" = {stateContainer.showVariables == key}");
+        }
+    }
+    private void highlightKey(FocusEventArgs e, string key)
+    {
+        bool refresh = false;
+        foreach (var fn in stateContainer.functionList.FindAll(fn => fn.metadata.Count > 0))
+        {
+            if (fn.metadata.FindAll(x => x[0] == key).Count > 0)
+            {
+                fn.fmiHighlight = "hold-fill";
+            }
+            else
+            {
+                fn.fmiHighlight = "";
+            }
+            refresh = true;
+        }
+        if (refresh)
+            refreshParent.InvokeAsync();
     }
     private async void addNewMetadata(ChangeEventArgs e)
     {
@@ -234,6 +315,7 @@
             if (getKeyMeta is not null)
             {
                 getKeyMeta[2] = e.Value?.ToString()?.ToLower() ?? "";
+                stateContainer.showVariables = "";
                 stateContainer.metaIsDirty = true;
                 var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
                 if (fnMD is not null && fnMD[$"{keyName}-equation"] is not null)
@@ -408,7 +490,7 @@
                 {
                     foreach (var meta in outputFn.metadata)
                     {
-                        nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", meta[1]);
+                        nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
                     }
                 }
             }
@@ -630,7 +712,7 @@
                                     {
                                         foreach (var meta in outputFn.metadata)
                                         {
-                                            nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", meta[1]);
+                                            nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
                                         }
                                     }
                                 }
@@ -644,7 +726,7 @@
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
                         fnBG.fmiType = "Passthrough";
-                        
+
                         IProfile += $"Function <{fnBG.IDName}>:";
                         IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
                         IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
@@ -656,7 +738,7 @@
                 else
                 {
                     fnBG.fmiType = "Foreground";
-                    
+
                     IProfile += $"Function <{fnBG.IDName}>:";
                     IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
                     IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
@@ -882,13 +964,13 @@
             {
                 if (md3Key[1].Length > 0 || md3Key[3].Length > 0) //metadata key has a value or has an equation
                 {
-                    iBG.newVariable(md3Key[0], md3Key[1]);
                     if (md3Key[2] == "true")
                     {
-                        //if api else
+                        iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] }); //if equation, update variable before, and again after, the eval
+                                                                                           //if api else
                         md3Key[1] = eval(md3Key[3], iBG.getVariables());
                     }
-                    iBG.newVariable(md3Key[0], md3Key[1]);
+                    iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] });
 
                     var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {iBG.IDNr} and Cycle = -1")[0];
                     if (fnMD is not null && fnMD[md3Key[0]] is not null)
@@ -915,7 +997,7 @@
     }
     private void calcVariables(Function iBG)
     {
-        iBG.newVariable("Cycle", stateContainer.cycleFMI.ToString());
+        iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
         foreach (var mdKey in stateContainer.metaDataKeys)
         {
             double Isum = 0;
@@ -958,7 +1040,7 @@
                                 Imax = Math.Max(Imax, fnMDValue);
                                 break;
                             }
-                        case "P": 
+                        case "P":
                             {
                                 Pn++;
                                 Psum += fnMDValue;
@@ -995,55 +1077,55 @@
             }
             if (In > 0)
             {
-                iBG.newVariable($"In_{mdKey}", In.ToString());
-                iBG.newVariable($"Isum_{mdKey}", Isum.ToString());
-                iBG.newVariable($"Iavg_{mdKey}", (Isum / In).ToString());
-                iBG.newVariable($"Imin_{mdKey}", Imin.ToString());
-                iBG.newVariable($"Imax_{mdKey}", Imax.ToString());
+                iBG.newVariable($"In_{mdKey}", new string[] { In.ToString(), $"Number of {mdKey} from Inputs" });
+                iBG.newVariable($"Isum_{mdKey}", new string[] { Isum.ToString(), $"Sum of {mdKey} from Inputs" });
+                iBG.newVariable($"Iavg_{mdKey}", new string[] { (Isum / In).ToString(), $"Average of {mdKey} from Inputs" });
+                iBG.newVariable($"Imin_{mdKey}", new string[] { Imin.ToString(), $"Minimum of {mdKey} from Inputs" });
+                iBG.newVariable($"Imax_{mdKey}", new string[] { Imax.ToString(), $"Maximum of {mdKey} from Inputs" });
             }
             if (Pn > 0)
             {
-                iBG.newVariable($"Pn_{mdKey}", Pn.ToString());
-                iBG.newVariable($"Psum_{mdKey}", Psum.ToString());
-                iBG.newVariable($"Pavg_{mdKey}", (Psum / Pn).ToString());
-                iBG.newVariable($"Pmin_{mdKey}", Pmin.ToString());
-                iBG.newVariable($"Pmax_{mdKey}", Pmax.ToString());
+                iBG.newVariable($"Pn_{mdKey}", new string[] { Pn.ToString(), $"Number of {mdKey} from Preconditions" });
+                iBG.newVariable($"Psum_{mdKey}", new string[] { Psum.ToString(), $"Sum of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pavg_{mdKey}", new string[] { (Psum / Pn).ToString(), $"Average of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pmin_{mdKey}", new string[] { Pmin.ToString(), $"Minimum of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pmax_{mdKey}", new string[] { Pmax.ToString(), $"Maximum of {mdKey} from Preconditions" });
             }
             if (Rn > 0)
             {
-                iBG.newVariable($"Rn_{mdKey}", Rn.ToString());
-                iBG.newVariable($"Rsum_{mdKey}", Rsum.ToString());
-                iBG.newVariable($"Ravg_{mdKey}", (Rsum / Rn).ToString());
-                iBG.newVariable($"Rmin_{mdKey}", Rmin.ToString());
-                iBG.newVariable($"Rmax_{mdKey}", Rmax.ToString());
+                iBG.newVariable($"Rn_{mdKey}", new string[] { Rn.ToString(), $"Number of {mdKey} from Resources" });
+                iBG.newVariable($"Rsum_{mdKey}", new string[] { Rsum.ToString(), $"Sum of {mdKey} from Resources" });
+                iBG.newVariable($"Ravg_{mdKey}", new string[] { (Rsum / Rn).ToString(), $"Average of {mdKey} from Resources" });
+                iBG.newVariable($"Rmin_{mdKey}", new string[] { Rmin.ToString(), $"Minimum of {mdKey} from Resources" });
+                iBG.newVariable($"Rmax_{mdKey}", new string[] { Rmax.ToString(), $"Maximum of {mdKey} from Resources" });
             }
             if (Cn > 0)
             {
-                iBG.newVariable($"Cn_{mdKey}", Cn.ToString());
-                iBG.newVariable($"Csum_{mdKey}", Csum.ToString());
-                iBG.newVariable($"Cavg_{mdKey}", (Csum / Cn).ToString());
-                iBG.newVariable($"Cmin_{mdKey}", Cmin.ToString());
-                iBG.newVariable($"Cmax_{mdKey}", Cmax.ToString());
+                iBG.newVariable($"Cn_{mdKey}", new string[] { Cn.ToString(), $"Number of {mdKey} from Controls" });
+                iBG.newVariable($"Csum_{mdKey}", new string[] { Csum.ToString(), $"Sum of {mdKey} from Controls" });
+                iBG.newVariable($"Cavg_{mdKey}", new string[] { (Csum / Cn).ToString(), $"Average of {mdKey} from Controls" });
+                iBG.newVariable($"Cmin_{mdKey}", new string[] { Cmin.ToString(), $"Minimum of {mdKey} from Controls" });
+                iBG.newVariable($"Cmax_{mdKey}", new string[] { Cmax.ToString(), $"Maximum of {mdKey} from Controls" });
             }
             if (Tn > 0)
             {
-                iBG.newVariable($"Tn_{mdKey}", Tn.ToString());
-                iBG.newVariable($"Tsum_{mdKey}", Tsum.ToString());
-                iBG.newVariable($"Tavg_{mdKey}", (Tsum / Tn).ToString());
-                iBG.newVariable($"Tmin_{mdKey}", Tmin.ToString());
-                iBG.newVariable($"Tmax_{mdKey}", Tmax.ToString());
+                iBG.newVariable($"Tn_{mdKey}", new string[] { Tn.ToString(), $"Number of {mdKey} from Times" });
+                iBG.newVariable($"Tsum_{mdKey}", new string[] { Tsum.ToString(), $"Sum of {mdKey} from Times" });
+                iBG.newVariable($"Tavg_{mdKey}", new string[] { (Tsum / Tn).ToString(), $"Average of {mdKey} from Times" });
+                iBG.newVariable($"Tmin_{mdKey}", new string[] { Tmin.ToString(), "Minimum of {mdKey} from Times" });
+                iBG.newVariable($"Tmax_{mdKey}", new string[] { Tmax.ToString(), $"Maximum of {mdKey} from Times" });
             }
             if (In + Pn + Rn + Cn + Tn > 0)
             {
-                iBG.newVariable($"An_{mdKey}", (In + Pn + Rn + Cn + Tn).ToString());
-                iBG.newVariable($"Asum_{mdKey}", (Isum + Psum + Rsum + Csum + Tsum).ToString());
-                iBG.newVariable($"Aavg_{mdKey}", ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString());
-                iBG.newVariable($"Amin_{mdKey}", new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString());
-                iBG.newVariable($"Amax_{mdKey}", new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString());
+                iBG.newVariable($"An_{mdKey}", new string[] { (In + Pn + Rn + Cn + Tn).ToString(), $"Number of {mdKey} from All Aspects" });
+                iBG.newVariable($"Asum_{mdKey}", new string[] { (Isum + Psum + Rsum + Csum + Tsum).ToString(), $"Sum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Aavg_{mdKey}", new string[] { ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString(), $"Average of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amin_{mdKey}", new string[] { new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString(), $"Minimum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(), $"Maximum of {mdKey} from All Aspects" });
             }
         } 
     }
-    private string eval(string str, Dictionary<string, string> variables)
+    private string eval(string str, Dictionary<string, string[]> variables)
     {
         int pos = -1;
         char ch;
@@ -1167,27 +1249,46 @@
                 string func = str.Substring(startPos, pos - startPos);
                 if (func == "lookup")
                 {
-                    return "NaN";
-                    //    if (!eat('(')) return "NaN";
-                    //    string row = parseFactor();
-                    //    if (!eat(',')) return "NaN";
-                    //    string col = parseFactor();
-                    //    if (!eat(')')) return "NaN";
-                    //    if (int.Parse(row) >= dataRows.length) return 'NaN';
-                    //    if (int(col) >= dataRows[row].length) return 'NaN';
-                    //    x = dataRows[row][col].toString();
+                    if (dataRows.Count <= 0) return "NaN";
+                    if (!eat('(')) return "NaN";
+                    int row = int.Parse(parseFactor());
+                    if (!eat(',')) return "NaN";
+                    int col = int.Parse(parseFactor());
+                    if (!eat(')')) return "NaN";
+                    if (row >= dataRows.Count) return "NaN";
+                    if (col >= dataRows[row].Length) return "NaN";
+                    x = dataRows[row][col];
                 }
                 else if (func == "xref")
                 {
-                    return "NaN";
-                    //    if (!eat('(')) return 'NaN';
-                    //    var key:String = parseFactor();
-                    //    if (!eat(',')) return 'NaN';
-                    //    var value:String = parseFactor();
-                    //    if (!eat(')')) return 'NaN';
-                    //    key = $"{key},{value}";
-                    //    if (dataKeys[key] == null) return 'NaN';
-                    //    x = dataKeys[key].toString();
+                    if (dataKeys.Count <= 0) return "NaN";
+                    if (!eat('(')) return "NaN";
+                    string key = parseFactor();
+                    if (!eat(',')) return "NaN";
+                    string value = parseFactor();
+                    Console.WriteLine($"{key},{value}");
+                    if (!eat(')')) return "NaN";
+                    key = $"{key},{value}";
+                    Console.WriteLine($" = {key}");
+                    if (!dataKeys.ContainsKey(key)) return "NaN";
+                    x = dataKeys[key];
+                }
+                else if (func == "rnorm")
+                {
+                    if (!eat('(')) return "NaN";
+                    double mu = double.Parse(parseFactor());
+                    if (!eat(',')) return "NaN";
+                    double sigma = double.Parse(parseFactor());
+                    if (!eat(')')) return "NaN";
+                    var epsilon = Double.MinValue;
+                    var u = rnd.NextDouble();
+                    while (u <= epsilon)
+                    {
+                        u = rnd.NextDouble();
+                    }
+                    var v = rnd.NextDouble();
+                    var rnorm = sigma * (Math.Sqrt(-2.0 * Math.Log(u)) * Math.Sin(2.0 * Math.PI * v)) + mu;
+                    x = rnorm.ToString();
                 }
                 else
                 {
@@ -1209,7 +1310,7 @@
             { // variables - must start with Capital Letter
                 while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
                 string variable = str.Substring(startPos, pos - startPos);
-                x = (variables[variable] == null) ? variable : variables[variable];
+                x = variables.ContainsKey(variable) ? variables[variable][0] : variable;
             }
             else
             {

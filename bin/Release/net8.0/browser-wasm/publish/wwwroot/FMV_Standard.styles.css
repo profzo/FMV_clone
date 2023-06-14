@@ -26,13 +26,6 @@
     animation-duration: 0.5s;
 }
 /* /Shared/FMIControl.razor.rz.scp.css */
-.modal-fmi[b-dyip4o5g6u] {
-    max-width: fit-content;
-    margin-top: 0;
-    margin-right: auto;
-    margin-bottom: auto;
-    margin-left: 3.5rem;
-}
 .text-FMI[b-dyip4o5g6u] {
     font-size: smaller;
     color: dimgrey
@@ -100,6 +93,29 @@
     font-family: Consolas, Courier New, Courier, monospace;
     font-size:  smaller;
     white-space: pre;
+}
+/* /Shared/FMIVariables.razor.rz.scp.css */
+.modal-variables[b-kpt48vb7gi] {
+    position: absolute;
+    max-width: fit-content;
+    margin-top: calc(-50vh + 100px);
+    margin-right: auto;
+    margin-bottom: auto;
+    margin-left: 0.5rem;
+}
+.modal-var-body[b-kpt48vb7gi] {
+    overflow-y: scroll;
+    max-height: 25vh;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+    padding: 0 0 0 4px;
+}
+.var-variables[b-kpt48vb7gi] {
+    width: 67%;
+    border-right: 1px solid lightgrey;
+}
+.var-functions[b-kpt48vb7gi] {
+    width: 33%;
 }
 /* /Shared/FunctionDisplay.razor.rz.scp.css */
 /* The animation code */
