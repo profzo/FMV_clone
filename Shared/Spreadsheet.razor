@@ -18,7 +18,7 @@
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true">
             <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.IDName))>@context.IDNr</a>
         </TemplateColumn>
-        <TemplateColumn Title="IDName" Class="search" SortBy="@sortByIDName">
+        <TemplateColumn Title="IDName" Class="search fn-idname" SortBy="@sortByIDName">
             <ColumnOptions>
                 <div class="search-box">
                     <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
@@ -100,7 +100,7 @@
             {
                 <PropertyColumn Title=@key Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![1])" Class="show-metadata" Sortable="true" />
                 <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
-                <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata" Sortable="true" />
+                <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata eq-font" Sortable="true" />
             }
         }
     </QuickGrid>
@@ -115,6 +115,10 @@
                     if (col.ColumnName == "Cycle" || col.ColumnName == "IDNr")
                     {
                         <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<int>(col.ColumnName))" Align="Align.End" Class="@ShowSelected()" Sortable="true" />
+                    }
+                    else if (col.ColumnName == "IDName") 
+                    {
+                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class=@($"fn-idname {ShowSelected()}") Sortable="true" />
                     }
                     else
                     {

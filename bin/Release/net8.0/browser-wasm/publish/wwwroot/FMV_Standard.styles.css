@@ -203,12 +203,12 @@
 [b-tifxa2lk9s] tbody {
     border: thin solid grey;
 }
-/* Assign default width to Function label column 
-::deep thead .fn-label {
-    width: 20rem;
-}*/
+/* Assign default width to Function label column */ 
+[b-tifxa2lk9s] thead .fn-idname {
+    min-width: 15rem;
+}
 /* Stop Function label text from wrapping, and truncate with ellipsis 
-::deep tbody .fn-label {
+::deep tbody .fn-idname {
     white-space: normal;
     overflow: visible;
     max-width: 0;
@@ -223,7 +223,7 @@
     padding-right: 0.25rem;
 }
 [b-tifxa2lk9s] td {
-    border-right: thin solid grey;
+    border: thin solid grey;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
 }
@@ -231,10 +231,10 @@
 [b-tifxa2lk9s] tr {
     height: 1.8rem;
 }
-/* Subtle stripe effect */
-[b-tifxa2lk9s] tr:nth-child(even) {
+/* Subtle stripe effect 
+::deep tr:nth-child(even) {
     background: rgb(180, 200, 226, 0.40);
-}
+}*/
     [b-tifxa2lk9s] tr:has(.select-row) {
         background: rgb(255, 216, 0, 0.5);
     }
@@ -253,6 +253,10 @@
 /* Magnifying glass */
 [b-tifxa2lk9s] .search .col-options-button {
     margin-right: 0.25rem;
+}
+[b-tifxa2lk9s] .eq-font {
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
 }
 .search-box input[b-tifxa2lk9s] {
     border: thin solid grey;
