@@ -744,7 +744,6 @@
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
                         fnBG.fmiType = "Passthrough";
-
                         IProfile += $"Function <{fnBG.IDName}>:";
                         IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
                         IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
@@ -756,7 +755,6 @@
                 else
                 {
                     fnBG.fmiType = "Foreground";
-
                     IProfile += $"Function <{fnBG.IDName}>:";
                     IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
                     IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";

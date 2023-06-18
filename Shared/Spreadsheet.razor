@@ -15,10 +15,10 @@
         <button class="btn btn-menu oi oi-document ml-2" title="Metadata" @onclick=saveMetadata></button>
     </div>
     <QuickGrid @ref="thisGrid" Items=@FilteredFunctions Theme="fmv">
-        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true">
+        <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true" >
             <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.IDName))>@context.IDNr</a>
         </TemplateColumn>
-        <TemplateColumn Title="IDName" Class=@($"search fn-idname{ShowFiltered()}") SortBy="@sortByIDName">
+        <TemplateColumn Title="IDName" Class=@($"search fn-idname{ShowNameFiltered()}") SortBy="@sortByIDName">
             <ColumnOptions>
                 <div class="search-box">
                     <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
@@ -39,7 +39,7 @@
         }
         @if (stateContainer.showAspects)
         {
-            <TemplateColumn Title="O" Class="show-aspects search">
+            <TemplateColumn Title="O" Class=@($"show-aspects search{ShowAspectFiltered()}")>
                 <ColumnOptions>
                     <div class="search-box">
                         <input type="search" autofocus @bind="aspectFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
@@ -131,9 +131,6 @@
 </div>
 @code {
     QuickGrid<Function>? thisGrid;
-    //bool showProperties = true;
-    //bool showAspects = false;
-    //bool showFMIProfile = false;
     string? nameFilter;
     string? aspectFilter;
     [Parameter]
@@ -141,11 +138,11 @@
 
     //public async Task UpdateState()
     //{
-        //await thisGrid!.RefreshDataAsync();
+    //    await thisGrid!.RefreshDataAsync();
     //}
     //public void InitialState()
     //{
-        //StateHasChanged();
+    //    StateHasChanged();
     //}
 
     GridSort<Function> sortByColour = GridSort<Function>
@@ -404,7 +401,7 @@
             return "";
         }
     }
-    private string ShowFiltered()
+    private string ShowNameFiltered()
     {
         if (String.IsNullOrEmpty(nameFilter) && String.IsNullOrEmpty(aspectFilter))
         {
@@ -415,7 +412,17 @@
             return " show-selected";
         }
     }
-
+    private string ShowAspectFiltered()
+    {
+        if (String.IsNullOrEmpty(aspectFilter))
+        {
+            return "";
+        }
+        else
+        {
+            return " show-selected";
+        }
+    }
     IQueryable<DataRow> MetaData
     {
         get

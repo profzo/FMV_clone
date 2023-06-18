@@ -16,7 +16,6 @@
         background-color: #F1F3F4;
         border-color: dimgrey;
     }
-
     .btn-FMI:active {
         color: #fff;
         background-color: dimgrey;
@@ -36,18 +35,15 @@
     min-height: 2rem;
     max-height: 2rem;
 }
-
     .btn-FMIp:hover {
         color: dimgrey;
         background-color: #F1F3F4;
         border-color: dimgrey;
     }
-
     .btn-FMIp:active {
         color: #fff;
         background-color: dimgrey;
     }
-
 .fmi-key {
     text-align: left;
     border-color: dimgrey;
