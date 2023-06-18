@@ -101,11 +101,11 @@
             </radialGradient>
         </defs>
         <g stroke-width=@render[$"{function.options}fn-stroke-width"] stroke="url(#fnVariable)">
-            @if (render[$"{function.options}fn-connector-path"] != "" && render[$"{function.options}fn - connector - path"] is not null)
+            @if (!String.IsNullOrEmpty(render[$"{function.options}fn-connector-path"]))
             {
                 <path d=@render[$"{function.options}fn-connector-path"] />
             }
-            @if (render[$"{function.options}fn-path"] != "" && render[$"{function.options}fn-path"] is not null)
+            @if (!String.IsNullOrEmpty(render[$"{function.options}fn-path"]))
             {
                 <path fill=@render[$"{function.options}fn-fill"] fill-opacity=@render[$"{function.options}fn-opacity"] d=@render[$"{function.options}fn-path"] />
             }
