@@ -18,7 +18,7 @@
         <TemplateColumn Title="IDNr" SortBy="@sortByIDNr" Align="Align.End" IsDefaultSortColumn="true">
             <a class="@SelectRow(context.IDNr, context.fmiHighlight)" @onclick=@((e) => selectGrid(context.IDNr, context.IDName))>@context.IDNr</a>
         </TemplateColumn>
-        <TemplateColumn Title="IDName" Class="search fn-idname" SortBy="@sortByIDName">
+        <TemplateColumn Title="IDName" Class=@($"search fn-idname{ShowFiltered()}") SortBy="@sortByIDName">
             <ColumnOptions>
                 <div class="search-box">
                     <input type="search" autofocus @bind="nameFilter" @bind:event="oninput" placeholder=@Loc["SEARCH_CONTAINS"] />
@@ -403,7 +403,17 @@
         {
             return "";
         }
-
+    }
+    private string ShowFiltered()
+    {
+        if (String.IsNullOrEmpty(nameFilter) && String.IsNullOrEmpty(aspectFilter))
+        {
+            return "";
+        }
+        else
+        {
+            return " show-selected";
+        }
     }
 
     IQueryable<DataRow> MetaData
