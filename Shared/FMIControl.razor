@@ -7,7 +7,7 @@
     <div>
         <button type="button" class="btn btn-FMI oi oi-reload" style="transform:scale(-1,1)" title=@Loc["FMI_RESET"] tabindex="26" @onclick=bFMI_reset></button>
         <button type="button" class="btn btn-FMI oi oi-media-step-forward" title=@Loc["FMI_STEP"] tabindex="26" @onclick=bFMI_step></button>
-        <button type="button" class="btn btn-FMI oi oi-media-play" title=@Loc["FMI_PLAY"] tabindex="26" @onclick=bFMI_start></button>
+        <button type="button" class=@checkForPlay() title=@Loc["FMI_PLAY"] tabindex="26" @onclick=bFMI_start></button>
     </div>
     <div class="float-right">
         <button type="button" class="btn btn-FMI oi oi-circle-check" title=@Loc["FMI_SHOW_ACTIVATED"] tabindex="26" @onclick=bFMI_wasActive></button>
@@ -93,6 +93,17 @@
             bFMI_play();
         }
     }
+    private string checkForPlay()
+    {
+        if (isPlaying)
+        {
+            return "btn btn-FMIp oi oi-media-stop";
+        }
+        else
+        {
+            return "btn btn-FMIp oi oi-media-play";
+        }
+    }
     private async void bFMI_play()
     {
         var checkCycle = bFMI_cycle();
@@ -104,6 +115,7 @@
                 foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
                 {
                     trackExitFunctions.Add(Exitfn.IDName);
+                    Exitfn.fmiHighlight = "exit-fill";
                 }
             }
         }
@@ -132,6 +144,7 @@
             foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
             {
                 trackExitFunctions.Add(Exitfn.IDName);
+                Exitfn.fmiHighlight = "exit-fill";
             }
         }
     }
@@ -258,7 +271,7 @@
                     if (check3 == 0 && checkOtoI > 0) //is Entry function (has no Input and has at least 1 Output going to other function Input)
                     {
                         fnBG.fmiType = "Entry";
-                        //if (fnBG.profileFn == "") fnBG.profileFn = "0";
+                        //if (fnBG.profileFn == "") fnBG.profileFn = "0"; // changed, blank FMI Profile is ok, will default
                         stateContainer.fmiMessage += $"Entry function <{fnBG.IDName}>\n";
                         ICycle0 += $"Entry function <{fnBG.IDName}> has been activated\n";
                         // if (enableTheLab) evaluate(iBG);
@@ -347,6 +360,7 @@
                     }
                     else
                     { //else Passthrough function (Input and Output but no other Aspects)
+                        fnBG.fmiType = "Passthrough";
                         IProfile += $"Function <{fnBG.IDName}>:";
                         IProfile += $"\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}";
                         IProfile += $"Precondition: {(fnBG.profileP == "" ? "All" : fnBG.profileP)}{"        ".Substring(0, 8 - (fnBG.profileP.Length == 0 ? 3 : fnBG.profileP.Length))}";
@@ -421,6 +435,7 @@
                                 fnBG2.wasActive = true;
                                 fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
+                                stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
                                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
                                 { //This activates the Outputs of the current Function
                                     activeAspectsArray.Add(coupling);
