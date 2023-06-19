@@ -200,8 +200,11 @@ text {
     height: calc(100vh - 5rem);
     overflow: scroll;
 }
-.main-half {
-    width: calc((100vw - 175px)*0.5);
+.main-half-s {
+    width: calc(50vw - 175px);
+}
+.main-half-m {
+    width: 50vw;
 }
 .main .top-row {
     background-color: #f7f7f7;
@@ -351,8 +354,8 @@ text {
     .main-visualiser {
         width: calc(100vw - 200px);
     }
-    .main-half {
-        width: calc((100vw - 200px)*0.5);
+    .main-half-s {
+        width: calc(50vw - 200px);
     }
     .main {
         margin-left: 200px;
@@ -378,8 +381,8 @@ text {
         width: calc(100vw - 225px);
         height: calc(100vh - 3rem);
     }
-    .main-half {
-        width: calc((100vw - 225px)*0.5);
+    .main-half-s {
+        width: calc(50vw - 225px);
     }
     .main {
         margin-left: 225px;
@@ -393,8 +396,8 @@ text {
     .main-visualiser {
         width: calc(100vw - 250px);
     }
-    .main-half {
-        width: calc((100vw - 250px)*0.5);
+    .main-half-s {
+        width: calc(50vw - 250px);
     }
     .main {
         margin-left: 250px;
@@ -407,8 +410,8 @@ text {
     .main-visualiser {
         width: calc(100vw - 275px);
     }
-    .main-half {
-        width: calc((100vw - 275px)*0.5);
+    .main-half-s {
+        width: calc(50vw - 275px);
     }
     .main {
         margin-left: 275px;

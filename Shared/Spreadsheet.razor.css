@@ -102,15 +102,27 @@ label {
     }
 .show-properties {
     background: rgb(253, 168, 112, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-aspects {
     background: rgb(154, 224, 140, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-fmiprofile {
     background: rgb(141, 180, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-metadata {
     background: rgb(180, 141, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 a {
     cursor: pointer;

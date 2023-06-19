@@ -25,13 +25,13 @@
 <div id="mainWindow" class="main" @onkeydown=NextFn tabindex="0">
     @if (stateContainer.spreadsheetVisible > 0)
     {
-        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")">
+        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half-s":"")">
             <Spreadsheet @ref="spreadsheet" refreshParent="refreshParent"></Spreadsheet>
         </div>
     }
     @if (stateContainer.spreadsheetVisible != 2)
     {
-        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")" touch-action=@stateContainer.touchAction>
+        <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half-m":"")" touch-action=@stateContainer.touchAction>
             @if (stateContainer.inputDropStatus == "file-input-zone-drop")
             {
                 <div class="file-input-zone-drop"><InputFile OnChange="OnInputFileChange" single accept=".xfmv" title=@Loc["OPEN_TOOLTIP"] /></div>

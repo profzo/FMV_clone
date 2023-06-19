@@ -44,7 +44,6 @@
         background-color: #F1F3F4;
         border-color: dimgrey;
     }
-
     .btn-FMI:active[b-dyip4o5g6u] {
         color: #fff;
         background-color: dimgrey;
@@ -64,18 +63,15 @@
     min-height: 2rem;
     max-height: 2rem;
 }
-
     .btn-FMIp:hover[b-dyip4o5g6u] {
         color: dimgrey;
         background-color: #F1F3F4;
         border-color: dimgrey;
     }
-
     .btn-FMIp:active[b-dyip4o5g6u] {
         color: #fff;
         background-color: dimgrey;
     }
-
 .fmi-key[b-dyip4o5g6u] {
     text-align: left;
     border-color: dimgrey;
@@ -282,15 +278,27 @@ label[b-tifxa2lk9s] {
     }
 .show-properties[b-tifxa2lk9s] {
     background: rgb(253, 168, 112, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-aspects[b-tifxa2lk9s] {
     background: rgb(154, 224, 140, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-fmiprofile[b-tifxa2lk9s] {
     background: rgb(141, 180, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 .show-metadata[b-tifxa2lk9s] {
     background: rgb(180, 141, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
 }
 a[b-tifxa2lk9s] {
     cursor: pointer;
