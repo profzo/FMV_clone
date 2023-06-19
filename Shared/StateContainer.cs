@@ -31,26 +31,30 @@ namespace FMV_Standard.Shared
             }
             set
             {
-                if (metaIsDirty && selectedFunction is not null)
+                if (selectedFunction is not null)
                 {
-                    var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/metadata");
-                    if (fnMD is not null)
+                    selectedFunction.fnClass = "fn-point";
+                    if (metaIsDirty)
                     {
-                        fnMD.RemoveAll();
-                        foreach (var keyValue in selectedFunction.metadata)
+                        var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/metadata");
+                        if (fnMD is not null)
                         {
-                            XmlNode addMeta = projectData_Undo[0].CreateElement(keyValue[0]);
-                            addMeta.InnerText = keyValue[1];
-                            XmlAttribute metaCheck = projectData_Undo[0].CreateAttribute("active");
-                            metaCheck.Value = keyValue[2];
-                            addMeta.Attributes!.Append(metaCheck);
-                            XmlAttribute metaEquation = projectData_Undo[0].CreateAttribute("equation");
-                            metaEquation.Value = keyValue[3];
-                            addMeta.Attributes.Append(metaEquation);
-                            fnMD.AppendChild(addMeta);
+                            fnMD.RemoveAll();
+                            foreach (var keyValue in selectedFunction.metadata)
+                            {
+                                XmlNode addMeta = projectData_Undo[0].CreateElement(keyValue[0]);
+                                addMeta.InnerText = keyValue[1];
+                                XmlAttribute metaCheck = projectData_Undo[0].CreateAttribute("active");
+                                metaCheck.Value = keyValue[2];
+                                addMeta.Attributes!.Append(metaCheck);
+                                XmlAttribute metaEquation = projectData_Undo[0].CreateAttribute("equation");
+                                metaEquation.Value = keyValue[3];
+                                addMeta.Attributes.Append(metaEquation);
+                                fnMD.AppendChild(addMeta);
+                            }
                         }
+                        metaIsDirty = false;
                     }
-                    metaIsDirty = false;
                 }
                 _selectedFn = value;
                 if (functionList is not null)
@@ -63,7 +67,7 @@ namespace FMV_Standard.Shared
                 }
                 if (_selectedFn != "-1" && selectedFunction is not null)
                 {
-                    selectedFunction!.fnClass = "fn-hover";
+                    selectedFunction.fnClass = "fn-hover";
                 }
                 else
                 {
@@ -293,7 +297,7 @@ namespace FMV_Standard.Shared
             couplingList.Add(addCoupling);
             addCoupling.ReturnTextLines(aFW);
             aspectIcurve2.InnerText = addCoupling.reDrawLines(functionList.Find(x => x.IDNr == dictArray[2])!.x + aX,
-                functionList.Find(x => x.IDNr == dictArray[2])!.y +aY, false);
+                functionList.Find(x => x.IDNr == dictArray[2])!.y + aY, false);
             aspectIcurve.InnerText = addCoupling.curve;
             aspectI.AppendChild(aspectIcurve);
             aspectI.AppendChild(aspectIcurve2);

@@ -173,7 +173,8 @@ namespace FMV_Standard.Shared
         }
         public bool isActive()
         {
-			if (activeI.Count == 0) {
+			if (activeI.Count == 0)
+            {
 				return false;
 			} 
             else

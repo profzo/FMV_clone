@@ -462,7 +462,7 @@
         await refreshParent.InvokeAsync();
         if (isPlaying)
         {
-            await Task.Delay(stateContainer.cycleDelay+1);
+            await Task.Delay(stateContainer.cycleDelay + 1);
             bFMI_play();
         }
     }
@@ -585,7 +585,7 @@
             //If the previous loop passes, then this loop starts the initialisation
             var IProfile = "";
             var IProfileExit = "";
-            var ICycle0 =  "BEGIN CYCLE 0\n";
+            var ICycle0 = "BEGIN CYCLE 0\n";
             foreach (var fnBG in stateContainer.functionList)
             {
                 fnBG.wasActive = false;
