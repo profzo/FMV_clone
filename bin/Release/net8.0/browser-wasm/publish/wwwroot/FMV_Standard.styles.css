@@ -26,13 +26,6 @@
     animation-duration: 0.5s;
 }
 /* /Shared/FMIControl.razor.rz.scp.css */
-.modal-fmi[b-dyip4o5g6u] {
-    max-width: fit-content;
-    margin-top: 0;
-    margin-right: auto;
-    margin-bottom: auto;
-    margin-left: 3.5rem;
-}
 .text-FMI[b-dyip4o5g6u] {
     font-size: smaller;
     color: dimgrey
@@ -46,23 +39,73 @@
     min-height: 2rem;
     max-height: 2rem;
 }
+    .btn-FMI:hover[b-dyip4o5g6u] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+    .btn-FMI:active[b-dyip4o5g6u] {
+        color: #fff;
+        background-color: dimgrey;
+    }
 .btn-FMIs[b-dyip4o5g6u] {
     color: dimgrey;
     background-color: #F1F3F4;
     border-color: #F1F3F4;
     padding-left: 0.375rem;
 }
-
-    .btn-FMI:hover[b-dyip4o5g6u] {
+.btn-FMIp[b-dyip4o5g6u] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.5rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-height: 2rem;
+}
+    .btn-FMIp:hover[b-dyip4o5g6u] {
         color: dimgrey;
         background-color: #F1F3F4;
         border-color: dimgrey;
     }
-
-    .btn-FMI:active[b-dyip4o5g6u] {
+    .btn-FMIp:active[b-dyip4o5g6u] {
         color: #fff;
         background-color: dimgrey;
     }
+.fmi-key[b-dyip4o5g6u] {
+    text-align: left;
+    border-color: dimgrey;
+    width: 70%;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-weight: 600;
+}
+    .fmi-key[b-dyip4o5g6u]::placeholder {
+        color: #A1A3A4;
+    }
+    .fmi-key:focus[b-dyip4o5g6u] {
+        background-color: rgb(255, 216, 0, 0.5);
+    }
+.fmi-equation[b-dyip4o5g6u] {
+    height: 2rem;
+    width: 100%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.fmi-cycle[b-dyip4o5g6u] {
+    height: 2rem;
+    text-align: center;
+    border-color: dimgrey;
+    width: 3rem;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
 /* /Shared/FMIPopup.razor.rz.scp.css */
 .modal-fmi[b-heh4ac2eql] {
     max-width: fit-content;
@@ -124,15 +167,21 @@
     [b-tifxa2lk9s] thead .show-fmiprofile {
         background-color: rgb(141, 180, 226, 0.75);
     }
+    [b-tifxa2lk9s] thead .show-metadata {
+        background-color: rgb(180, 141, 226, 0.75);
+    }
+    [b-tifxa2lk9s] thead .show-selected {
+        background-color: rgb(255, 216, 0, 0.75);
+    }
 [b-tifxa2lk9s] tbody {
     border: thin solid grey;
 }
-/* Assign default width to Function label column 
-::deep thead .fn-label {
-    width: 20rem;
-}*/
+/* Assign default width to Function label column */
+[b-tifxa2lk9s] thead .fn-idname {
+    min-width: 15rem;
+}
 /* Stop Function label text from wrapping, and truncate with ellipsis 
-::deep tbody .fn-label {
+::deep tbody .fn-idname {
     white-space: normal;
     overflow: visible;
     max-width: 0;
@@ -144,37 +193,43 @@
     font-weight: normal;
     border: thin solid grey;
     padding-left: 0.25rem;
+    padding-right: 0.25rem;
 }
 [b-tifxa2lk9s] td {
-    border-right: thin solid grey;
+    border: thin solid grey;
     padding-left: 0.25rem;
+    padding-right: 0.25rem;
 }
 /* Stop the last page from collapsing to the number of rows on it */
 [b-tifxa2lk9s] tr {
     height: 1.8rem;
 }
-/* Subtle stripe effect */
-[b-tifxa2lk9s] tr:nth-child(even) {
+    /* Subtle stripe effect 
+::deep tr:nth-child(even) {
     background: rgb(180, 200, 226, 0.40);
-}
+}*/
     [b-tifxa2lk9s] tr:has(.select-row) {
-        background: rgb(255, 216, 0, 0.75);
+        background: rgb(255, 216, 0, 0.5);
     }
     [b-tifxa2lk9s] tr:has(.entry-fill) {
-        background: rgb(42, 155, 0, 0.75);
+        background: rgb(42, 155, 0, 0.5);
     }
     [b-tifxa2lk9s] tr:has(.exit-fill) {
-        background: rgb(255, 17, 0, 0.75);
+        background: rgb(255, 17, 0, 0.5);
     }
     [b-tifxa2lk9s] tr:has(.background-fill) {
-        background: rgb(126, 157, 188, 0.75);
+        background: rgb(126, 157, 188, 0.5);
     }
     [b-tifxa2lk9s] tr:has(.hold-fill) {
-        background: rgb(191, 191, 0, 0.75);
+        background: rgb(191, 191, 0, 0.5);
     }
 /* Magnifying glass */
 [b-tifxa2lk9s] .search .col-options-button {
     margin-right: 0.25rem;
+}
+[b-tifxa2lk9s] .eq-font {
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
 }
 .search-box input[b-tifxa2lk9s] {
     border: thin solid grey;
@@ -206,6 +261,9 @@ label[b-tifxa2lk9s] {
 }
 .show-fmiprofile[b-tifxa2lk9s] {
     background: rgb(141, 180, 226, 0.75);
+}
+.show-metadata[b-tifxa2lk9s] {
+    background: rgb(180, 141, 226, 0.75);
 }
 a[b-tifxa2lk9s] {
     cursor: pointer;

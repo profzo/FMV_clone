@@ -125,14 +125,15 @@
                     case "yellow": styleColor = "#BAB727"; break;
                     case "purple": styleColor = "#9070C0"; break;
                     case "white": styleColor = "#FFFFFF"; break;
-                    case "custom": 
+                    case "custom":
                         {
                             if (function.fnColorValue.StartsWith("#"))
                             {
                                 styleColor = function.fnColorValue;
-                            } else
-                                {
-                                    styleColor = $"#{Convert.ToUInt32(function.fnColorValue).ToString("X6")}";
+                            }
+                            else
+                            {
+                                styleColor = $"#{Convert.ToUInt32(function.fnColorValue).ToString("X6")}";
                             }
                             break;
                         }

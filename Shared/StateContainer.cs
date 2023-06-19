@@ -22,8 +22,12 @@ namespace FMV_Standard.Shared
             {
                 return _selectedFn;
             } 
-            set 
-            { 
+            set
+            {
+                if (selectedFunction is not null)
+                {
+                    selectedFunction.fnClass = "fn-point";
+                }
                 _selectedFn = value;
                 if (functionList is not null)
                 {
@@ -35,7 +39,7 @@ namespace FMV_Standard.Shared
                 }
                 if (_selectedFn != "-1" && selectedFunction is not null)
                 {
-                    selectedFunction!.fnClass = "fn-hover";
+                    selectedFunction.fnClass = "fn-hover";
                 }
                 else
                 {
@@ -262,7 +266,7 @@ namespace FMV_Standard.Shared
             couplingList.Add(addCoupling);
             addCoupling.ReturnTextLines(aFW);
             aspectIcurve2.InnerText = addCoupling.reDrawLines(functionList.Find(x => x.IDNr == dictArray[2])!.x + aX,
-                functionList.Find(x => x.IDNr == dictArray[2])!.y +aY, false);
+                functionList.Find(x => x.IDNr == dictArray[2])!.y + aY, false);
             aspectIcurve.InnerText = addCoupling.curve;
             aspectI.AppendChild(aspectIcurve);
             aspectI.AppendChild(aspectIcurve2);
