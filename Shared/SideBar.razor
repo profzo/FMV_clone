@@ -606,7 +606,7 @@
             stateContainer.updateUndo();
             var tempNewName = e.Value?.ToString() ?? "";
             AspectChangeCommitt(tempNewName, tempId, tempType);
-            if (tempNewName=="")
+            if (tempNewName == "")
             {
                 DeleteAspect(tempType, tempId);
             }

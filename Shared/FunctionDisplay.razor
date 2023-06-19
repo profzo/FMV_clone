@@ -125,16 +125,17 @@
                     case "yellow": styleColor = "#BAB727"; break;
                     case "purple": styleColor = "#9070C0"; break;
                     case "white": styleColor = "#FFFFFF"; break;
-                    case "custom": {
-                        if (function.fnColorValue.StartsWith("#"))
+                    case "custom": 
                         {
-                            styleColor = function.fnColorValue;
-                        } else
+                            if (function.fnColorValue.StartsWith("#"))
                             {
-                                styleColor = $"#{Convert.ToUInt32(function.fnColorValue).ToString("X6")}";
+                                styleColor = function.fnColorValue;
+                            } else
+                                {
+                                    styleColor = $"#{Convert.ToUInt32(function.fnColorValue).ToString("X6")}";
+                            }
+                            break;
                         }
-                        break;
-                    }
                     default: styleColor = render[$"{function.options}aspect-stroke"] ?? "#FFFFFF"; styleStroke = render[$"{function.options}aspect-stroke-width"] ?? "0"; break;
                 }
                 if (styleColor != "#FFFFFF")
