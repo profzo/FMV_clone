@@ -23,7 +23,8 @@
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
 <SideBar refreshParent="refreshParent" newFunction="NewFunction" nextFn="NextFn"/>
 <div id="mainWindow" class="main">
-    @if (stateContainer.spreadsheetVisible > 0) {
+    @if (stateContainer.spreadsheetVisible > 0)
+    {
         <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half":"")">
             <Spreadsheet @ref="spreadsheet" refreshParent="refreshParent"></Spreadsheet>
         </div>
@@ -414,7 +415,7 @@
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileT"));
                 }
                 //as the Functions are read from the loaded file, add them to the functionList
-                maxFn = Math.Max(maxFn, int.Parse(fn.SelectSingleNode("IDNr")?.InnerText??"0"));
+                maxFn = Math.Max(maxFn, int.Parse(fn.SelectSingleNode("IDNr")?.InnerText ?? "0"));
                 stateContainer.functionList.Add(new Function(fn));
                 var _x = fn.SelectSingleNode("@x")?.Value ?? "50";
                 if (_x == "") 
