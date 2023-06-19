@@ -11,7 +11,7 @@ namespace FMV_Standard.Shared
     {
         private string _selectedFn = "-1";
         private string _selectedLabel = "";
-        public bool showProperties = true;
+        public bool showProperties = false;
         public bool showAspects = false;
         public bool showFMIProfile = false;
         public bool showMetadata = false;
