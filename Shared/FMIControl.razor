@@ -247,7 +247,7 @@
             var getKeyMeta = getMeta.Find(x => x[0] == keyName);
             if (getKeyMeta is not null)
             {
-                getKeyMeta[1] = e.Value?.ToString() ?? "";
+                getKeyMeta[1] = e.Value?.ToString(CultureInfo.InvariantCulture) ?? "";
                 stateContainer.metaIsDirty = true;
                 var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
                 if (fnMD is not null && fnMD[keyName] is not null)
@@ -777,7 +777,7 @@
                 {
                     //CYCLE TEST
                     double checkProfileFn = 0;
-                    double.TryParse(fnBG2.profileFn, out checkProfileFn);
+                    double.TryParse(fnBG2.profileFn, CultureInfo.InvariantCulture, out checkProfileFn);
                     if (checkProfileFn > 0)
                     {
                         var cycleFn = false;
@@ -1042,7 +1042,7 @@
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
                 {
                     double fnMDValue = 0;
-                    if (!Double.TryParse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1], out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    if (!double.TryParse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1], CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
                     {
                         if (fnMD[1].ToLower() == "true") fnMDValue = 1;
                     }
@@ -1093,51 +1093,51 @@
             }
             if (In > 0)
             {
-                iBG.newVariable($"In_{mdKey}", new string[] { In.ToString(), $"Number of {mdKey} from Inputs" });
-                iBG.newVariable($"Isum_{mdKey}", new string[] { Isum.ToString(), $"Sum of {mdKey} from Inputs" });
-                iBG.newVariable($"Iavg_{mdKey}", new string[] { (Isum / In).ToString(), $"Average of {mdKey} from Inputs" });
-                iBG.newVariable($"Imin_{mdKey}", new string[] { Imin.ToString(), $"Minimum of {mdKey} from Inputs" });
-                iBG.newVariable($"Imax_{mdKey}", new string[] { Imax.ToString(), $"Maximum of {mdKey} from Inputs" });
+                iBG.newVariable($"In_{mdKey}", new string[] { In.ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from Inputs" });
+                iBG.newVariable($"Isum_{mdKey}", new string[] { Isum.ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from Inputs" });
+                iBG.newVariable($"Iavg_{mdKey}", new string[] { (Isum / In).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from Inputs" });
+                iBG.newVariable($"Imin_{mdKey}", new string[] { Imin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Inputs" });
+                iBG.newVariable($"Imax_{mdKey}", new string[] { Imax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Inputs" });
             }
             if (Pn > 0)
             {
-                iBG.newVariable($"Pn_{mdKey}", new string[] { Pn.ToString(), $"Number of {mdKey} from Preconditions" });
-                iBG.newVariable($"Psum_{mdKey}", new string[] { Psum.ToString(), $"Sum of {mdKey} from Preconditions" });
-                iBG.newVariable($"Pavg_{mdKey}", new string[] { (Psum / Pn).ToString(), $"Average of {mdKey} from Preconditions" });
-                iBG.newVariable($"Pmin_{mdKey}", new string[] { Pmin.ToString(), $"Minimum of {mdKey} from Preconditions" });
-                iBG.newVariable($"Pmax_{mdKey}", new string[] { Pmax.ToString(), $"Maximum of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pn_{mdKey}", new string[] { Pn.ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from Preconditions" });
+                iBG.newVariable($"Psum_{mdKey}", new string[] { Psum.ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pavg_{mdKey}", new string[] { (Psum / Pn).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pmin_{mdKey}", new string[] { Pmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Preconditions" });
+                iBG.newVariable($"Pmax_{mdKey}", new string[] { Pmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Preconditions" });
             }
             if (Rn > 0)
             {
-                iBG.newVariable($"Rn_{mdKey}", new string[] { Rn.ToString(), $"Number of {mdKey} from Resources" });
-                iBG.newVariable($"Rsum_{mdKey}", new string[] { Rsum.ToString(), $"Sum of {mdKey} from Resources" });
-                iBG.newVariable($"Ravg_{mdKey}", new string[] { (Rsum / Rn).ToString(), $"Average of {mdKey} from Resources" });
-                iBG.newVariable($"Rmin_{mdKey}", new string[] { Rmin.ToString(), $"Minimum of {mdKey} from Resources" });
-                iBG.newVariable($"Rmax_{mdKey}", new string[] { Rmax.ToString(), $"Maximum of {mdKey} from Resources" });
+                iBG.newVariable($"Rn_{mdKey}", new string[] { Rn.ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from Resources" });
+                iBG.newVariable($"Rsum_{mdKey}", new string[] { Rsum.ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from Resources" });
+                iBG.newVariable($"Ravg_{mdKey}", new string[] { (Rsum / Rn).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from Resources" });
+                iBG.newVariable($"Rmin_{mdKey}", new string[] { Rmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Resources" });
+                iBG.newVariable($"Rmax_{mdKey}", new string[] { Rmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Resources" });
             }
             if (Cn > 0)
             {
-                iBG.newVariable($"Cn_{mdKey}", new string[] { Cn.ToString(), $"Number of {mdKey} from Controls" });
-                iBG.newVariable($"Csum_{mdKey}", new string[] { Csum.ToString(), $"Sum of {mdKey} from Controls" });
-                iBG.newVariable($"Cavg_{mdKey}", new string[] { (Csum / Cn).ToString(), $"Average of {mdKey} from Controls" });
-                iBG.newVariable($"Cmin_{mdKey}", new string[] { Cmin.ToString(), $"Minimum of {mdKey} from Controls" });
-                iBG.newVariable($"Cmax_{mdKey}", new string[] { Cmax.ToString(), $"Maximum of {mdKey} from Controls" });
+                iBG.newVariable($"Cn_{mdKey}", new string[] { Cn.ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from Controls" });
+                iBG.newVariable($"Csum_{mdKey}", new string[] { Csum.ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from Controls" });
+                iBG.newVariable($"Cavg_{mdKey}", new string[] { (Csum / Cn).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from Controls" });
+                iBG.newVariable($"Cmin_{mdKey}", new string[] { Cmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Controls" });
+                iBG.newVariable($"Cmax_{mdKey}", new string[] { Cmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Controls" });
             }
             if (Tn > 0)
             {
-                iBG.newVariable($"Tn_{mdKey}", new string[] { Tn.ToString(), $"Number of {mdKey} from Times" });
-                iBG.newVariable($"Tsum_{mdKey}", new string[] { Tsum.ToString(), $"Sum of {mdKey} from Times" });
-                iBG.newVariable($"Tavg_{mdKey}", new string[] { (Tsum / Tn).ToString(), $"Average of {mdKey} from Times" });
-                iBG.newVariable($"Tmin_{mdKey}", new string[] { Tmin.ToString(), "Minimum of {mdKey} from Times" });
-                iBG.newVariable($"Tmax_{mdKey}", new string[] { Tmax.ToString(), $"Maximum of {mdKey} from Times" });
+                iBG.newVariable($"Tn_{mdKey}", new string[] { Tn.ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from Times" });
+                iBG.newVariable($"Tsum_{mdKey}", new string[] { Tsum.ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from Times" });
+                iBG.newVariable($"Tavg_{mdKey}", new string[] { (Tsum / Tn).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from Times" });
+                iBG.newVariable($"Tmin_{mdKey}", new string[] { Tmin.ToString(CultureInfo.InvariantCulture), "Minimum of {mdKey} from Times" });
+                iBG.newVariable($"Tmax_{mdKey}", new string[] { Tmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Times" });
             }
             if (In + Pn + Rn + Cn + Tn > 0)
             {
-                iBG.newVariable($"An_{mdKey}", new string[] { (In + Pn + Rn + Cn + Tn).ToString(), $"Number of {mdKey} from All Aspects" });
-                iBG.newVariable($"Asum_{mdKey}", new string[] { (Isum + Psum + Rsum + Csum + Tsum).ToString(), $"Sum of {mdKey} from All Aspects" });
-                iBG.newVariable($"Aavg_{mdKey}", new string[] { ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString(), $"Average of {mdKey} from All Aspects" });
-                iBG.newVariable($"Amin_{mdKey}", new string[] { new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString(), $"Minimum of {mdKey} from All Aspects" });
-                iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(), $"Maximum of {mdKey} from All Aspects" });
+                iBG.newVariable($"An_{mdKey}", new string[] { (In + Pn + Rn + Cn + Tn).ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from All Aspects" });
+                iBG.newVariable($"Asum_{mdKey}", new string[] { (Isum + Psum + Rsum + Csum + Tsum).ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Aavg_{mdKey}", new string[] { ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amin_{mdKey}", new string[] { new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
             }
         } 
     }
@@ -1179,11 +1179,11 @@
             string x = parseTerm();
             for (; ; )
             {
-                if (eat('+')) x = (double.Parse(x) + double.Parse(parseTerm())).ToString(); // addition
-                else if (eat('-')) x = (double.Parse(x) - double.Parse(parseTerm())).ToString(); // subtraction
+                if (eat('+')) x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
+                else if (eat('-')) x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
-                    if (double.Parse(x) > 0)
+                    if (double.Parse(x, CultureInfo.InvariantCulture) > 0)
                     {
                         str = str.Substring(pos, str.IndexOf(':') - pos);
                     }
@@ -1205,14 +1205,14 @@
                 }
                 else if (eat('&'))
                 { // boolean AND
-                    bool tA = double.Parse(parseTerm()) > 0;
-                    x = double.Parse(x) > 0 && tA ? "1" : "0";
+                    bool tA = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
+                    x = double.Parse(x, CultureInfo.InvariantCulture) > 0 && tA ? "1" : "0";
                     eat('&');
                 }
                 else if (eat('|'))
                 { // boolean OR
-                    bool tO = double.Parse(parseTerm()) > 0;
-                    x = double.Parse(x) > 0 || tO ? "1" : "0";
+                    bool tO = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
+                    x = double.Parse(x, CultureInfo.InvariantCulture) > 0 || tO ? "1" : "0";
                     eat('|');
                 }
                 else return x;
@@ -1224,8 +1224,8 @@
             string x = parseFactor();
             for (; ; )
             {
-                if (eat('*')) x = (double.Parse(x) * double.Parse(parseFactor())).ToString(); // multiplication
-                else if (eat('/')) x = (double.Parse(x) / double.Parse(parseFactor())).ToString(); // division
+                if (eat('*')) x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
+                else if (eat('/')) x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
                 else return x;
             }
             //return x;
@@ -1234,7 +1234,7 @@
         {
             if (eat('+')) return parseFactor(); // unary plus
             if (eat('-')) return '-' + parseFactor(); // unary minus
-            if (eat('!')) return double.Parse(parseFactor()) > 0 ? "0" : "1"; // unary NOT
+            if (eat('!')) return double.Parse(parseFactor(), CultureInfo.InvariantCulture) > 0 ? "0" : "1"; // unary NOT
             string x;
             int startPos = pos;
             if (eat('"'))
@@ -1252,7 +1252,7 @@
             }
             else if (eat('π'))
             {
-                x = Math.PI.ToString(); //Pi
+                x = Math.PI.ToString(CultureInfo.InvariantCulture); //Pi
             }
             else if ((ch >= '0' && ch <= '9') || ch == '.')
             { // numbers
@@ -1292,9 +1292,9 @@
                 else if (func == "rnorm")
                 {
                     if (!eat('(')) return "NaN";
-                    double mu = double.Parse(parseFactor());
+                    double mu = double.Parse(parseFactor(), CultureInfo.InvariantCulture);
                     if (!eat(',')) return "NaN";
-                    double sigma = double.Parse(parseFactor());
+                    double sigma = double.Parse(parseFactor(), CultureInfo.InvariantCulture);
                     if (!eat(')')) return "NaN";
                     var epsilon = Double.MinValue;
                     var u = rnd.NextDouble();
@@ -1304,21 +1304,21 @@
                     }
                     var v = rnd.NextDouble();
                     var rnorm = sigma * (Math.Sqrt(-2.0 * Math.Log(u)) * Math.Sin(2.0 * Math.PI * v)) + mu;
-                    x = rnorm.ToString();
+                    x = rnorm.ToString(CultureInfo.InvariantCulture);
                 }
                 else
                 {
                     x = parseFactor();
-                    if (func == "sqrt") x = Math.Sqrt(double.Parse(x)).ToString();
-                    else if (func == "sin") x = Math.Sin(double.Parse(x) * Math.PI / 180).ToString();
-                    else if (func == "cos") x = Math.Cos(double.Parse(x) * Math.PI / 180).ToString();
-                    else if (func == "tan") x = Math.Tan(double.Parse(x) * Math.PI / 180).ToString();
-                    else if (func == "abs") x = Math.Abs(double.Parse(x)).ToString();
-                    else if (func == "exp") x = Math.Exp(double.Parse(x)).ToString();
-                    else if (func == "log") x = Math.Log(double.Parse(x)).ToString();
-                    else if (func == "round") x = Math.Round(double.Parse(x)).ToString();
-                    else if (func == "rnd") x = rnd.NextDouble().ToString();
-                    else if (func == "int") x = int.Parse(x).ToString();
+                    if (func == "sqrt") x = Math.Sqrt(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "sin") x = Math.Sin(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "cos") x = Math.Cos(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "tan") x = Math.Tan(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "abs") x = Math.Abs(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "exp") x = Math.Exp(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "log") x = Math.Log(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "round") x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "rnd") x = rnd.NextDouble().ToString(CultureInfo.InvariantCulture);
+                    else if (func == "int") x = int.Parse(x).ToString(CultureInfo.InvariantCulture);
                     else x = func;
                 }
             }
@@ -1332,15 +1332,15 @@
             {
                 return "NaN";
             }
-            if (eat('^')) x = Math.Pow(double.Parse(x), double.Parse(parseFactor())).ToString(); // exponentiation
-            else if (eat('π')) x = (double.Parse(x) * Math.PI).ToString(); // if Pi follows a number directly
+            if (eat('^')) x = Math.Pow(double.Parse(x, CultureInfo.InvariantCulture), double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // exponentiation
+            else if (eat('π')) x = (double.Parse(x, CultureInfo.InvariantCulture) * Math.PI).ToString(CultureInfo.InvariantCulture); // if Pi follows a number directly
             else if (eat('='))
             { // comparison operations
                 eat('=');
                 double isNumberE;
-                if (double.TryParse(x, out isNumberE))
+                if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberE))
                 {
-                    x = isNumberE == double.Parse(parseFactor()) ? "1" : "0";
+                    x = isNumberE == double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
                 }
                 else
                 {
@@ -1350,11 +1350,11 @@
             else if (eat('<'))
             {
                 double isNumberL;
-                if (double.TryParse(x, out isNumberL))
+                if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberL))
                 {
-                    if (eat('=')) x = isNumberL <= double.Parse(parseFactor()) ? "1" : "0";
-                    else if (eat('>')) x = isNumberL != double.Parse(parseFactor()) ? "1" : "0";
-                    else x = isNumberL < double.Parse(parseFactor()) ? "1" : "0";
+                    if (eat('=')) x = isNumberL <= double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    else if (eat('>')) x = isNumberL != double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    else x = isNumberL < double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
                 }
                 else
                 {
@@ -1367,15 +1367,15 @@
             else if (eat('>'))
             {
                 double isNumberG;
-                if (double.TryParse(x, out isNumberG))
+                if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberG))
                 {
                     if (eat('<'))
                     {
-                        bool tX = double.Parse(parseFactor()) > 0;
+                        bool tX = double.Parse(parseFactor(), CultureInfo.InvariantCulture) > 0;
                         x = (isNumberG > 0 || tX) && !(isNumberG > 0 && tX) ? "1" : "0";
                     }
-                    else if (eat('=')) x = isNumberG >= double.Parse(parseFactor()) ? "1" : "0";
-                    else x = isNumberG > double.Parse(parseFactor()) ? "1" : "0";
+                    else if (eat('=')) x = isNumberG >= double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    else x = isNumberG > double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
                 }
                 else
                 {
@@ -1387,9 +1387,9 @@
             else if (eat('!') && eat('='))
             {
                 double isNumberN;
-                if (double.TryParse(x, out isNumberN))
+                if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberN))
                 {
-                    x = isNumberN != double.Parse(parseFactor()) ? "1" : "0";
+                    x = isNumberN != double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
                 }
                 else
                 {
