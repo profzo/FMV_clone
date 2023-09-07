@@ -24,6 +24,6 @@
         blob.handle = fileHandle;
         const content = await blob.text();
 
-        DotNet.invokeMethodAsync('FMV_Standard', 'FileContent', content, fileHandle.name);
+        DotNet.invokeMethodAsync('FMV_Sandbox', 'FileContent', content, fileHandle.name);
     }
 }

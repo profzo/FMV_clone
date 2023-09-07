@@ -1,11 +1,11 @@
-﻿using FMV_Standard.Shared;
+﻿using FMV_Sandbox.Shared;
 using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using System.Xml;
 using System.Globalization;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace FMV_Standard.Shared
+namespace FMV_Sandbox.Shared
 {
     public class Function
     {
@@ -236,9 +236,16 @@ namespace FMV_Standard.Shared
         {
 			_variables[key] = value;
 		}
-        public string[] getVariable(string key) 
+        public string[]? getVariable(string key) 
         {
-			return _variables[key];
+            if (_variables.ContainsKey(key))
+            {
+                return _variables[key];
+            }
+            else
+            {
+                return null;
+            }
 		}
         public void resetVariables() 
         {

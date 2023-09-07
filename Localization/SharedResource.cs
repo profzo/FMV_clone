@@ -1,4 +1,4 @@
-﻿namespace FMV_Standard.Localization
+﻿namespace FMV_Sandbox.Localization
 {
     public class SharedResource
     {

@@ -51,7 +51,7 @@
             {
                 <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) onInput="this.reportValidity()" @onfocusout=@((e) => setLastKey(e, keyValue[0])) value="@keyValue[0]" spellcheck="false" />
+                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, keyValue[0])) value="@keyValue[0]" spellcheck="false" />
                         <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue[0])) spellcheck="false" />
                     </div>
                     <div class="d-flex">
@@ -69,7 +69,7 @@
         }
         <div class="navbar p-0 pb-2">
             <div class="d-flex">
-                <input id="New_Key" class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=addNewMetadata onInput="this.reportValidity()" spellcheck="false" placeholder="New_Key0" />
+                <input id="New_Key" class="fmi-key" type="text" title="Key names must start with a capital letter and only contain letters, numbers, _ or |" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=addNewMetadata @oninput=@((e) => checkValidKey(e, "New_Key")) spellcheck="false" placeholder="New_Key0" />
                 <input class="w-50" type="text" value="" disabled />
             </div>
         </div>
@@ -89,6 +89,17 @@
     private Random rnd = new Random();
     private bool gotoKey = false;
 
+    private async void checkValidKey(ChangeEventArgs e, string keyName)
+    {
+        string checkKey = e.Value?.ToString() ?? "";
+        var matchKey = Regex.Match(checkKey, "^[A-Z][A-Za-z0-9_|]*$");
+        if (!matchKey.Success || matchKey.Value.Length != checkKey.Length)
+        {
+            var oldKey = checkKey.Substring(0, checkKey.Length - 1);
+            await JSRuntime.InvokeVoidAsync("setInput", keyName, oldKey);
+            //await JSRuntime.InvokeVoidAsync("alert", $"Key names must start with a capital letter and only contain letters, numbers, _ or |");
+        }
+    }
     private string cycleTooltip()
     {
         return $"Cycle limit {System.Environment.NewLine}0 = ∞ {System.Environment.NewLine}n = Cycle number{System.Environment.NewLine}[blank] = default";
@@ -178,25 +189,34 @@
     }
     private async void addNewMetadata(ChangeEventArgs e)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        var checkChar = e.Value.ToString();
+        var matchChar = Regex.Match(checkChar, "^[A-Z][A-Za-z0-9_|]*$");
+        if (matchChar.Success && matchChar.Value.Length == checkChar.Length)
         {
-            var newKey = e.Value?.ToString() ?? $"New_{getMeta.Count}";
-            getMeta.Add(new string[] { newKey, "", "", "", "" });
-            stateContainer.metaIsDirty = true;
-            if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+            var getMeta = stateContainer.selectedFunction?.metadata;
+            if (getMeta is not null)
             {
-                stateContainer.metaDataKeys.Add(newKey);
+                var newKey = e.Value?.ToString() ?? $"New_{getMeta.Count}";
+                getMeta.Add(new string[] { newKey, "", "", "", "" });
+                stateContainer.metaIsDirty = true;
+                if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+                {
+                    stateContainer.metaDataKeys.Add(newKey);
+                }
+                var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
+                if (cols is not null && !cols.Contains(newKey))
+                {
+                    cols.Add(new DataColumn(newKey, typeof(string)));
+                    cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
+                    cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+                }
             }
-            var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
-            if (cols is not null && !cols.Contains(newKey))
-            {
-                cols.Add(new DataColumn(newKey, typeof(string)));
-                cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
-                cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
-            }
+            await JSRuntime.InvokeVoidAsync("clearInput", "New_Key");
+        } 
+        else
+        {
+            await JSRuntime.InvokeVoidAsync("clearInput", "New_Key");
         }
-        await JSRuntime.InvokeVoidAsync("clearInput", "New_Key");
     }
     private async void keyCheckChange(ChangeEventArgs e, string oldKey)
     {
@@ -247,7 +267,8 @@
             var getKeyMeta = getMeta.Find(x => x[0] == keyName);
             if (getKeyMeta is not null)
             {
-                getKeyMeta[1] = e.Value?.ToString(CultureInfo.InvariantCulture) ?? "";
+                getKeyMeta[1] = e.Value?.ToString() ?? "";
+                getKeyMeta[4] = getKeyMeta[1];
                 stateContainer.metaIsDirty = true;
                 var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
                 if (fnMD is not null && fnMD[keyName] is not null)
@@ -940,8 +961,8 @@
                     {
                         //if (fnBG2.fmiType != "Exit" || trackExitFunctions.Count > 0)
                         //{
-                            //check for group?
-                            fnBG2.fmiHighlight = "";
+                        //check for group?
+                        fnBG2.fmiHighlight = "";
                         //}
                     }
                 }
@@ -1038,14 +1059,20 @@
             double Tmax = 0;
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             {
-                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
+                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn).getVariable(mdKey);
+                //var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
                 {
+                    var fnMDString = fnMD[0]; //fnMD[1]
                     double fnMDValue = 0;
-                    if (!double.TryParse(string.IsNullOrEmpty(fnMD[1]) ? "0" : fnMD[1], CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    if (!double.TryParse(string.IsNullOrEmpty(fnMDString) ? "0" : fnMDString, CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
                     {
-                        if (fnMD[1].ToLower() == "true") fnMDValue = 1;
+                        if (fnMDString.ToLower() == "true") fnMDValue = 1;
                     }
+                    Console.WriteLine($"fn: {stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn).IDName}");
+                    Console.WriteLine($"mdKey: {mdKey}");
+                    Console.WriteLine($"fnMDString: {fnMDString}");
+                    Console.WriteLine($"fnMDValue: {fnMDValue}");
                     switch (coupling.toType)
                     {
                         case "I":
@@ -1179,8 +1206,14 @@
             string x = parseTerm();
             for (; ; )
             {
-                if (eat('+')) x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
-                else if (eat('-')) x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
+                if (eat('+')) {
+                    x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
+                    return x;
+                }
+                else if (eat('-')) {
+                    x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
+                    return x;
+                }
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
                     if (double.Parse(x, CultureInfo.InvariantCulture) > 0)
@@ -1208,27 +1241,33 @@
                     bool tA = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 && tA ? "1" : "0";
                     eat('&');
+                    return x;
                 }
                 else if (eat('|'))
                 { // boolean OR
                     bool tO = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 || tO ? "1" : "0";
                     eat('|');
+                    return x;
                 }
                 else return x;
             }
-            //return x;
         }
         string parseTerm() 
         {
             string x = parseFactor();
             for (; ; )
             {
-                if (eat('*')) x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
-                else if (eat('/')) x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
+                if (eat('*')) {
+                    x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
+                    return x;
+                }
+                else if (eat('/')) {
+                    x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
+                    return x;
+                }
                 else return x;
             }
-            //return x;
         }
         string parseFactor() 
         {
@@ -1326,7 +1365,7 @@
             { // variables - must start with Capital Letter
                 while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
                 string variable = str.Substring(startPos, pos - startPos);
-                x = variables.ContainsKey(variable) ? variables[variable][0] : variable;
+                x = variables.ContainsKey(variable) ? variables[variable][0] : "0";
             }
             else
             {

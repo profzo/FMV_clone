@@ -1,5 +1,5 @@
-using FMV_Standard;
-using FMV_Standard.Shared;
+using FMV_Sandbox;
+using FMV_Sandbox.Shared;
 using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;

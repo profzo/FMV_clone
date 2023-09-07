@@ -1,7 +1,7 @@
 ﻿using Microsoft.JSInterop;
 using System.Threading.Tasks;
 
-namespace FMV_Standard.Shared
+namespace FMV_Sandbox.Shared
 {
     public class BrowserService
     {

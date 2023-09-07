@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace FMV_Standard.Shared
+namespace FMV_Sandbox.Shared
 {
     public class Coupling
     {
