@@ -1059,7 +1059,7 @@
             double Tmax = 0;
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             {
-                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn).getVariable(mdKey);
+                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.getVariable(mdKey);
                 //var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
                 {

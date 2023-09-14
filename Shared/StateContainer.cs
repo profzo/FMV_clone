@@ -121,6 +121,7 @@ namespace FMV_Sandbox.Shared
         public int undoIndex { get; set; } = 0;
         public List<Coupling> couplingList { get; set; } = new List<Coupling>();
         public List<Function> functionList { get; set; } = new List<Function>();
+        public List<FunctionDisplay> functionDisplayList { get; set; } = new List<FunctionDisplay>();
         public string fnName { get; set; } = "";
         public bool isDisabled { get; set; } = true;
         public List<Aspect> aspectsList { get; set; } = new List<Aspect>();
@@ -140,7 +141,7 @@ namespace FMV_Sandbox.Shared
         public double selectY { get; set; } = 0;
         public double selectWidth { get; set; } = 0;
         public double selectHeight { get; set; } = 0;
-        public List<string>? selectedMulti { get; set; } = new List<string>();
+        public List<string> selectedMulti { get; set; } = new List<string>();
         public bool isSelecting { get; set; } = false;
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;

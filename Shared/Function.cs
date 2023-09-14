@@ -9,6 +9,7 @@ namespace FMV_Sandbox.Shared
 {
     public class Function
     {
+        public ElementReference elementReference;
         private string _fnStyle;
         private string _FunctionType;
         private Dictionary<string, string[]> _variables = new Dictionary<string, string[]>();

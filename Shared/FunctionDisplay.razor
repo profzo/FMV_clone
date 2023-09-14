@@ -6,7 +6,7 @@
 {
     var displayFnText = function.ReturnTextLines(int.Parse(render[$"{function.fnStyle}:fn-font-wrap"]!));
     var fnTextCount = displayFnText.Count;
-    @if (stateContainer.selectedMulti is not null && stateContainer.selectedMulti.Contains(function.IDNr))
+    @if (stateContainer.selectedMulti.Contains(function.IDNr))
     { //this draws the highlighted couplings attached if the function is selected 
       // they are drawn here with the function (and not with the other couplings) to make it easier to redraw them when the selected function is moved
         foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => (x.outputFn == function.IDNr || (x.toFn == function.IDNr && !(stateContainer.selectedMulti.Contains(x.outputFn) && stateContainer.selectedMulti.Contains(x.toFn))))))
@@ -71,7 +71,7 @@
         { //this is the highlight if the function is highlighted by the FMI
             <circle id="fmi-highlight" style=@highlightSpeed() cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.fmiHighlight})") opacity="0.75" />
         }
-        @if (function.IDNr == stateContainer.selectedFn || (stateContainer.selectedMulti is not null && stateContainer.selectedMulti.Contains(function.IDNr)))
+        @if (stateContainer.selectedMulti.Contains(function.IDNr))
         {
             if (function.dragFn)
             { //this increases the size of the function during dragging so we don't lose the mouse pointer
@@ -257,6 +257,11 @@
     public Function? function { get; set; }
     [Parameter]
     public EventCallback refreshParent { get; set; }
+    
+    public void UpdateState()
+    {
+        StateHasChanged();
+    }
 
     private string highlightSpeed()
     {
@@ -273,7 +278,7 @@
     {
         if (function != null)
         {
-            if (function.IDNr != stateContainer.selectedFn && stateContainer.selectedMulti is not null && !stateContainer.selectedMulti.Contains(function.IDNr))
+            if (!stateContainer.selectedMulti.Contains(function.IDNr))
             {
                 if (stateContainer.selectedCoupling is not null)
                 {
@@ -284,7 +289,7 @@
                     stateContainer.selectedFunction.fnClass = "fn-point";
                 }
                 stateContainer.selectedLabel = "";
-                if (stateContainer.selectedMulti is not null && stateContainer.selectedMulti.Count > 1)
+                if (stateContainer.selectedMulti.Count > 1)
                 {
                     foreach (var fnIDNr in stateContainer.selectedMulti)
                     {
@@ -332,7 +337,7 @@
         }
         if (function != null)
         {
-            if (stateContainer.selectedMulti is not null && stateContainer.selectedMulti.Contains(function.IDNr))
+            if (stateContainer.selectedMulti.Contains(function.IDNr))
             {
                 foreach (var fnIDNr in stateContainer.selectedMulti)
                 {
@@ -386,7 +391,7 @@
                 stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
                 refreshParent.InvokeAsync();
             }
-            if (stateContainer.selectedMulti is not null && stateContainer.selectedMulti.Count > 1)
+            if (stateContainer.selectedMulti.Count > 1)
             {
                 foreach (var fnIDNr in stateContainer.selectedMulti)
                 {
@@ -407,10 +412,10 @@
                                 stateContainer.viewHeight += 120;
                                 stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
                             }
-                            refreshParent.InvokeAsync();
                         }
                     }
                 }
+                refreshParent.InvokeAsync();
             }
         }
     }
@@ -437,26 +442,23 @@
     {
         if (function != null && function.dragFn)
         {
-            stateContainer.updateUndo();
-            if (stateContainer.selectedMulti is not null)
+        stateContainer.updateUndo();
+            foreach (var fnIDNr in stateContainer.selectedMulti)
             {
-                foreach (var fnIDNr in stateContainer.selectedMulti)
+                var fn = stateContainer.functionList.Find(x => x.IDNr == fnIDNr);
+                if (fn is not null)
                 {
-                    var fn = stateContainer.functionList.Find(x => x.IDNr == fnIDNr);
-                    if (fn is not null)
+                    if (stateContainer.couplingList.Count > 0)
                     {
-                        if (stateContainer.couplingList.Count > 0)
+                        foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fn.IDNr || x.toFn == fn.IDNr))
                         {
-                            foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fn.IDNr || x.toFn == fn.IDNr))
-                            {
-                                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{coupling.Name}\"]/Curve2")!.InnerText = coupling.curve2;
-                                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{coupling.Name}\"]/Curve")!.InnerText = coupling.curve;
-                            }
+                            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{coupling.Name}\"]/Curve2")!.InnerText = coupling.curve2;
+                            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{coupling.Name}\"]/Curve")!.InnerText = coupling.curve;
                         }
-                        fn.dragFn = false;
-                        fn.fnClass = "fn-hover";
-                        stateContainer.updateFnXY(fn.x, fn.y, fn.IDNr);
                     }
+                    fn.dragFn = false;
+                    fn.fnClass = "fn-hover";
+                    stateContainer.updateFnXY(fn.x, fn.y, fn.IDNr);
                 }
             }
         }
