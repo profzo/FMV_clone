@@ -211,7 +211,7 @@ namespace FMV_Sandbox.Shared
                 }
             }
         }
-        public string reDrawLines(double fnX, double fnY, bool isOutput)
+        public string reDrawLines(double fnX, double fnY, bool isOutput, double interX = 0, double interY = 0)
         {
             //this function gets all the line coordinates
             //draws two quadratic Bezier curves to connect an Output with another Aspect
@@ -221,6 +221,11 @@ namespace FMV_Sandbox.Shared
             {
                 drawTox = fnX;
                 drawToy = fnY;
+                if (interX != 0 || interY != 0)
+                {
+                    drawFromx = interX;
+                    drawFromy = interY;
+                }
             }
             else
             {

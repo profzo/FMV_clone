@@ -51,7 +51,7 @@
             {
                 <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, keyValue[0])) value="@keyValue[0]" spellcheck="false" />
+                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, keyValue[0])) value="@keyValue[0]" spellcheck="false" />
                         <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue[0])) spellcheck="false" />
                     </div>
                     <div class="d-flex">
@@ -69,7 +69,7 @@
         }
         <div class="navbar p-0 pb-2">
             <div class="d-flex">
-                <input id="New_Key" class="fmi-key" type="text" title="Key names must start with a capital letter and only contain letters, numbers, _ or |" pattern="[A-Z][A-Za-z0-9_|]*" @onchange=addNewMetadata @oninput=@((e) => checkValidKey(e, "New_Key")) spellcheck="false" placeholder="New_Key0" />
+                <input id="New_Key" class="fmi-key" type="text" title="Key names must start with a capital letter and only contain letters, numbers, _ or |" pattern="[A-Z][A-Za-z0-9_]*" @onchange=addNewMetadata @oninput=@((e) => checkValidKey(e, "New_Key")) spellcheck="false" placeholder="New_Key0" />
                 <input class="w-50" type="text" value="" disabled />
             </div>
         </div>
@@ -92,7 +92,7 @@
     private async void checkValidKey(ChangeEventArgs e, string keyName)
     {
         string checkKey = e.Value?.ToString() ?? "";
-        var matchKey = Regex.Match(checkKey, "^[A-Z][A-Za-z0-9_|]*$");
+        var matchKey = Regex.Match(checkKey, "^[A-Z][A-Za-z0-9_]*$");
         if (!matchKey.Success || matchKey.Value.Length != checkKey.Length)
         {
             var oldKey = checkKey.Substring(0, checkKey.Length - 1);
@@ -162,11 +162,11 @@
             }
             calcVariables(stateContainer.selectedFunction);
             //}
-            foreach (var Key in stateContainer.selectedFunction.getVariables().Keys)
-            {
-                Console.WriteLine(Key);
-            }
-            Console.WriteLine($"\"{stateContainer.showVariables}\" == \"{key}\" = {stateContainer.showVariables == key}");
+            // foreach (var Key in stateContainer.selectedFunction.getVariables().Keys)
+            // {
+            //     Console.WriteLine(Key);
+            // }
+            // Console.WriteLine($"\"{stateContainer.showVariables}\" == \"{key}\" = {stateContainer.showVariables == key}");
         }
     }
     private void highlightKey(FocusEventArgs e, string key)
@@ -189,8 +189,8 @@
     }
     private async void addNewMetadata(ChangeEventArgs e)
     {
-        var checkChar = e.Value.ToString();
-        var matchChar = Regex.Match(checkChar, "^[A-Z][A-Za-z0-9_|]*$");
+        var checkChar = e.Value?.ToString() ?? "";
+        var matchChar = Regex.Match(checkChar, "^[A-Z][A-Za-z0-9_]*$");
         if (matchChar.Success && matchChar.Value.Length == checkChar.Length)
         {
             var getMeta = stateContainer.selectedFunction?.metadata;
@@ -1069,10 +1069,6 @@
                     {
                         if (fnMDString.ToLower() == "true") fnMDValue = 1;
                     }
-                    Console.WriteLine($"fn: {stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn).IDName}");
-                    Console.WriteLine($"mdKey: {mdKey}");
-                    Console.WriteLine($"fnMDString: {fnMDString}");
-                    Console.WriteLine($"fnMDValue: {fnMDValue}");
                     switch (coupling.toType)
                     {
                         case "I":
@@ -1300,7 +1296,7 @@
             }
             else if (ch >= 'a' && ch <= 'z')
             { // functions (must start with lowercase letter)
-                while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
+                while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_') nextChar();
                 string func = str.Substring(startPos, pos - startPos);
                 if (func == "lookup")
                 {
@@ -1321,10 +1317,8 @@
                     string key = parseFactor();
                     if (!eat(',')) return "NaN";
                     string value = parseFactor();
-                    Console.WriteLine($"{key},{value}");
                     if (!eat(')')) return "NaN";
                     key = $"{key},{value}";
-                    Console.WriteLine($" = {key}");
                     if (!dataKeys.ContainsKey(key)) return "NaN";
                     x = dataKeys[key];
                 }
@@ -1363,7 +1357,7 @@
             }
             else if (ch >= 'A' && ch <= 'Z')
             { // variables - must start with Capital Letter
-                while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '|') nextChar();
+                while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_') nextChar();
                 string variable = str.Substring(startPos, pos - startPos);
                 x = variables.ContainsKey(variable) ? variables[variable][0] : "0";
             }

@@ -57,6 +57,7 @@ namespace FMV_Sandbox.Shared
                     }
                 }
                 _selectedFn = value;
+                selectedMulti = new List<string>();
                 if (functionList is not null)
                 {
                     selectedFunction = functionList.Find(x => x.IDNr == _selectedFn);
@@ -68,6 +69,7 @@ namespace FMV_Sandbox.Shared
                 if (_selectedFn != "-1" && selectedFunction is not null)
                 {
                     selectedFunction.fnClass = "fn-hover";
+                    selectedMulti.Add(value);
                 }
                 else
                 {
@@ -134,6 +136,14 @@ namespace FMV_Sandbox.Shared
         public bool isBackup { get; set; } = false;
         public int cycleDelay { get; set; } = 750;
         public string showVariables { get; set; } = "";
+        public double selectX { get; set; } = 0;
+        public double selectY { get; set; } = 0;
+        public double selectWidth { get; set; } = 0;
+        public double selectHeight { get; set; } = 0;
+        public List<string>? selectedMulti { get; set; } = new List<string>();
+        public bool isSelecting { get; set; } = false;
+        public double startX { get; set; } = 0;
+        public double startY { get; set; } = 0;
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;
@@ -177,10 +187,14 @@ namespace FMV_Sandbox.Shared
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = IDName;
             selectedFunction!.IDName = IDName;
         }
-        public void updateFnXY(double x, double y)
+        public void updateFnXY(double x, double y, string? sFn = null)
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@x")!.InnerText = x.ToString("0.##", CultureInfo.InvariantCulture);
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@y")!.InnerText = y.ToString("0.##", CultureInfo.InvariantCulture);
+            if (sFn == null)
+            {
+                sFn = selectedFn;
+            }
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={sFn}]/@x")!.InnerText = x.ToString("0.##", CultureInfo.InvariantCulture);
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={sFn}]/@y")!.InnerText = y.ToString("0.##", CultureInfo.InvariantCulture);
         }
         public void updateAspectXY(double x, double y, string directionX, string directionY)
         {
