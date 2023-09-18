@@ -351,5 +351,36 @@ namespace FMV_Sandbox.Shared
             }
             metadataDS.Tables["Metadata"]!.Rows.Add(row);
         }
+        public void beginMultiSelect()
+        {
+            isSelecting = false;
+            if (selectedMulti.Count > 0)
+            {
+                foreach (var fnIDNr in selectedMulti)
+                {
+                    var fn = functionList.Find(x => x.IDNr == fnIDNr);
+                    if (fn is not null)
+                    {
+                        fn.dragFn = false;
+                        fn.fnClass = "fn-point";
+                    }
+                }
+            }
+            if (selectedFn != "-1" && selectedFunction?.IDName == "")
+            {
+                defaultFnLabel();
+            }
+            if (selectedFunction is not null)
+            {
+                selectedFunction.fnClass = "fn-point";
+            }
+            if (selectedCoupling is not null)
+            {
+                selectedCoupling.aspectClass = "fn-point";
+            }
+            selectedFn = "-1";
+            selectedLabel = "";
+            touchAction = "auto";
+        }
     }
 }

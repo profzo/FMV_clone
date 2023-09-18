@@ -357,6 +357,9 @@ text {
     .main-half-s {
         width: calc(50vw - 200px);
     }
+    .main-half-m {
+        width: 50vw;
+    }
     .main {
         margin-left: 200px;
     }
@@ -399,6 +402,9 @@ text {
     .main-half-s {
         width: calc(50vw - 250px);
     }
+    .main-half-m {
+        width: 50vw;
+    }
     .main {
         margin-left: 250px;
     }
@@ -412,6 +418,9 @@ text {
     }
     .main-half-s {
         width: calc(50vw - 275px);
+    }
+    .main-half-m {
+        width: 50vw;
     }
     .main {
         margin-left: 275px;
