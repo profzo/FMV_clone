@@ -79,9 +79,18 @@
                 </defs>
                 @if (stateContainer.fileLoaded)
                 {
-                    <g @onclick="UnSelect" @onmousedown="selectStart">
-                        <rect fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] width="100%" height="100%" />
-                    </g>
+                    <AuthorizeView>
+                        <Authorized>
+                            <g @onclick="UnSelect" @onmousedown="selectStart">
+                                <rect fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] width="100%" height="100%" />
+                            </g>
+                        </Authorized>
+                        <NotAuthorized>
+                            <g @onclick="UnSelect">
+                                <rect fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] width="100%" height="100%" />
+                            </g>
+                        </NotAuthorized>
+                    </AuthorizeView>
                     <CouplingDisplay refreshParent="refreshParent" />
                     <FunctionDisplay refreshParent="refreshParent" />
                     if (stateContainer.selectedCoupling is not null)
@@ -629,6 +638,7 @@
     }
     private void UnSelect(MouseEventArgs e)
     {
+        stateContainer.isSelecting = false;
         if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
         {
             stateContainer.defaultFnLabel();
