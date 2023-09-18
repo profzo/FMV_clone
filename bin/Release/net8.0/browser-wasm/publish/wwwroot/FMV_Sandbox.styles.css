@@ -25,6 +25,31 @@
     animation-name: highlight-b-dkr8l2iad0;
     animation-duration: 0.5s;
 }
+/* /Shared/CouplingSelected.razor.rz.scp.css */
+/* The animation code */
+@keyframes highlight-b-2uyoh2zuo9 {
+    0% {
+        opacity: 0.5;
+        stroke-width: 5;
+    }
+    33% {
+        opacity: 0.3;
+        stroke-width: 3;
+    }
+    66% {
+        opacity: 0.7;
+        stroke-width: 7;
+    }
+    100% {
+        opacity: 0.5;
+        stroke-width: 5;
+    }
+}
+/* The element to apply the animation to */
+#fmi-highlight[b-2uyoh2zuo9] {
+    animation-name: highlight-b-2uyoh2zuo9;
+    animation-duration: 0.5s;
+}
 /* /Shared/FMIControl.razor.rz.scp.css */
 .text-FMI[b-w4hvp3bodh] {
     font-size: smaller;
@@ -171,6 +196,35 @@
 /* The element to apply the animation to */
 #fmi-highlight[b-3mw89wai9v] {
     animation-name: highlight-b-3mw89wai9v;
+    animation-duration: 0.5s;
+}
+/* /Shared/FunctionSelected.razor.rz.scp.css */
+/* The animation code */
+@keyframes highlight-b-zwcq3yskae {
+    0% {
+        transform: scale(1);
+        transform-origin: 50px 50px;
+        opacity: 0.75;
+    }
+    33% {
+        transform: scale(0.9);
+        transform-origin: 50px 50px;
+        opacity: 0.7;
+    }
+    66% {
+        transform: scale(1.1);
+        transform-origin: 50px 50px;
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1);
+        transform-origin: 50px 50px;
+        opacity: 0.75;
+    }
+}
+/* The element to apply the animation to */
+#fmi-highlight[b-zwcq3yskae] {
+    animation-name: highlight-b-zwcq3yskae;
     animation-duration: 0.5s;
 }
 /* /Shared/Spreadsheet.razor.rz.scp.css */
