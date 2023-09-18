@@ -356,11 +356,11 @@
     }
     private void MoveFnStopTouch(TouchEventArgs e)
     {
+        stateContainer.updateUndo();
         foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
         {
             if (function.dragFn)
             {
-                stateContainer.updateUndo();
                 if (stateContainer.couplingList.Count > 0)
                 {
                     foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr || x.toFn == function.IDNr))
@@ -378,11 +378,11 @@
     }
     private void MoveFnStop(MouseEventArgs e)
     {
+        stateContainer.updateUndo();
         foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
         {
             if (function.dragFn)
             {
-                stateContainer.updateUndo();
                 if (stateContainer.couplingList.Count > 0)
                 {
                     foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr || x.toFn == function.IDNr))
