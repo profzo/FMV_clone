@@ -30,7 +30,7 @@
                 <InputFile id="openFileBtn" OnChange="bFMI_dataImport" single accept=".csv" title="Link to external data" />
             </div>
             <button type="button" class="btn btn-FMI oi oi-file" title=@Loc["FMI_SHOW_LOG"] tabindex="26" @onclick=bFMI_showlog></button>
-            <button type="button" class="btn btn-FMI oi oi-dashboard" title="Display results setup" tabindex="26"></button>
+            <button type="button" class="btn btn-FMI oi oi-dashboard" title="Display results setup" tabindex="26" @onclick=bFMI_results></button>
         </div>
     </div>
     @if (stateContainer.selectedFn == "-1")
@@ -400,6 +400,20 @@
         stateContainer.showFMIPopup = !stateContainer.showFMIPopup;
         refreshParent.InvokeAsync();
     }
+    private void bFMI_results()
+    {
+        stateContainer.updateDisplaySetup("colour_t0", "-1");
+        stateContainer.updateDisplaySetup("colour_t1", "0");
+        stateContainer.updateDisplaySetup("colour_t2", "0.5");
+        stateContainer.updateDisplaySetup("colour_t3", "1");
+        stateContainer.updateDisplaySetup("colour_t4", "2");
+
+        stateContainer.updateDisplaySetup("tracer_t", "Active");
+
+        stateContainer.updateDisplaySetup("c_t0_value", "#40CFFF");
+        stateContainer.updateDisplaySetup("c_t2_value", "#FFFF00");
+        stateContainer.updateDisplaySetup("c_t4_value", "#F00000");
+    }
     private void bFMI_reset()
     {
         isPlaying = false;
@@ -411,6 +425,7 @@
         {
             fn.resetAspects();
             fn.resetVariables();
+            fn.toolTip = "";
             foreach (string[] mdKey in fn.metadata) //[0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute
             {
                 if (mdKey[1].Length > 0) //metadata key has a value
@@ -656,6 +671,7 @@
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate = true;
+                        var activateAll = true;
                         var fnMD = fnBG.metadata.Find(x => x[0] == "Activate");
                         if (fnMD is not null)
                         {
@@ -663,13 +679,17 @@
                             {
                                 canActivate = false;
                             }
+                            if (fnMD[1] != "1" && fnMD[1] != "true")
+                            {
+                                activateAll = false;
+                            }
                         }
                         if (canActivate)
                         {
                             fnBG.wasActive = true;
                             fnBG.fmiHighlight = "entry-fill";
                             trackHighlights += 1;
-                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && (activateAll || fnMD![1].Contains(x.label))))
                             {
                                 activeAspectsArray.Add(coupling);
                             }
@@ -717,6 +737,7 @@
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate0 = true;
+                        var activateAll0 = true;
                         var fnMD0 = fnBG.metadata.Find(x => x[0] == "Activate");
                         if (fnMD0 is not null)
                         {
@@ -724,13 +745,17 @@
                             {
                                 canActivate0 = false;
                             }
+                            if (fnMD0[1] != "1" && fnMD0[1] != "true")
+                            {
+                                activateAll0 = false;
+                            }
                         }
                         if (canActivate0)
                         {
                             fnBG.wasActive = true;
                             fnBG.fmiHighlight = "background-fill";
                             trackHighlights += 1;
-                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr))
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && (activateAll0 || fnMD0![1].Contains(x.label))))
                             {
                                 coupling.wasActive = true;
                                 coupling.activated = true;
@@ -843,12 +868,17 @@
                             stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                             //
                             var canActivate1 = true;
+                            var activateAll1 = true;
                             var fnMD1 = fnBG2.metadata.Find(x => x[0] == "Activate");
                             if (fnMD1 is not null)
                             {
                                 if (fnMD1[1] == "0" || fnMD1[1] == "false")
                                 {
                                     canActivate1 = false;
+                                }
+                                if (fnMD1[1] != "1" && fnMD1[1] != "true")
+                                {
+                                    activateAll1 = false;
                                 }
                             }
                             if (canActivate1)
@@ -857,7 +887,7 @@
                                 fnBG2.fmiHighlight = "entry-fill";
                                 trackHighlights += 1;
                                 stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
-                                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
+                                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn && (activateAll1 || fnMD1![1].Contains(x.label))))
                                 { //This activates the Outputs of the current Function
                                     activeAspectsArray.Add(coupling);
                                 }
@@ -906,12 +936,34 @@
                         stateContainer.metadataDS.Tables["Metadata"]!.Rows.Add(row);
                         //
                         var canActivate2 = true;
+                        var activateAll2 = true;
+                        var activateOnly = "";
                         var fnMD2 = fnBG2.metadata.Find(x => x[0] == "Activate");
                         if (fnMD2 is not null)
                         {
                             if (fnMD2[1] == "0" || fnMD2[1] == "false")
                             {
                                 canActivate2 = false;
+                            }
+                            if (fnMD2[1] != "1" && fnMD2[1] != "true")
+                            {
+                                activateAll2 = false;
+                                activateOnly = fnMD2[1];
+                            }
+                        }
+                        var fnMDv2 = fnBG2.metadata.Find(x => x[0] == "Variable");
+                        if (fnMDv2 is not null)
+                        {
+                            stateContainer.updateUndo();
+                            if (fnMDv2[1] == "1" || fnMDv2[1] == "true")
+                            {
+                                fnBG2.FunctionType = "1";
+                                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fnBG2.IDNr}]/FunctionType")!.InnerText = "1";
+                            }
+                            else
+                            {
+                                fnBG2.FunctionType = "0";
+                                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fnBG2.IDNr}]/FunctionType")!.InnerText = "0";
                             }
                         }
                         if (canActivate2)
@@ -947,8 +999,10 @@
                                     coupling.fmiHighlight = "";
                                 }
                             }
-                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn))
+                            Console.WriteLine($"activateOnly: {activateOnly}");
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn && (activateAll2 || activateOnly.Contains(x.label))))
                             { //This activates the Outputs of the current Function
+                                Console.WriteLine($"coupling.Name: {coupling.label}");
                                 activeAspectsArray.Add(coupling);
                             }
                         }
@@ -994,6 +1048,7 @@
     }
     private void evaluate(Function iBG)
     {
+        var showVariability = false;
         calcVariables(iBG); //calculate the new variable values for the given function
         if (iBG.metadata is not null)
         {
@@ -1014,23 +1069,130 @@
                     {
                         fnMD[md3Key[0]] = md3Key[1];
                     }
-                    //
-                    //if (fnMD.name() == tracer_t.text)
-                    //{
-                    //    getFunction.@Kt = fnMD.text();
-                    //    functionArray[iBG].xmlData.@Kt = fnMD.text();
-                    //}
-                    //if (fnMD.name() == tracer_p.text)
-                    //{
+
+                    if (md3Key[0] == stateContainer.displaySetup["tracer_t"])
+                    {
+                        stateContainer.updateKvalue(iBG.IDNr, "Kt", md3Key[1]);
+                        iBG.Kt = double.Parse(md3Key[1], CultureInfo.InvariantCulture);
+                        showVariability = true;
+                    }
+                    // if (fnMD.name() == tracer_p.text)
+                    // {
                     //    getFunction.@Kp = fnMD.text();
                     //    functionArray[iBG].xmlData.@Kp = fnMD.text();
-                    //}
+                    // }
                 //
                 }
             }
         }
         //showVariability = true;
-        //checkVariability_DrawResults(getFunction);
+        if (showVariability)
+        {
+            checkVariability_DrawResults(iBG);
+        }
+    }
+    private void checkVariability_DrawResults(Function iBG)
+    {
+        if (iBG.FunctionType != "2")
+        { //ignore background functions
+            if (stateContainer.displaySetup["tracer_t"].Length > 0)
+            {
+                iBG.toolTip = $"{stateContainer.displaySetup["tracer_t"]} = {iBG.Kt}\n";
+                //double.Parse(iBG.Kt, CultureInfo.InvariantCulture)
+                Console.WriteLine($"iBG.Kt: {iBG.Kt}");
+                Console.WriteLine($"colour_t1: {stateContainer.displaySetup["colour_t1"]}");
+                if (iBG.Kt <= double.Parse(stateContainer.displaySetup["colour_t1"], CultureInfo.InvariantCulture)) // && stateContainer.c_t1_active)
+                {
+                    stateContainer.displaySetup["tC_stroke"] = stateContainer.displaySetup["c_t0_value"];
+                    stateContainer.displaySetup["tC_opacity"] = (0.75 - (iBG.Kt - double.Parse(stateContainer.displaySetup["colour_t0"], CultureInfo.InvariantCulture) * 0.25 / (double.Parse(stateContainer.displaySetup["colour_t1"], CultureInfo.InvariantCulture) - double.Parse(stateContainer.displaySetup["colour_t0"], CultureInfo.InvariantCulture)))).ToString("0.##", CultureInfo.InvariantCulture); //C
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t0_value, 0.75 - (Number(itemF.@Kt) - colour_t0) * 0.25 / (colour_t1 - colour_t0)); //C
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, (Number(itemF.@Kt) - colour_t0) * 0.5 / (colour_t1 - colour_t0)); //Y
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    // }
+                    // else if (Number(itemF.@Kt) <= colour_t2 && c_t2_active)
+                    // {
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t0_value, 0.5 - (Number(itemF.@Kt) - colour_t1) * 0.5 / (colour_t2 - colour_t1)); //C
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.5 + (Number(itemF.@Kt) - colour_t1) * 0.25 / (colour_t2 - colour_t1)); //Y
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    // }
+                    // else if (Number(itemF.@Kt) <= colour_t3 && c_t3_active)
+                    // {
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.75 - (Number(itemF.@Kt) - colour_t2) * 0.25 / (colour_t3 - colour_t2)); //Y
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, (Number(itemF.@Kt) - colour_t2) * 0.5 / (colour_t3 - colour_t2)); //M
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    // }
+                    // else if (Number(itemF.@Kt) <= colour_t4 && c_t4_active)
+                    // {
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.5 - (Number(itemF.@Kt) - colour_t3) * 0.5 / (colour_t4 - colour_t3)); //Y
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, 0.5 + (Number(itemF.@Kt) - colour_t3) * 0.25 / (colour_t4 - colour_t3)); //M
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    // }
+                    // else
+                    // {
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, 0.75); //M
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
+                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                }
+            }
+            // if (checkVariability.selected || tracer_p.text.length > 0)
+            // {
+            //     functionArray[itemF.IDNr].fnTitle.toolTip += tracer_p.text + " = " + itemF.@Kp;
+            //     if (Number(itemF.@Kp) <= colour_p1 && c_p1_active)
+            //     {
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p0_value, 0.75 - (Number(itemF.@Kp) - colour_p0) * 0.25 / (colour_p1 - colour_p0)); //C
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, (Number(itemF.@Kp) - colour_p0) * 0.5 / (colour_p1 - colour_p0)); //Y
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //     }
+            //     else if (Number(itemF.@Kp) <= colour_p2 && c_p2_active)
+            //     {
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p0_value, 0.5 - (Number(itemF.@Kp) - colour_p1) * 0.5 / (colour_p2 - colour_p1)); //C
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.5 + (Number(itemF.@Kp) - colour_p1) * 0.25 / (colour_p2 - colour_p1)); //Y
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //     }
+            //     else if (Number(itemF.@Kp) <= colour_p3 && c_p3_active)
+            //     {
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.75 - (Number(itemF.@Kp) - colour_p2) * 0.25 / (colour_p3 - colour_p2)); //Y
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, (Number(itemF.@Kp) - colour_p2) * 0.5 / (colour_p3 - colour_p2)); //M
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //     }
+            //     else if (Number(itemF.@Kp) <= colour_p4 && c_p4_active)
+            //     {
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.5 - (Number(itemF.@Kp) - colour_p3) * 0.5 / (colour_p4 - colour_p3)); //Y
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, 0.5 + (Number(itemF.@Kp) - colour_p3) * 0.25 / (colour_p4 - colour_p3)); //M
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //     }
+            //     else
+            //     {
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, 1); //M
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
+            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
+            //     }
+            // }
+        }
     }
     private void calcVariables(Function iBG)
     {
@@ -1186,6 +1348,8 @@
         {
             nextChar();
             string x = parseExpression();
+            Console.WriteLine($"str: {str}; Length: {str.Length}; pos: {pos}");
+            Console.WriteLine($"x: {x}");
             if (pos < str.Length)
             {
                 return "NaN";
@@ -1204,11 +1368,11 @@
             {
                 if (eat('+')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
-                    return x;
+                    //return x;
                 }
                 else if (eat('-')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
-                    return x;
+                    //return x;
                 }
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
@@ -1237,17 +1401,18 @@
                     bool tA = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 && tA ? "1" : "0";
                     eat('&');
-                    return x;
+                    //return x;
                 }
                 else if (eat('|'))
                 { // boolean OR
                     bool tO = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 || tO ? "1" : "0";
                     eat('|');
-                    return x;
+                    //return x;
                 }
                 else return x;
             }
+            return x;
         }
         string parseTerm() 
         {
@@ -1256,14 +1421,15 @@
             {
                 if (eat('*')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
-                    return x;
+                    //return x;
                 }
                 else if (eat('/')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
-                    return x;
+                    //return x;
                 }
                 else return x;
             }
+            return x;
         }
         string parseFactor() 
         {

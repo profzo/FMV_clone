@@ -75,6 +75,9 @@ namespace FMV_Sandbox.Shared
         public string profileT { get; set; }
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
+        public double Kt { get; set; }
+        public double Kp { get; set; }
+        public string toolTip { get; set; } = "";
         public bool dragFn { get; set; } = false;
         public string fnClass { get; set; } = "fn-point";
         public string fnStyle

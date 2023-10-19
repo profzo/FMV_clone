@@ -187,6 +187,18 @@
                     <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
                 }
             </text>
+            @if (function.toolTip.Length > 0)
+            {
+                Console.WriteLine($"tracer-t-path: {render[$"{function.fnStyle}:tracer-t-path"]}");
+                <title>@function.toolTip</title>
+                @if (stateContainer.displaySetup.ContainsKey("tC_stroke"))
+                {
+                    <g stroke-width="12" stroke=@stateContainer.displaySetup["tC_stroke"] stroke-linecap="round"
+                       opacity=@stateContainer.displaySetup["tC_opacity"]>
+                        <path fill="none" d=@render[$"{function.fnStyle}:tracer-t-path"] />
+                    </g>
+                }
+            }
         </g>
     }
 }
