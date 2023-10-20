@@ -402,17 +402,21 @@
     }
     private void bFMI_results()
     {
-        stateContainer.updateDisplaySetup("colour_t0", "-1");
-        stateContainer.updateDisplaySetup("colour_t1", "0");
-        stateContainer.updateDisplaySetup("colour_t2", "0.5");
-        stateContainer.updateDisplaySetup("colour_t3", "1");
-        stateContainer.updateDisplaySetup("colour_t4", "2");
+        for (var i = 1; i <= 2; i++)
+        {
+            stateContainer.updateDisplaySetup($"colour_{i}0", "-1");
+            stateContainer.updateDisplaySetup($"colour_{i}1", "0");
+            stateContainer.updateDisplaySetup($"colour_{i}2", "0.5");
+            stateContainer.updateDisplaySetup($"colour_{i}3", "1");
+            stateContainer.updateDisplaySetup($"colour_{i}4", "2");
 
-        stateContainer.updateDisplaySetup("tracer_t", "Active");
+            stateContainer.updateDisplaySetup($"tracer_{i}", "Active");
 
-        stateContainer.updateDisplaySetup("c_t0_value", "#40CFFF");
-        stateContainer.updateDisplaySetup("c_t2_value", "#FFFF00");
-        stateContainer.updateDisplaySetup("c_t4_value", "#F00000");
+            stateContainer.updateDisplaySetup($"c_{i}0_value", "#40CFFF");
+            stateContainer.updateDisplaySetup($"c_{i}2_value", "#FFFF00");
+            stateContainer.updateDisplaySetup($"c_{i}4_value", "#F00000");
+        }
+        stateContainer.updateDisplaySetup("hideFMIhighlight","true");
     }
     private void bFMI_reset()
     {
@@ -425,6 +429,7 @@
         {
             fn.resetAspects();
             fn.resetVariables();
+            fn.resetKvalues(); 
             fn.toolTip = "";
             foreach (string[] mdKey in fn.metadata) //[0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute
             {
@@ -1069,12 +1074,13 @@
                     {
                         fnMD[md3Key[0]] = md3Key[1];
                     }
-
-                    if (md3Key[0] == stateContainer.displaySetup["tracer_t"])
+                    for (var i = 1; i <= 2; i++)
                     {
-                        stateContainer.updateKvalue(iBG.IDNr, "Kt", md3Key[1]);
-                        iBG.Kt = double.Parse(md3Key[1], CultureInfo.InvariantCulture);
-                        showVariability = true;
+                        if (stateContainer.displaySetup.ContainsKey($"tracer_{i}") && md3Key[0] == stateContainer.displaySetup[$"tracer_{i}"])
+                        {
+                            stateContainer.updateKvalue(iBG, $"K{i}", md3Key[1]);
+                            showVariability = true;
+                        }
                     }
                     // if (fnMD.name() == tracer_p.text)
                     // {
@@ -1086,112 +1092,58 @@
             }
         }
         //showVariability = true;
-        if (showVariability)
+        if (showVariability && iBG.FunctionType != "2") //ignore background functions
         {
             checkVariability_DrawResults(iBG);
         }
     }
     private void checkVariability_DrawResults(Function iBG)
     {
-        if (iBG.FunctionType != "2")
-        { //ignore background functions
-            if (stateContainer.displaySetup["tracer_t"].Length > 0)
+        iBG.toolTip = "";
+        for (var i = 1; i <= 2; i++)
+        { 
+            if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0)
             {
-                iBG.toolTip = $"{stateContainer.displaySetup["tracer_t"]} = {iBG.Kt}\n";
-                //double.Parse(iBG.Kt, CultureInfo.InvariantCulture)
-                Console.WriteLine($"iBG.Kt: {iBG.Kt}");
-                Console.WriteLine($"colour_t1: {stateContainer.displaySetup["colour_t1"]}");
-                if (iBG.Kt <= double.Parse(stateContainer.displaySetup["colour_t1"], CultureInfo.InvariantCulture)) // && stateContainer.c_t1_active)
+                iBG.toolTip += $"{stateContainer.displaySetup[$"tracer_{i}"]} = {iBG.Kvalues[$"K{i}"]}\n";
+                double d_t1 = stateContainer.displaySetup[$"colour_{i}1"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}1"], CultureInfo.InvariantCulture) : double.NaN;
+                double d_t2 = stateContainer.displaySetup[$"colour_{i}2"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}2"], CultureInfo.InvariantCulture) : double.NaN;
+                double d_t3 = stateContainer.displaySetup[$"colour_{i}3"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}3"], CultureInfo.InvariantCulture) : double.NaN;
+                double d_t4 = stateContainer.displaySetup[$"colour_{i}4"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}4"], CultureInfo.InvariantCulture) : double.NaN;
+                if (d_t1 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t1)
                 {
-                    stateContainer.displaySetup["tC_stroke"] = stateContainer.displaySetup["c_t0_value"];
-                    stateContainer.displaySetup["tC_opacity"] = (0.75 - (iBG.Kt - double.Parse(stateContainer.displaySetup["colour_t0"], CultureInfo.InvariantCulture) * 0.25 / (double.Parse(stateContainer.displaySetup["colour_t1"], CultureInfo.InvariantCulture) - double.Parse(stateContainer.displaySetup["colour_t0"], CultureInfo.InvariantCulture)))).ToString("0.##", CultureInfo.InvariantCulture); //C
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t0_value, 0.75 - (Number(itemF.@Kt) - colour_t0) * 0.25 / (colour_t1 - colour_t0)); //C
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, (Number(itemF.@Kt) - colour_t0) * 0.5 / (colour_t1 - colour_t0)); //Y
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    // }
-                    // else if (Number(itemF.@Kt) <= colour_t2 && c_t2_active)
-                    // {
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t0_value, 0.5 - (Number(itemF.@Kt) - colour_t1) * 0.5 / (colour_t2 - colour_t1)); //C
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.5 + (Number(itemF.@Kt) - colour_t1) * 0.25 / (colour_t2 - colour_t1)); //Y
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    // }
-                    // else if (Number(itemF.@Kt) <= colour_t3 && c_t3_active)
-                    // {
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.75 - (Number(itemF.@Kt) - colour_t2) * 0.25 / (colour_t3 - colour_t2)); //Y
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, (Number(itemF.@Kt) - colour_t2) * 0.5 / (colour_t3 - colour_t2)); //M
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    // }
-                    // else if (Number(itemF.@Kt) <= colour_t4 && c_t4_active)
-                    // {
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t2_value, 0.5 - (Number(itemF.@Kt) - colour_t3) * 0.5 / (colour_t4 - colour_t3)); //Y
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, 0.5 + (Number(itemF.@Kt) - colour_t3) * 0.25 / (colour_t4 - colour_t3)); //M
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
-                    // }
-                    // else
-                    // {
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_t4_value, 0.75); //M
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy - 25.5);
-                    //     functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy - 25.5);
+                    var d_t0 = double.Parse(stateContainer.displaySetup[$"colour_{i}0"], CultureInfo.InvariantCulture);
+                    iBG.Cvalues[$"{i}C_stroke"] = stateContainer.displaySetup[$"c_{i}0_value"];
+                    iBG.Cvalues[$"{i}C_opacity"] = (0.75 - (iBG.Kvalues[$"K{i}"] - d_t0) * 0.25 / (d_t1 - d_t0)).ToString("0.##", CultureInfo.InvariantCulture);
+                    iBG.Cvalues[$"{i}Y_stroke"] = stateContainer.displaySetup[$"c_{i}2_value"];
+                    iBG.Cvalues[$"{i}Y_opacity"] = ((iBG.Kvalues[$"K{i}"] - d_t0) * 0.5 / (d_t1 - d_t0)).ToString("0.##", CultureInfo.InvariantCulture);
+                }
+                else if (d_t2 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t2)
+                {
+                    iBG.Cvalues[$"{i}C_stroke"] = stateContainer.displaySetup[$"c_{i}0_value"];
+                    iBG.Cvalues[$"{i}C_opacity"] = (0.5 - (iBG.Kvalues[$"K{i}"] - d_t1) * 0.5 / (d_t2 - d_t1)).ToString("0.##", CultureInfo.InvariantCulture);
+                    iBG.Cvalues[$"{i}Y_stroke"] = stateContainer.displaySetup[$"c_{i}2_value"];
+                    iBG.Cvalues[$"{i}Y_opacity"] = (0.5 + (iBG.Kvalues[$"K{i}"] - d_t1) * 0.25 / (d_t2 - d_t1)).ToString("0.##", CultureInfo.InvariantCulture);
+                }
+                else if (d_t3 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t3)
+                {
+                    iBG.Cvalues[$"{i}Y_stroke"] = stateContainer.displaySetup[$"c_{i}2_value"];
+                    iBG.Cvalues[$"{i}Y_opacity"] = (0.75 - (iBG.Kvalues[$"K{i}"] - d_t2) * 0.25 / (d_t3 - d_t2)).ToString("0.##", CultureInfo.InvariantCulture);
+                    iBG.Cvalues[$"{i}M_stroke"] = stateContainer.displaySetup[$"c_{i}4_value"];
+                    iBG.Cvalues[$"{i}M_opacity"] = ((iBG.Kvalues[$"K{i}"] - d_t2) * 0.5 / (d_t3 - d_t2)).ToString("0.##", CultureInfo.InvariantCulture);
+                }
+                else if (d_t4 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t4)
+                {
+                    iBG.Cvalues[$"{i}Y_stroke"] = stateContainer.displaySetup[$"c_{i}2_value"];
+                    iBG.Cvalues[$"{i}Y_opacity"] = (0.5 - (iBG.Kvalues[$"K{i}"] - d_t3) * 0.5 / (d_t4 - d_t3)).ToString("0.##", CultureInfo.InvariantCulture);
+                    iBG.Cvalues[$"{i}M_stroke"] = stateContainer.displaySetup[$"c_{i}4_value"];
+                    iBG.Cvalues[$"{i}M_opacity"] = (0.5 + (iBG.Kvalues[$"K{i}"] - d_t3) * 0.25 / (d_t4 - d_t3)).ToString("0.##", CultureInfo.InvariantCulture);
+                }
+                else
+                {
+                    iBG.Cvalues[$"{i}M_stroke"] = stateContainer.displaySetup[$"c_{i}4_value"];
+                    iBG.Cvalues[$"{i}M_opacity"] = "0.75";
                 }
             }
-            // if (checkVariability.selected || tracer_p.text.length > 0)
-            // {
-            //     functionArray[itemF.IDNr].fnTitle.toolTip += tracer_p.text + " = " + itemF.@Kp;
-            //     if (Number(itemF.@Kp) <= colour_p1 && c_p1_active)
-            //     {
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p0_value, 0.75 - (Number(itemF.@Kp) - colour_p0) * 0.25 / (colour_p1 - colour_p0)); //C
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, (Number(itemF.@Kp) - colour_p0) * 0.5 / (colour_p1 - colour_p0)); //Y
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //     }
-            //     else if (Number(itemF.@Kp) <= colour_p2 && c_p2_active)
-            //     {
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p0_value, 0.5 - (Number(itemF.@Kp) - colour_p1) * 0.5 / (colour_p2 - colour_p1)); //C
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.5 + (Number(itemF.@Kp) - colour_p1) * 0.25 / (colour_p2 - colour_p1)); //Y
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //     }
-            //     else if (Number(itemF.@Kp) <= colour_p3 && c_p3_active)
-            //     {
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.75 - (Number(itemF.@Kp) - colour_p2) * 0.25 / (colour_p3 - colour_p2)); //Y
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, (Number(itemF.@Kp) - colour_p2) * 0.5 / (colour_p3 - colour_p2)); //M
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //     }
-            //     else if (Number(itemF.@Kp) <= colour_p4 && c_p4_active)
-            //     {
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p2_value, 0.5 - (Number(itemF.@Kp) - colour_p3) * 0.5 / (colour_p4 - colour_p3)); //Y
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, 0.5 + (Number(itemF.@Kp) - colour_p3) * 0.25 / (colour_p4 - colour_p3)); //M
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //     }
-            //     else
-            //     {
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineStyle(12, c_p4_value, 1); //M
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.moveTo(posIx + 29, posIy + 25.5);
-            //         functionArray[itemF.IDNr].fnCanvas.graphics.lineTo(posIx + 29 + 29.5, posIy + 25.5);
-            //     }
-            // }
         }
     }
     private void calcVariables(Function iBG)
@@ -1398,21 +1350,20 @@
                 }
                 else if (eat('&'))
                 { // boolean AND
+                    eat('&');
                     bool tA = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 && tA ? "1" : "0";
-                    eat('&');
                     //return x;
                 }
                 else if (eat('|'))
                 { // boolean OR
+                    eat('|');
                     bool tO = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
                     x = double.Parse(x, CultureInfo.InvariantCulture) > 0 || tO ? "1" : "0";
-                    eat('|');
                     //return x;
                 }
                 else return x;
             }
-            return x;
         }
         string parseTerm() 
         {
@@ -1429,7 +1380,6 @@
                 }
                 else return x;
             }
-            return x;
         }
         string parseFactor() 
         {

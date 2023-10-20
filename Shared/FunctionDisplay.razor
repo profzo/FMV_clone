@@ -9,7 +9,7 @@
     //foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
     {
         <g class=@function.fnClass transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onclick=@((e) => SelectFn(e, function.IDNr, function.IDName))>
-            @if (function.fmiHighlight != "")
+            @if (function.fmiHighlight != "" && stateContainer.displaySetup["hideFMIhighlight"] != "true")
             { //this is the highlight if the function is highlighted by the FMI
                 <circle id="fmi-highlight" style=@highlightSpeed() cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.fmiHighlight})") opacity="0.75" />
             }
@@ -189,14 +189,30 @@
             </text>
             @if (function.toolTip.Length > 0)
             {
-                Console.WriteLine($"tracer-t-path: {render[$"{function.fnStyle}:tracer-t-path"]}");
                 <title>@function.toolTip</title>
-                @if (stateContainer.displaySetup.ContainsKey("tC_stroke"))
+                for (var i = 1; i <= 2; i++)
                 {
-                    <g stroke-width="12" stroke=@stateContainer.displaySetup["tC_stroke"] stroke-linecap="round"
-                       opacity=@stateContainer.displaySetup["tC_opacity"]>
-                        <path fill="none" d=@render[$"{function.fnStyle}:tracer-t-path"] />
-                    </g>
+                    if (function.Cvalues.ContainsKey($"{i}C_stroke"))
+                    {
+                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
+                           opacity=@function.Cvalues[$"{i}C_opacity"]>
+                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                        </g>
+                    }
+                    if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
+                    {
+                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
+                           opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                        </g>
+                    }
+                    if (function.Cvalues.ContainsKey($"{i}M_stroke"))
+                    {
+                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
+                           opacity=@function.Cvalues[$"{i}M_opacity"]>
+                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                        </g>
+                    }
                 }
             }
         </g>

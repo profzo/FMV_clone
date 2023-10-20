@@ -242,6 +242,19 @@
             stateContainer.scaleZoom = 1.5;
             stateContainer.projectData_Undo[0] = new XmlDocument();
             stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
+            for (var i = 1; i <= 2; i++)
+            {
+                stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
+                stateContainer.initialDisplaySetup($"colour_{i}1", "0");
+                stateContainer.initialDisplaySetup($"colour_{i}2", "0.5");
+                stateContainer.initialDisplaySetup($"colour_{i}3", "1");
+                stateContainer.initialDisplaySetup($"colour_{i}4", "2");
+                stateContainer.initialDisplaySetup($"tracer_{i}", "");
+                stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
+                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
+                stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+            }
+            stateContainer.initialDisplaySetup("hideFMIhighlight", "");
             stateContainer.inputDropStatus = "file-input-zone-hide";
             stateContainer.fileLoaded = true;
         }
@@ -324,6 +337,7 @@
         profileT.Value = "";
         itemF.Attributes.Append(profileT);
         //if (selectedFn>-1) {selectGroupChildren(false);}
+        //add the Function to the DataTable, and potentially metadata
         stateContainer.isDisabled = false;
         stateContainer.selectedLabel = "";
         XmlAttribute fnX = stateContainer.projectData_Undo[0].CreateAttribute("x");
@@ -333,6 +347,7 @@
         itemF.Attributes.Append(fnX);
         itemF.Attributes.Append(fnY);
         stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.AppendChild(itemF);
+        stateContainer.CreateMetadataTable(itemF);
         stateContainer.functionList.Add(new Function(itemF));
         stateContainer.selectedFn = maxFn.ToString();
         stateContainer.fnName = "";
@@ -626,6 +641,21 @@
         stateContainer.tempZoomA = tryZoomA;
         stateContainer.tempZoomF = tryZoomF;
         stateContainer.scaleZoom = tryZoomS;
+
+        for (var i = 1; i <= 2; i++)
+        {
+            stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
+            stateContainer.initialDisplaySetup($"colour_{i}1", "0");
+            stateContainer.initialDisplaySetup($"colour_{i}2", "0.5");
+            stateContainer.initialDisplaySetup($"colour_{i}3", "1");
+            stateContainer.initialDisplaySetup($"colour_{i}4", "2");
+            stateContainer.initialDisplaySetup($"tracer_{i}", "");
+            stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
+            stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
+            stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+        }
+        stateContainer.initialDisplaySetup("hideFMIhighlight", "");
+
         stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
         stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
         newFnX = 20;

@@ -14,7 +14,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "11",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",
@@ -104,7 +105,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "12",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",
@@ -200,7 +202,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "11",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",
@@ -290,7 +293,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "12",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",
@@ -386,7 +390,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "11",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",
@@ -476,7 +481,8 @@
     "parent-fill": "#00F2FF",
     "fn-font-wrap": "14",
     "aspect-font-wrap": "15",
-    "tracer-t-path": "M 35 25 l 29.5 0",
+    "tracer-1-path": "M 35 25 l 29.5 0",
+    "tracer-2-path": "M 35 75 l 29.5 0",
     "0": {
       "Description": "FunctionType = 0",
       "Name": "Foreground",

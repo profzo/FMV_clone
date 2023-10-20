@@ -145,15 +145,6 @@ namespace FMV_Sandbox.Shared
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
         public Dictionary<string,string> displaySetup = new Dictionary<string,string>();
-        //public string tracer_t { get; set; } = "";
-        //public string colour_t0 { get; set; } = "";
-        //public string colour_t1 { get; set; } = "";
-        //public string colour_t2 { get; set; } = "";
-        //public string colour_t3 { get; set; } = "";
-        //public string colour_t4 { get; set; } = "";
-        //public string c_t0_value { get; set; } = "";
-        //public string c_t2_value { get; set; } = "";
-        //public string c_t4_value { get; set; } = "";
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;
@@ -222,13 +213,30 @@ namespace FMV_Sandbox.Shared
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value = value;
             displaySetup[attr] = value;
         }
-        public void updateKvalue(string IDNr, string attr, string value)
+        public void initialDisplaySetup(string attr, string value)
         {
-            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={IDNr}]/@{attr}") == null)
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}") == null)
             {
-                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={IDNr}]")!.Attributes!.Append(projectData_Undo[0].CreateAttribute(attr));
+                projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(projectData_Undo[0].CreateAttribute(attr));
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value = value;
             }
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={IDNr}]/@{attr}")!.Value = value;
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value is not null)
+            {
+                displaySetup[attr] = projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value!;
+            }
+            else
+            {
+                displaySetup[attr] = "";
+            }
+        }
+        public void updateKvalue(Function fn, string attr, string value)
+        {
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]/@{attr}") == null)
+            {
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]")!.Attributes!.Append(projectData_Undo[0].CreateAttribute(attr));
+            }
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]/@{attr}")!.Value = value;
+            fn.Kvalues[attr] = double.Parse(value, CultureInfo.InvariantCulture);
         }
         public void updateColor(string selectedColor)
         {

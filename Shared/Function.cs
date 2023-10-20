@@ -75,8 +75,8 @@ namespace FMV_Sandbox.Shared
         public string profileT { get; set; }
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
-        public double Kt { get; set; }
-        public double Kp { get; set; }
+        public Dictionary<string, double> Kvalues { get; set; } = new Dictionary<string, double>();
+        public Dictionary<string, string> Cvalues { get; set; } = new Dictionary<string, string>();
         public string toolTip { get; set; } = "";
         public bool dragFn { get; set; } = false;
         public string fnClass { get; set; } = "fn-point";
@@ -254,6 +254,11 @@ namespace FMV_Sandbox.Shared
         public void resetVariables() 
         {
 			_variables = new Dictionary<string, string[]> ();
-		}
+        }
+        public void resetKvalues()
+        {
+            Kvalues = new Dictionary<string, double>();
+            Cvalues = new Dictionary<string, string>();
+        }
     }
 }

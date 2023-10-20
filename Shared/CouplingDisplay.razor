@@ -10,7 +10,7 @@
         {
             <path fill="none" stroke-width="5" stroke=@render[$"{stateContainer.newFnStyle}:selected-fill"] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
         }
-        else if (coupling.fmiHighlight != "") //check for FMI highlighting
+        else if (coupling.fmiHighlight != "" && stateContainer.displaySetup["hideFMIhighlight"] != "true") //check for FMI highlighting
         {
             <path id="fmi-highlight" style=@highlightSpeed() fill="none" stroke-width="5" stroke=@render[$"{stateContainer.newFnStyle}:{coupling.fmiHighlight}"] stroke-linecap="round" opacity="0.5" d=@coupling.curve2 />
         }
