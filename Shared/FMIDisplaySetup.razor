@@ -88,15 +88,43 @@
     }
     private void updateKey(ChangeEventArgs e)
     {
-        stateContainer.updateDisplaySetup($"tracer_{selectedDisplay}", e.Value.ToString());
+        stateContainer.updateDisplaySetup($"tracer_{selectedDisplay}", e.Value?.ToString() ?? "");
     }
     private void updateCvalue(ChangeEventArgs e, string Cindex)
     {
-        stateContainer.updateDisplaySetup($"c_{selectedDisplay}{Cindex}_value", e.Value.ToString());
+        stateContainer.updateDisplaySetup($"c_{selectedDisplay}{Cindex}_value", e.Value?.ToString() ?? "");
     }
     private void updateTvalue(ChangeEventArgs e, string Tindex)
     {
-        stateContainer.updateDisplaySetup($"colour_{selectedDisplay}{Tindex}", e.Value.ToString());
+        stateContainer.updateDisplaySetup($"colour_{selectedDisplay}{Tindex}", e.Value?.ToString() ?? "");
+    }
+    private void checkValues()
+    {
+        var getcolour4 = stateContainer.displayValue[$"colour_{selectedDisplay}4"];
+        var getc_4 = stateContainer.displaySetup[$"c_{selectedDisplay}4_value"];
+        if (stateContainer.displayValue[$"colour_{selectedDisplay}0"] is not double.NaN)
+        {
+            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}0"];
+            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = stateContainer.displaySetup[$"c_{selectedDisplay}0_value"];
+        }
+        if (stateContainer.displayValue[$"colour_{selectedDisplay}1"] is not double.NaN)
+        {
+            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}1"];
+        }
+        if (stateContainer.displayValue[$"colour_{selectedDisplay}2"] is not double.NaN)
+        {
+            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}2"];
+            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = stateContainer.displaySetup[$"c_{selectedDisplay}2_value"];
+        }
+        if (stateContainer.displayValue[$"colour_{selectedDisplay}3"] is not double.NaN)
+        {
+            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}3"];
+        }
+        if (getcolour4 is not double.NaN)
+        {
+            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = getcolour4;
+            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = getc_4;
+        }
     }
     private async void selectDisplay(MouseEventArgs e)
     {

@@ -1090,20 +1090,10 @@
             if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0 && iBG.Kvalues.ContainsKey($"K{i}"))
             {
                 iBG.toolTip += $"{stateContainer.displaySetup[$"tracer_{i}"]} = {iBG.Kvalues[$"K{i}"]}\n";
-                Console.WriteLine($"colour_{i}0: {stateContainer.displaySetup[$"colour_{i}0"]}; ");
-                Console.WriteLine($"colour_{i}1: {stateContainer.displaySetup[$"colour_{i}1"]}; ");
-                Console.WriteLine($"colour_{i}2: {stateContainer.displaySetup[$"colour_{i}2"]}; ");
-                Console.WriteLine($"colour_{i}3: {stateContainer.displaySetup[$"colour_{i}3"]}; ");
-                Console.WriteLine($"colour_{i}4: {stateContainer.displaySetup[$"colour_{i}4"]}; ");
                 double d_t1 = stateContainer.displayValue[$"colour_{i}1"];
                 double d_t2 = stateContainer.displayValue[$"colour_{i}2"];
                 double d_t3 = stateContainer.displayValue[$"colour_{i}3"];
                 double d_t4 = stateContainer.displayValue[$"colour_{i}4"];
-                Console.WriteLine($"K{i}: {iBG.Kvalues[$"K{i}"]}");
-                Console.WriteLine($"    d_t1: {d_t1}; ");
-                Console.WriteLine($"    d_t2: {d_t2}; ");
-                Console.WriteLine($"    d_t3: {d_t3}; ");
-                Console.WriteLine($"    d_t4: {d_t4}; ");
                 if (d_t1 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t1)
                 {
                     var d_t0 = double.Parse(stateContainer.displaySetup[$"colour_{i}0"], CultureInfo.InvariantCulture);
