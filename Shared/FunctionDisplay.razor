@@ -9,7 +9,7 @@
     //foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
     {
         <g class=@function.fnClass transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onclick=@((e) => SelectFn(e, function.IDNr, function.IDName))>
-            @if (function.fmiHighlight != "" && stateContainer.displaySetup["hideFMIhighlight"] != "true")
+            @if (function.fmiHighlight != "" && !stateContainer.hideFMIhighlight)
             { //this is the highlight if the function is highlighted by the FMI
                 <circle id="fmi-highlight" style=@highlightSpeed() cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.fmiHighlight})") opacity="0.75" />
             }

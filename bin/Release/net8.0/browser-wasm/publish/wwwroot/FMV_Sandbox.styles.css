@@ -131,6 +131,50 @@
     font-size: smaller;
     font-family: 'PT Sans Caption', sans-serif;
 }
+/* /Shared/FMIDisplaySetup.razor.rz.scp.css */
+.modal-fmi[b-mbd290oylo] {
+    max-width: fit-content;
+    margin-top: 3rem;
+    margin-right: auto;
+    margin-bottom: auto;
+    margin-left: 175px;
+}
+.modal-body[b-mbd290oylo] {
+    overflow-y: scroll;
+    max-height: 80vh;
+    font-size:  smaller;
+}
+.fmi-setup[b-mbd290oylo] {
+    margin-left: 1rem;
+    width: 3rem;
+    min-width: 3rem;
+    height: 2rem;
+}
+.fmi-color[b-mbd290oylo] {
+    width: 3rem;
+    height: 2rem;
+    padding: 0;
+}
+@media (min-width: 576px) {
+    .modal-fmi[b-mbd290oylo] {
+        margin-left: 200px;
+    }
+}
+@media (min-width: 768px) {
+    .modal-fmi[b-mbd290oylo] {
+        margin-left: 225px;
+    }
+}
+@media (min-width: 992px) {
+    .modal-fmi[b-mbd290oylo] {
+        margin-left: 250px;
+    }
+}
+@media (min-width: 1200px) {
+    .modal-fmi[b-mbd290oylo] {
+        margin-left: 275px;
+    }
+}
 /* /Shared/FMIPopup.razor.rz.scp.css */
 .modal-fmi[b-o4upvhf6qy] {
     max-width: fit-content;

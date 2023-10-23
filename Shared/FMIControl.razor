@@ -402,28 +402,15 @@
     }
     private void bFMI_results()
     {
-        for (var i = 1; i <= 2; i++)
-        {
-            stateContainer.updateDisplaySetup($"colour_{i}0", "-1");
-            stateContainer.updateDisplaySetup($"colour_{i}1", "0");
-            stateContainer.updateDisplaySetup($"colour_{i}2", "0.5");
-            stateContainer.updateDisplaySetup($"colour_{i}3", "1");
-            stateContainer.updateDisplaySetup($"colour_{i}4", "2");
-
-            stateContainer.updateDisplaySetup($"tracer_{i}", "Active");
-
-            stateContainer.updateDisplaySetup($"c_{i}0_value", "#40CFFF");
-            stateContainer.updateDisplaySetup($"c_{i}2_value", "#FFFF00");
-            stateContainer.updateDisplaySetup($"c_{i}4_value", "#F00000");
-        }
-        stateContainer.updateDisplaySetup("hideFMIhighlight","true");
+        stateContainer.showFMIDisplaySetup = true;
+        refreshParent.InvokeAsync();
     }
     private void bFMI_reset()
     {
         isPlaying = false;
         stateContainer.selectedFn = "-1";
         stateContainer.selectedLabel = "";
-        stateContainer.cycleFMI = 0;
+        stateContainer.cycleFMI = -1;
         stateContainer.fmiMessage = "";
         foreach (var fn in stateContainer.functionList)
         {
@@ -557,6 +544,7 @@
     }
     private string bFMI_cycle()
     {
+        stateContainer.cycleFMI += 1;
         var returnString = "error";
         var check1 = 0;
         var fmiError = false;
@@ -1004,10 +992,8 @@
                                     coupling.fmiHighlight = "";
                                 }
                             }
-                            Console.WriteLine($"activateOnly: {activateOnly}");
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn && (activateAll2 || activateOnly.Contains(x.label))))
                             { //This activates the Outputs of the current Function
-                                Console.WriteLine($"coupling.Name: {coupling.label}");
                                 activeAspectsArray.Add(coupling);
                             }
                         }
@@ -1048,7 +1034,6 @@
         {
             stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
         }
-        stateContainer.cycleFMI += 1;
         return returnString;
     }
     private void evaluate(Function iBG)
@@ -1074,7 +1059,7 @@
                     {
                         fnMD[md3Key[0]] = md3Key[1];
                     }
-                    for (var i = 1; i <= 2; i++)
+                    for (var i = 1; i <= 6; i++)
                     {
                         if (stateContainer.displaySetup.ContainsKey($"tracer_{i}") && md3Key[0] == stateContainer.displaySetup[$"tracer_{i}"])
                         {
@@ -1102,13 +1087,23 @@
         iBG.toolTip = "";
         for (var i = 1; i <= 2; i++)
         { 
-            if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0)
+            if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0 && iBG.Kvalues.ContainsKey($"K{i}"))
             {
                 iBG.toolTip += $"{stateContainer.displaySetup[$"tracer_{i}"]} = {iBG.Kvalues[$"K{i}"]}\n";
-                double d_t1 = stateContainer.displaySetup[$"colour_{i}1"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}1"], CultureInfo.InvariantCulture) : double.NaN;
-                double d_t2 = stateContainer.displaySetup[$"colour_{i}2"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}2"], CultureInfo.InvariantCulture) : double.NaN;
-                double d_t3 = stateContainer.displaySetup[$"colour_{i}3"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}3"], CultureInfo.InvariantCulture) : double.NaN;
-                double d_t4 = stateContainer.displaySetup[$"colour_{i}4"].Length > 0 ? double.Parse(stateContainer.displaySetup[$"colour_{i}4"], CultureInfo.InvariantCulture) : double.NaN;
+                Console.WriteLine($"colour_{i}0: {stateContainer.displaySetup[$"colour_{i}0"]}; ");
+                Console.WriteLine($"colour_{i}1: {stateContainer.displaySetup[$"colour_{i}1"]}; ");
+                Console.WriteLine($"colour_{i}2: {stateContainer.displaySetup[$"colour_{i}2"]}; ");
+                Console.WriteLine($"colour_{i}3: {stateContainer.displaySetup[$"colour_{i}3"]}; ");
+                Console.WriteLine($"colour_{i}4: {stateContainer.displaySetup[$"colour_{i}4"]}; ");
+                double d_t1 = stateContainer.displayValue[$"colour_{i}1"];
+                double d_t2 = stateContainer.displayValue[$"colour_{i}2"];
+                double d_t3 = stateContainer.displayValue[$"colour_{i}3"];
+                double d_t4 = stateContainer.displayValue[$"colour_{i}4"];
+                Console.WriteLine($"K{i}: {iBG.Kvalues[$"K{i}"]}");
+                Console.WriteLine($"    d_t1: {d_t1}; ");
+                Console.WriteLine($"    d_t2: {d_t2}; ");
+                Console.WriteLine($"    d_t3: {d_t3}; ");
+                Console.WriteLine($"    d_t4: {d_t4}; ");
                 if (d_t1 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t1)
                 {
                     var d_t0 = double.Parse(stateContainer.displaySetup[$"colour_{i}0"], CultureInfo.InvariantCulture);

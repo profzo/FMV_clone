@@ -1,7 +1,7 @@
 ﻿self.assetsManifest = {
   "assets": [
     {
-      "hash": "sha256-tuH1FLyFPySZzVSPlnPllsby8WiqD7kvh\/hp2M0NLQE=",
+      "hash": "sha256-nffANaIi\/Gm\/SZey9fJha\/\/xRRxUizDGX\/CKh6dEY1Q=",
       "url": "FMV_Sandbox.styles.css"
     },
     {
@@ -137,7 +137,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-QB2gDSQh7BdTTty\/lDAZOzWSISZ9NCt081ooFzySasU=",
+      "hash": "sha256-lBD\/3sYH1gaPf79I1rkfKsDyWQhRC33hxZYr4i7AZDk=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -145,7 +145,7 @@
       "url": "_framework\/Blazored.LocalStorage.wasm"
     },
     {
-      "hash": "sha256-Qj6Qu52valZ0UJmhj1NU+JPkHlm+bL\/fxaVgA\/4HCZ0=",
+      "hash": "sha256-ey6GUmVQ2Sh7ME9RamkIIftKIUVh\/ui2ME\/H6o2PdRI=",
       "url": "_framework\/FMV_Sandbox.wasm"
     },
     {
@@ -365,59 +365,59 @@
       "url": "appsettings.json"
     },
     {
-      "hash": "sha256-BqxlNJ3BFfqAeMzIhwSFeJ+lXpPqPbbNXBNAPgwov1Y=",
+      "hash": "sha256-LtxvcF0burjXl2WC429VTyRPVCDcwj6S\/IxOPAsUVMc=",
       "url": "_framework\/cy\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-u6lo7DnRY21U2H361ca5qDKZniSjM+5KmxP2jRXCAKc=",
+      "hash": "sha256-6ict\/WRF0+u338XAxWxNzNO+aJ2dgIXZcFP1cNWPovs=",
       "url": "_framework\/da\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-Svz3e+7p8Yzeyp+CsztP7crMxQ\/sc9EgLn1WSbAGWco=",
+      "hash": "sha256-uyoHhu7C\/ThCq7JJ1y9+g0OtW1jclVYagSfiuIYJJi0=",
       "url": "_framework\/de\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-f8Baw3PepxS2W7NgCRJrqDhhUwgmbOr2tca+lTluaus=",
+      "hash": "sha256-qOKhemp2Vz2kYz6AmWIlLvrpHAYt507WZyQV8xYotdQ=",
       "url": "_framework\/en\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-IhnE\/m9QSZ3tqd\/k9INsA57z9jayllIobVJIz\/PjVlc=",
+      "hash": "sha256-h8VH3IpEFhNoIxoiOtc1MOxzH5HY2LFRwIKNWC6tISs=",
       "url": "_framework\/en-US\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-9pixGAbfEBhedp0vtnKwairtEusWd206J9xA\/MITp20=",
+      "hash": "sha256-bM6RBYjrAkbmhRIjHiKIB1b\/GKEsQqM6Mu9+gpsEvLg=",
       "url": "_framework\/es\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-tgTqRdJ52vgh0pxIPIK00fr+U4PUU4QjCMDV7Y6BnEw=",
+      "hash": "sha256-NJHMJEEADI5JH6AEsaLLjKBknYr0zFsU0X+5nc0oGDk=",
       "url": "_framework\/fr\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-De\/+8im8UqEZiAtvMjKXmSd75Vxi2LyfV7zudPbmcPw=",
+      "hash": "sha256-jD3U03QZNsk50wiRqWCgDMNYURx7rtnyHxMojcNF4n4=",
       "url": "_framework\/it\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-64M3UW1UjRBXDyRYuEfV6SE555ss352f+guPqgXMa0k=",
+      "hash": "sha256-RZHyrrtiLsyF\/87Z2vcy5lP\/N4Z5Us+ZM24SLH5B8Xc=",
       "url": "_framework\/ja\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-nhRrH03A9FqMlTcqxFWZm6GnbEQUdgp06EIvm3QZoE4=",
+      "hash": "sha256-eoa4+qfgE+5Tqbyk8mfPXtUY6EoVAmu1WTRHAjO39pI=",
       "url": "_framework\/ko\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-rlyh+PpfQMWApouvpIDdnfdoj0MRZNKjONzjo6vETJE=",
+      "hash": "sha256-fgLi7v56J\/znjjrCsmrIViYFFoyTKNvzGphYCb7uecY=",
       "url": "_framework\/nl\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-Iry0xFhCcIUJHNH8Z4r+6nOX1guLl0+J0NGkdDb9CNE=",
+      "hash": "sha256-E4J7hQuUgIZBvnB9A6p88FGaU5huNOtWBgDW5Ss9oUI=",
       "url": "_framework\/pt\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-OUOLEvWxXBD\/qLgT26JTaLYPmwtXUG3Ik7t7UWwbNqo=",
+      "hash": "sha256-6W2FGC6OWNXLaI49ZskP335g7FgP+EI+zRRituyL71k=",
       "url": "_framework\/sv\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-UDuk\/D3cgiBic1urX4z9KEnVq3HjjrOsVp4NZ7mGGvk=",
+      "hash": "sha256-qbpkXYEaBWJajMrPr9QddICLw7q0hX2N33Uxlncnrbg=",
       "url": "_framework\/zh\/FMV_Sandbox.resources.wasm"
     },
     {
@@ -437,5 +437,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "4Ct7WrBW"
+  "version": "DiclrZox"
 };

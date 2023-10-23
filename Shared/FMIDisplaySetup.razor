@@ -1,0 +1,157 @@
+﻿@inject StateContainer stateContainer
+@inject IJSRuntime JSRuntime
+@inject IConfiguration render
+
+<div id="myModal" class="modal fade show" style="display:block" aria-modal="true" role="dialog" tabindex="100" @onkeydown=checkforEsc @onclick=clickOut>
+    <div class="modal-dialog modal-fmi" @onclick=clickNothing @onclick:stopPropagation>
+        <div class="modal-content">
+            <div class="modal-header sticky-top bg-white p-0 pl-1 align-items-center">
+                Display
+                <select id="display" class="fmi-key fmi-setup" @onchange=checkDisplay >
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                </select>
+                <select id="selectKey" class="fmi-key fmi-setup w-100" @onchange=updateKey >
+                    <option value="">- none -</option>
+                    @foreach (var key in stateContainer.metaDataKeys)
+                    {
+                        <option value="@key">
+                            @key
+                        </option>
+                    }
+                </select>
+                <div class="float-right">
+                    <button type="button" class="close m-0 pt-1 pb-1 pl-3 pr-3" @onclick="@(() => OnClose.InvokeAsync(false))">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body p-1 overflow-hidden">
+                <div class="d-flex">
+                    <svg width="120" height="120" @onclick=selectDisplay>
+                        @if (!stateContainer.hideFMIhighlight)
+                        {
+                            <circle id="fmi-highlight" cx="60" cy="60" r=@render[$"{stateContainer.newFnStyle}:highlight-r"] fill=@($"url(#entry-fill)") opacity="0.75" />
+                        }
+                        <g transform="translate(10,10)" stroke-width=@render[$"{stateContainer.newFnStyle}:0:fn-stroke-width"] stroke=@render[$"{stateContainer.newFnStyle}:0:fn-stroke"]>
+                            <path fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] fill-opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] d=@render[$"{stateContainer.newFnStyle}:0:fn-path"] />
+                            <path fill=@render[$"{stateContainer.newFnStyle}:0:fn-fill"] fill-opacity=@render[$"{stateContainer.newFnStyle}:0:fn-opacity"] d=@render[$"{stateContainer.newFnStyle}:0:fn-path"] />
+                        </g>
+                        <g transform="translate(10,10)" stroke-width="12" stroke="#FFD800" stroke-linecap="round" opacity="0.75">
+                            <path fill="none" d=@render[$"{stateContainer.newFnStyle}:tracer-{selectedDisplay}-path"] />
+                        </g>
+
+                    </svg>
+                    <div>
+                        <div class="d-flex">
+                            <input id="c0" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "0")) />
+                            <input id="c1" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "1")) />
+                            <input id="c2" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "2")) />
+                            <input id="c3" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "3")) />
+                            <input id="c4" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "4")) />
+                        </div>
+                        <div class="d-flex">
+                            <input id="t0" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "0")) />
+                            <input id="t1" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "1")) />
+                            <input id="t2" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "2")) />
+                            <input id="t3" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "3")) />
+                            <input id="t4" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "4")) />
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
+                            <label for="hFMIh" class="pt-2 pl-1">Hide FMI Highlight</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+    private int selectedDisplay = 1;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            FocusElement("myModal");
+        }
+    }
+    private void checkDisplay(ChangeEventArgs e)
+    {
+        selectedDisplay = Convert.ToInt32(e.Value);
+        updateDisplay();
+    }
+    private void updateKey(ChangeEventArgs e)
+    {
+        stateContainer.updateDisplaySetup($"tracer_{selectedDisplay}", e.Value.ToString());
+    }
+    private void updateCvalue(ChangeEventArgs e, string Cindex)
+    {
+        stateContainer.updateDisplaySetup($"c_{selectedDisplay}{Cindex}_value", e.Value.ToString());
+    }
+    private void updateTvalue(ChangeEventArgs e, string Tindex)
+    {
+        stateContainer.updateDisplaySetup($"colour_{selectedDisplay}{Tindex}", e.Value.ToString());
+    }
+    private async void selectDisplay(MouseEventArgs e)
+    {
+        selectedDisplay += 1;
+        if (selectedDisplay > 6) selectedDisplay = 1;
+        await JSRuntime.InvokeVoidAsync("setInput", "display", selectedDisplay);
+        updateDisplay();
+    }
+    private async void updateDisplay()
+    {
+        await JSRuntime.InvokeVoidAsync("setInput", "selectKey", stateContainer.displaySetup[$"tracer_{selectedDisplay}"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c0", stateContainer.displaySetup[$"c_{selectedDisplay}0_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c2", stateContainer.displaySetup[$"c_{selectedDisplay}2_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c4", stateContainer.displaySetup[$"c_{selectedDisplay}4_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t0", stateContainer.displaySetup[$"colour_{selectedDisplay}0"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t1", stateContainer.displaySetup[$"colour_{selectedDisplay}1"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t2", stateContainer.displaySetup[$"colour_{selectedDisplay}2"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t3", stateContainer.displaySetup[$"colour_{selectedDisplay}3"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t4", stateContainer.displaySetup[$"colour_{selectedDisplay}4"]);
+    }
+    private async void clickOut(MouseEventArgs e)
+    {
+        await OnClose.InvokeAsync(false);
+    }
+    private void clickNothing(MouseEventArgs e)
+    {
+    }
+    private async void checkforEsc(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await OnClose.InvokeAsync(false);
+        }
+        else if (e.Key == "Enter")
+        {
+            await OnClose.InvokeAsync(false);
+        }
+    }
+    public async void FocusElement(string elementName)
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("focusInput", elementName);
+        }
+        catch
+        {
+        }
+        await JSRuntime.InvokeVoidAsync("setInput", "selectKey", stateContainer.displaySetup["tracer_1"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c0", stateContainer.displaySetup["c_10_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c2", stateContainer.displaySetup["c_12_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "c4", stateContainer.displaySetup["c_14_value"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t0", stateContainer.displaySetup["colour_10"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t1", stateContainer.displaySetup["colour_11"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t2", stateContainer.displaySetup["colour_12"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t3", stateContainer.displaySetup["colour_13"]);
+        await JSRuntime.InvokeVoidAsync("setInput", "t4", stateContainer.displaySetup["colour_14"]);
+    }
+}

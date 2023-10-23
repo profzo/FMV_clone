@@ -17,7 +17,7 @@ namespace FMV_Sandbox.Shared
         public bool showMetadata = false;
         public bool showKeys = false;
         public string lastKey = "";
-        public int cycleFMI = 0;
+        public int cycleFMI = -1;
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
         public DataSet metadataDS = new DataSet();
@@ -128,6 +128,7 @@ namespace FMV_Sandbox.Shared
         public bool showModal { get; set; } = false;
         public bool showColorPicker { get; set; } = false;
         public bool showFMIPopup { get; set; } = false;
+        public bool showFMIDisplaySetup { get; set; } = false;
         public string fmiMessage { get; set; } = "";
         public string fileName { get; set; } = "FMV_new.xfmv";
         public bool fileLoaded { get; set; } = false;
@@ -145,6 +146,8 @@ namespace FMV_Sandbox.Shared
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
         public Dictionary<string,string> displaySetup = new Dictionary<string,string>();
+        public Dictionary<string, double> displayValue = new Dictionary<string, double>();
+        public bool hideFMIhighlight { get; set; } = false;
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;
@@ -212,6 +215,9 @@ namespace FMV_Sandbox.Shared
             }
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value = value;
             displaySetup[attr] = value;
+            double dValue = double.NaN;
+            double.TryParse(value, CultureInfo.InvariantCulture, out dValue);
+            displayValue[attr] = dValue;
         }
         public void initialDisplaySetup(string attr, string value)
         {
@@ -220,14 +226,17 @@ namespace FMV_Sandbox.Shared
                 projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(projectData_Undo[0].CreateAttribute(attr));
                 projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value = value;
             }
+            double dValue = double.NaN;
             if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value is not null)
             {
                 displaySetup[attr] = projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value!;
+                double.TryParse(displaySetup[attr], CultureInfo.InvariantCulture, out dValue);
             }
             else
             {
                 displaySetup[attr] = "";
             }
+            displayValue[attr] = dValue;
         }
         public void updateKvalue(Function fn, string attr, string value)
         {
@@ -236,7 +245,9 @@ namespace FMV_Sandbox.Shared
                 projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]")!.Attributes!.Append(projectData_Undo[0].CreateAttribute(attr));
             }
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]/@{attr}")!.Value = value;
-            fn.Kvalues[attr] = double.Parse(value, CultureInfo.InvariantCulture);
+            double tryValue = double.NaN;
+            double.TryParse(value, CultureInfo.InvariantCulture, out tryValue);
+            fn.Kvalues[attr] = tryValue;
         }
         public void updateColor(string selectedColor)
         {

@@ -20,6 +20,10 @@
 {
     <FMIPopup OnClose="ModalClose"></FMIPopup>
 }
+@if (stateContainer.showFMIDisplaySetup)
+{
+    <FMIDisplaySetup OnClose="ModalClose"></FMIDisplaySetup>
+}
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
 <SideBar refreshParent="refreshParent" newFunction="NewFunction" nextFn="NextFn" />
 <div id="mainWindow" class="main" @onkeydown=NextFn tabindex="0">
@@ -106,6 +110,16 @@
                         <SelectMulti refreshParent="refreshParent" />
                     }
                 }
+                @if (stateContainer.cycleFMI > -1) {
+                    var Ttext = $"Cycle = {stateContainer.cycleFMI}";
+                    var Twidth = Ttext.Length * 4 + 4;
+                    <g transform="scale(@(stateContainer.tempZoomA.ToString("0.##", CultureInfo.InvariantCulture)))" >
+                        <rect x="3" y="3" width=@Twidth.ToString("0.##", CultureInfo.InvariantCulture) height="12" style="fill: #FFFFFF; stroke: none; opacity: 0.6" rx="5" ry="5" />
+                        <text x="8" y="11" font-size="5pt" font-family="'PT Sans Caption', sans-serif">
+                            @Ttext
+                        </text>
+                    </g>
+                }
             </svg>
             <p>
                 @stateContainer.debugOutput
@@ -147,6 +161,7 @@
         stateContainer.showModal = state;
         stateContainer.showColorPicker = state;
         stateContainer.showFMIPopup = state;
+        stateContainer.showFMIDisplaySetup = state;
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -242,7 +257,7 @@
             stateContainer.scaleZoom = 1.5;
             stateContainer.projectData_Undo[0] = new XmlDocument();
             stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
-            for (var i = 1; i <= 2; i++)
+            for (var i = 1; i <= 6; i++)
             {
                 stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
                 stateContainer.initialDisplaySetup($"colour_{i}1", "0");
@@ -254,7 +269,7 @@
                 stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
                 stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
             }
-            stateContainer.initialDisplaySetup("hideFMIhighlight", "");
+            stateContainer.hideFMIhighlight = false;
             stateContainer.inputDropStatus = "file-input-zone-hide";
             stateContainer.fileLoaded = true;
         }
@@ -379,7 +394,7 @@
         stateContainer.functionList = new List<Function>();
         stateContainer.metadataDS = new DataSet();
         stateContainer.metaDataKeys = new List<string>();
-        stateContainer.cycleFMI = 0;
+        stateContainer.cycleFMI = -1;
         maxFn = -1;
         var getFns = stateContainer.projectData_Undo[0].SelectNodes("//FM/Functions/Function");
         if (getFns != null)
@@ -642,7 +657,7 @@
         stateContainer.tempZoomF = tryZoomF;
         stateContainer.scaleZoom = tryZoomS;
 
-        for (var i = 1; i <= 2; i++)
+        for (var i = 1; i <= 6; i++)
         {
             stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
             stateContainer.initialDisplaySetup($"colour_{i}1", "0");
@@ -654,7 +669,7 @@
             stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
             stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
         }
-        stateContainer.initialDisplaySetup("hideFMIhighlight", "");
+        stateContainer.hideFMIhighlight = false;
 
         stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
         stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
