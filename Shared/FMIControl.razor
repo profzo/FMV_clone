@@ -402,8 +402,11 @@
     }
     private void bFMI_results()
     {
-        stateContainer.showFMIDisplaySetup = true;
-        refreshParent.InvokeAsync();
+        if (stateContainer.displaySetup.ContainsKey("c_10_value"))
+        {
+            stateContainer.showFMIDisplaySetup = true;
+            refreshParent.InvokeAsync();
+        }
     }
     private void bFMI_reset()
     {

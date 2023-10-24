@@ -47,9 +47,19 @@
                     <div>
                         <div class="d-flex">
                             <input id="c0" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "0")) />
-                            <input id="c1" class="fmi-color" type="color" />
+                            <svg width="48" height="32">
+                                <g stroke-width="0.5" stroke="dimgrey">
+                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}0_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                </g>
+                            </svg>
                             <input id="c2" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "2")) />
-                            <input id="c3" class="fmi-color" type="color" />
+                            <svg width="48" height="32">
+                                <g stroke-width="0.5" stroke="dimgrey">
+                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                </g>
+                            </svg>
                             <input id="c4" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "4")) />
                         </div>
                         <div class="d-flex">
