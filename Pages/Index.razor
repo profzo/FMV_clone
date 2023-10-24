@@ -268,6 +268,7 @@
                 stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
                 stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
                 stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+                stateContainer.checkDisplayValues(i.ToString());
             }
             stateContainer.hideFMIhighlight = false;
             stateContainer.inputDropStatus = "file-input-zone-hide";
@@ -668,6 +669,7 @@
             stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
             stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
             stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+            stateContainer.checkDisplayValues(i.ToString());
         }
         stateContainer.hideFMIhighlight = false;
 

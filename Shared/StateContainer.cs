@@ -207,7 +207,7 @@ namespace FMV_Sandbox.Shared
             projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@directionX")!.InnerText = directionX;
             projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{selectedLabel}\"]/@directionY")!.InnerText = directionY;
         }
-        public void updateDisplaySetup(string attr, string value)
+        public void updateDisplaySetup(string index, string attr, string value)
         {
             if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}") == null)
             {
@@ -217,7 +217,33 @@ namespace FMV_Sandbox.Shared
             displaySetup[attr] = value;
             double dValue = double.NaN;
             double.TryParse(value, CultureInfo.InvariantCulture, out dValue);
-            displayValue[attr] = dValue;
+            if (displaySetup[attr] == "")
+            {
+                displayValue[attr] = double.NaN;
+            }
+            else
+            {
+                displayValue[attr] = dValue;
+            }
+            checkDisplayValues(index);
+        }
+        public void checkDisplayValues(string index)
+        {
+            var minA = Math.Min(displayValue[$"colour_{index}4"], displayValue[$"colour_{index}3"]);
+            minA = Math.Max(minA, displayValue[$"colour_{index}2"]);
+            minA = Math.Max(minA, displayValue[$"colour_{index}1"]);
+            if (minA is double.NaN) { minA = 0; }
+
+            var maxA = Math.Max(displayValue[$"colour_{index}0"], displayValue[$"colour_{index}1"]);
+            maxA = Math.Max(maxA, displayValue[$"colour_{index}2"]);
+            maxA = Math.Max(maxA, displayValue[$"colour_{index}3"]);
+            if (maxA is double.NaN) { maxA = 1; }
+
+            if (displayValue[$"colour_{index}0"] is double.NaN) { displayValue[$"colour_{index}0"] = minA - 1.0; }
+            if (displayValue[$"colour_{index}4"] is double.NaN) { displayValue[$"colour_{index}4"] = maxA * 1.0; }
+            if (displayValue[$"colour_{index}2"] is double.NaN) { displayValue[$"colour_{index}2"] = (displayValue[$"colour_{index}0"] + displayValue[$"colour_{index}4"]) * 0.5; }
+            if (displayValue[$"colour_{index}1"] is double.NaN) { displayValue[$"colour_{index}1"] = (displayValue[$"colour_{index}0"] + displayValue[$"colour_{index}2"]) * 0.5; }
+            if (displayValue[$"colour_{index}3"] is double.NaN) { displayValue[$"colour_{index}3"] = (displayValue[$"colour_{index}2"] + displayValue[$"colour_{index}4"]) * 0.5; }
         }
         public void initialDisplaySetup(string attr, string value)
         {
@@ -236,7 +262,14 @@ namespace FMV_Sandbox.Shared
             {
                 displaySetup[attr] = "";
             }
-            displayValue[attr] = dValue;
+            if (displaySetup[attr] == "")
+            {
+                displayValue[attr] = double.NaN;
+            }
+            else
+            {
+                displayValue[attr] = dValue;
+            }
         }
         public void updateKvalue(Function fn, string attr, string value)
         {

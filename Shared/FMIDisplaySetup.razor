@@ -47,17 +47,17 @@
                     <div>
                         <div class="d-flex">
                             <input id="c0" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "0")) />
-                            <input id="c1" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "1")) />
+                            <input id="c1" class="fmi-color" type="color" />
                             <input id="c2" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "2")) />
-                            <input id="c3" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "3")) />
+                            <input id="c3" class="fmi-color" type="color" />
                             <input id="c4" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "4")) />
                         </div>
                         <div class="d-flex">
-                            <input id="t0" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "0")) />
-                            <input id="t1" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "1")) />
-                            <input id="t2" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "2")) />
-                            <input id="t3" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "3")) />
-                            <input id="t4" class="fmi-color text-center" type="text" @onchange=@((e) => updateTvalue(e, "4")) />
+                            <input id="t0" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t0")) @onchange=@((e) => updateTvalue(e, "0")) />
+                            <input id="t1" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t1")) @onchange=@((e) => updateTvalue(e, "1")) />
+                            <input id="t2" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t2")) @onchange=@((e) => updateTvalue(e, "2")) />
+                            <input id="t3" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t3")) @onchange=@((e) => updateTvalue(e, "3")) />
+                            <input id="t4" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t4")) @onchange=@((e) => updateTvalue(e, "4")) />
                         </div>
                         <div class="d-flex align-items-center">
                             <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
@@ -72,7 +72,7 @@
 
 @code {
     [Parameter] public EventCallback<bool> OnClose { get; set; }
-    private int selectedDisplay = 1;
+    private string selectedDisplay = "1";
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -83,53 +83,56 @@
     }
     private void checkDisplay(ChangeEventArgs e)
     {
-        selectedDisplay = Convert.ToInt32(e.Value);
+        selectedDisplay = e.Value?.ToString()??"1";
         updateDisplay();
+    }
+    private async void checkValidNumber(ChangeEventArgs e, string fieldID)
+    {
+        string checkNumber = e.Value?.ToString() ?? "";
+        var matchKey = Regex.Match(checkNumber, "^[0-9.]*$");
+        if (!matchKey.Success || matchKey.Value.Length != checkNumber.Length)
+        {
+            var oldText = checkNumber.Substring(0, checkNumber.Length - 1);
+            await JSRuntime.InvokeVoidAsync("setInput", fieldID, oldText);
+        }
     }
     private void updateKey(ChangeEventArgs e)
     {
-        stateContainer.updateDisplaySetup($"tracer_{selectedDisplay}", e.Value?.ToString() ?? "");
+        stateContainer.updateDisplaySetup(selectedDisplay, $"tracer_{selectedDisplay}", e.Value?.ToString() ?? "");
     }
     private void updateCvalue(ChangeEventArgs e, string Cindex)
     {
-        stateContainer.updateDisplaySetup($"c_{selectedDisplay}{Cindex}_value", e.Value?.ToString() ?? "");
+        stateContainer.updateDisplaySetup(selectedDisplay, $"c_{selectedDisplay}{Cindex}_value", e.Value?.ToString() ?? "");
     }
-    private void updateTvalue(ChangeEventArgs e, string Tindex)
+    private async void updateTvalue(ChangeEventArgs e, string Tindex)
     {
-        stateContainer.updateDisplaySetup($"colour_{selectedDisplay}{Tindex}", e.Value?.ToString() ?? "");
-    }
-    private void checkValues()
-    {
-        var getcolour4 = stateContainer.displayValue[$"colour_{selectedDisplay}4"];
-        var getc_4 = stateContainer.displaySetup[$"c_{selectedDisplay}4_value"];
-        if (stateContainer.displayValue[$"colour_{selectedDisplay}0"] is not double.NaN)
+        var checkValue = e.Value?.ToString() ?? "";
+        if (checkValue == "" && (Tindex == "0" || Tindex == "4"))
         {
-            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}0"];
-            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = stateContainer.displaySetup[$"c_{selectedDisplay}0_value"];
+            await JSRuntime.InvokeVoidAsync("alert", $"A value is required.");
+            if (Tindex == "0")
+            {
+                var minA = Math.Min(stateContainer.displayValue[$"colour_{selectedDisplay}4"], stateContainer.displayValue[$"colour_{selectedDisplay}3"]);
+                minA = Math.Max(minA, stateContainer.displayValue[$"colour_{selectedDisplay}2"]);
+                minA = Math.Max(minA, stateContainer.displayValue[$"colour_{selectedDisplay}1"]);
+                checkValue = (minA - 1.0).ToString();
+            }
+            else if (Tindex == "4")
+            {
+                var maxA = Math.Max(stateContainer.displayValue[$"colour_{selectedDisplay}0"], stateContainer.displayValue[$"colour_{selectedDisplay}1"]);
+                maxA = Math.Max(maxA, stateContainer.displayValue[$"colour_{selectedDisplay}2"]);
+                maxA = Math.Max(maxA, stateContainer.displayValue[$"colour_{selectedDisplay}3"]);
+                checkValue = (maxA * 2.0).ToString();
+            }
+            await JSRuntime.InvokeVoidAsync("setInput", $"t{Tindex}", checkValue);
+            await JSRuntime.InvokeVoidAsync("focusInput", $"t{Tindex}");
         }
-        if (stateContainer.displayValue[$"colour_{selectedDisplay}1"] is not double.NaN)
-        {
-            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}1"];
-        }
-        if (stateContainer.displayValue[$"colour_{selectedDisplay}2"] is not double.NaN)
-        {
-            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}2"];
-            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = stateContainer.displaySetup[$"c_{selectedDisplay}2_value"];
-        }
-        if (stateContainer.displayValue[$"colour_{selectedDisplay}3"] is not double.NaN)
-        {
-            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = stateContainer.displayValue[$"colour_{selectedDisplay}3"];
-        }
-        if (getcolour4 is not double.NaN)
-        {
-            stateContainer.displayValue[$"colour_{selectedDisplay}4"] = getcolour4;
-            stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] = getc_4;
-        }
+        stateContainer.updateDisplaySetup(selectedDisplay, $"colour_{selectedDisplay}{Tindex}", checkValue);
     }
     private async void selectDisplay(MouseEventArgs e)
     {
-        selectedDisplay += 1;
-        if (selectedDisplay > 6) selectedDisplay = 1;
+        selectedDisplay = (Convert.ToInt32(selectedDisplay) + 1).ToString();
+        if (selectedDisplay == "7") selectedDisplay = "1";
         await JSRuntime.InvokeVoidAsync("setInput", "display", selectedDisplay);
         updateDisplay();
     }
@@ -158,10 +161,10 @@
         {
             await OnClose.InvokeAsync(false);
         }
-        else if (e.Key == "Enter")
-        {
-            await OnClose.InvokeAsync(false);
-        }
+        // else if (e.Key == "Enter")
+        // {
+        //     await OnClose.InvokeAsync(false);
+        // }
     }
     public async void FocusElement(string elementName)
     {

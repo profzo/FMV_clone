@@ -428,6 +428,19 @@
                     {
                         fnMD[mdKey[0]] = mdKey[1];
                     }
+                    if (mdKey[0] == "Variable" && (fn.FunctionType == "0" || fn.FunctionType == "1"))
+                    {
+                        if (mdKey[1] == "1" || mdKey[1] == "true")
+                        {
+                            fn.FunctionType = "1";
+                            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]/FunctionType")!.InnerText = "1";
+                        }
+                        else
+                        {
+                            fn.FunctionType = "0";
+                            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fn.IDNr}]/FunctionType")!.InnerText = "0";
+                        }
+                    }
                 }
             }
         }
@@ -1067,12 +1080,6 @@
                             showVariability = true;
                         }
                     }
-                    // if (fnMD.name() == tracer_p.text)
-                    // {
-                    //    getFunction.@Kp = fnMD.text();
-                    //    functionArray[iBG].xmlData.@Kp = fnMD.text();
-                    // }
-                //
                 }
             }
         }
@@ -1090,13 +1097,20 @@
             if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0 && iBG.Kvalues.ContainsKey($"K{i}"))
             {
                 iBG.toolTip += $"{stateContainer.displaySetup[$"tracer_{i}"]} = {iBG.Kvalues[$"K{i}"]}\n";
+                double d_t0 = stateContainer.displayValue[$"colour_{i}0"];
                 double d_t1 = stateContainer.displayValue[$"colour_{i}1"];
                 double d_t2 = stateContainer.displayValue[$"colour_{i}2"];
                 double d_t3 = stateContainer.displayValue[$"colour_{i}3"];
                 double d_t4 = stateContainer.displayValue[$"colour_{i}4"];
+                // Console.WriteLine($"d_t0: {d_t0}");
+                // Console.WriteLine($"d_t1: {d_t1}");
+                // Console.WriteLine($"d_t2: {d_t2}");
+                // Console.WriteLine($"d_t3: {d_t3}");
+                // Console.WriteLine($"d_t4: {d_t4}");
+                // Console.WriteLine($"K{i}: {iBG.Kvalues[$"K{i}"]}");
                 if (d_t1 is not double.NaN && iBG.Kvalues[$"K{i}"] <= d_t1)
                 {
-                    var d_t0 = double.Parse(stateContainer.displaySetup[$"colour_{i}0"], CultureInfo.InvariantCulture);
+                    //var d_t0 = stateContainer.displayValue[$"colour_{i}0"];
                     iBG.Cvalues[$"{i}C_stroke"] = stateContainer.displaySetup[$"c_{i}0_value"];
                     iBG.Cvalues[$"{i}C_opacity"] = (0.75 - (iBG.Kvalues[$"K{i}"] - d_t0) * 0.25 / (d_t1 - d_t0)).ToString("0.##", CultureInfo.InvariantCulture);
                     iBG.Cvalues[$"{i}Y_stroke"] = stateContainer.displaySetup[$"c_{i}2_value"];

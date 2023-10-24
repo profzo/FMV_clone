@@ -246,6 +246,34 @@
                 <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
             }
         </text>
+        @if (function.toolTip.Length > 0)
+        {
+            <title>@function.toolTip</title>
+            for (var i = 1; i <= 6; i++)
+            {
+                if (function.Cvalues.ContainsKey($"{i}C_stroke"))
+                {
+                    <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
+                       opacity=@function.Cvalues[$"{i}C_opacity"]>
+                        <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                    </g>
+                }
+                if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
+                {
+                    <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
+                       opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                        <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                    </g>
+                }
+                if (function.Cvalues.ContainsKey($"{i}M_stroke"))
+                {
+                    <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
+                       opacity=@function.Cvalues[$"{i}M_opacity"]>
+                        <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                    </g>
+                }
+            }
+        }
     </g>
 }
 
