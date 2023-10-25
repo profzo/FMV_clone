@@ -461,5 +461,28 @@ namespace FMV_Sandbox.Shared
             selectedLabel = "";
             touchAction = "auto";
         }
+        public void addMetadataResults(Function fnBG)
+        {
+            DataRow row = metadataDS.Tables["Metadata"]!.NewRow();
+            foreach (DataColumn col in metadataDS.Tables["Metadata"]!.Columns)
+            { //this section adds a new row to the Metadata table for the results of the evaluated Function (for the current Cycle)
+                switch (col.ColumnName)
+                {
+                    case "Cycle": row[col] = cycleFMI; break;
+                    case "IDNr": row[col] = fnBG.IDNr; break;
+                    case "IDName": row[col] = fnBG.IDName; break;
+                    default:
+                        {
+                            var evalRow = metadataDS.Tables["Metadata"]!.Select($"IDNr = '{fnBG.IDNr}' and Cycle = -1")[0];
+                            if (evalRow is not null)
+                            {
+                                row[col] = evalRow[col];
+                            }
+                            break;
+                        }
+                }
+            }
+            metadataDS.Tables["Metadata"]!.Rows.Add(row);
+        }
     }
 }
