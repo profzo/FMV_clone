@@ -494,14 +494,15 @@
             isPlaying = false;
             if (checkCycle == "End")
             {
-                foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
+                foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit" && !trackExitFunctions.Contains(x.IDNr)))
                 {
-                    trackExitFunctions.Add(Exitfn.IDName);
+                    trackExitFunctions.Add(Exitfn.IDNr);
                     Exitfn.fmiHighlight = "exit-fill";
                 }
             }
         }
         await refreshParent.InvokeAsync();
+        Console.WriteLine($"cycleDelay: {stateContainer.cycleDelay}");
         await Task.Delay(stateContainer.cycleDelay + 1);
         bFMI_cycle_Couplings();
         await refreshParent.InvokeAsync();
@@ -523,9 +524,9 @@
         refreshParent.InvokeAsync();
         if (checkCycle == "End")
         {
-            foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit"))
+            foreach (var Exitfn in stateContainer.functionList.FindAll(x => x.fmiType == "Exit" && !trackExitFunctions.Contains(x.IDNr)))
             {
-                trackExitFunctions.Add(Exitfn.IDName);
+                trackExitFunctions.Add(Exitfn.IDNr);
                 Exitfn.fmiHighlight = "exit-fill";
             }
         }
@@ -669,7 +670,7 @@
                         stateContainer.fmiMessage += $"Exit function <{fnBG.IDName}>\n";
                         fnBG.fmiHighlight = "exit-fill";
                         trackHighlights += 1;
-                        trackExitFunctions.Add(fnBG.IDName);
+                        trackExitFunctions.Add(fnBG.IDNr);
                         IProfileExit += $"Function <{fnBG.IDName}>:\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}\n";
                     }
                     else if (check2 == 0 || check3 == 0)
@@ -815,7 +816,7 @@
                             {
                                 fnBG2.fmiHighlight = "exit-fill";
                                 trackHighlights += 1;
-                                trackExitFunctions.Remove(fnBG2.IDName);
+                                trackExitFunctions.Remove(fnBG2.IDNr);
                                 stateContainer.fmiMessage += $"Exit function <{fnBG2.IDName}> has been activated\n";
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG2.IDNr && !x.activated))
@@ -865,7 +866,7 @@
                     returnString = "End";
                 }
             }
-            else if (stepTOTAL != 0 && stepTOTAL >= stateContainer.cycleFMI)
+            else if (stepTOTAL.HasValue && stepTOTAL != 0 && stepTOTAL <= stateContainer.cycleFMI)
             {
                 //bFMI.enabled = false;
                 //stateContainer.fmiMessage += "\nEnd";
@@ -874,7 +875,13 @@
         }
         if (trackHighlights == 0)
         {
-            stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
+            stateContainer.fmiMessage += "No functions were activated during this cycle.\n"; 
+            if (!stepTOTAL.HasValue)
+            {
+                //bFMI.enabled = false;
+                //stateContainer.fmiMessage += "\nEnd";
+                returnString = "End";
+            }
         }
         return returnString;
     }
@@ -1180,7 +1187,7 @@
         }
         bool eat(char charToEat)
         {
-            while (ch == ' ') nextChar();
+            while (char.IsWhiteSpace(ch)) nextChar();
             if (ch == charToEat)
             {
                 nextChar();
@@ -1212,11 +1219,11 @@
             {
                 if (eat('+')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
-                    //return x;
+                                                                                                                                                                          //return x;
                 }
                 else if (eat('-')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
-                    //return x;
+                                                                                                                                                                          //return x;
                 }
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
@@ -1264,11 +1271,11 @@
             {
                 if (eat('*')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
-                    //return x;
+                                                                                                                                                                            //return x;
                 }
                 else if (eat('/')) {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
-                    //return x;
+                                                                                                                                                                            //return x;
                 }
                 else return x;
             }
@@ -1304,15 +1311,17 @@
             }
             else if (ch >= 'a' && ch <= 'z')
             { // functions (must start with lowercase letter)
-                while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_') nextChar();
+                while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_') nextChar();
                 string func = str.Substring(startPos, pos - startPos);
                 if (func == "lookup")
                 {
                     if (dataRows.Count <= 0) return "NaN";
                     if (!eat('(')) return "NaN";
-                    int row = int.Parse(parseFactor());
+                    int row = int.Parse(parseExpression());
+                    Console.WriteLine($" - row: {row}");
                     if (!eat(',')) return "NaN";
-                    int col = int.Parse(parseFactor());
+                    int col = int.Parse(parseExpression());
+                    Console.WriteLine($" - col: {col}");
                     if (!eat(')')) return "NaN";
                     if (row >= dataRows.Count) return "NaN";
                     if (col >= dataRows[row].Length) return "NaN";
@@ -1322,20 +1331,20 @@
                 {
                     if (dataKeys.Count <= 0) return "NaN";
                     if (!eat('(')) return "NaN";
-                    string key = parseFactor();
+                    string key = parseExpression();
                     if (!eat(',')) return "NaN";
-                    string value = parseFactor();
+                    string value = parseExpression();
                     if (!eat(')')) return "NaN";
                     key = $"{key},{value}";
                     if (!dataKeys.ContainsKey(key)) return "NaN";
                     x = dataKeys[key];
                 }
-                else if (func == "rnorm")
+                else if (func.StartsWith("rnorm"))
                 {
                     if (!eat('(')) return "NaN";
-                    double mu = double.Parse(parseFactor(), CultureInfo.InvariantCulture);
+                    double mu = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
                     if (!eat(',')) return "NaN";
-                    double sigma = double.Parse(parseFactor(), CultureInfo.InvariantCulture);
+                    double sigma = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
                     if (!eat(')')) return "NaN";
                     var epsilon = Double.MinValue;
                     var u = rnd.NextDouble();
@@ -1345,7 +1354,58 @@
                     }
                     var v = rnd.NextDouble();
                     var rnorm = sigma * (Math.Sqrt(-2.0 * Math.Log(u)) * Math.Sin(2.0 * Math.PI * v)) + mu;
-                    x = rnorm.ToString(CultureInfo.InvariantCulture);
+                    if (func == "rnormi")
+                    {
+                        x = Convert.ToInt32(rnorm).ToString(CultureInfo.InvariantCulture);
+                    }
+                    else
+                    {
+                        x = rnorm.ToString(CultureInfo.InvariantCulture);
+                    }
+                }
+                else if (func == "rnd")
+                {
+                    if (!eat('(')) return "NaN";
+                    double rangeFrom = 0.0;
+                    double rangeTo = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    if (eat(','))
+                    {
+                        rangeFrom = rangeTo;
+                        rangeTo = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    }
+                    if (!eat(')')) return "NaN";
+                    var epsilon = Double.MinValue;
+                    var u = rnd.NextDouble();
+                    while (u <= epsilon)
+                    {
+                        u = rnd.NextDouble();
+                    }
+                    if (double.IsNaN(rangeFrom) || double.IsNaN(rangeTo))
+                    {
+                        x = u.ToString(CultureInfo.InvariantCulture);
+                    }
+                    else
+                    {
+                        x = (u * (rangeTo - rangeFrom) + rangeFrom).ToString(CultureInfo.InvariantCulture);
+                    }
+                }
+                else if (func == "rndi")
+                {
+                    if (!eat('(')) return "NaN";
+                    int rangeFrom = 0;
+                    int rangeTo = 2;
+                    string exp = parseExpression();
+                    int.TryParse(exp == "NaN" ? "2" : exp, CultureInfo.InvariantCulture, out rangeTo);
+                    if (eat(','))
+                    {
+                        rangeFrom = 0;
+                        int.TryParse(exp == "NaN" ? "0" : exp, CultureInfo.InvariantCulture, out rangeFrom);
+                        rangeTo = 2;
+                        exp = parseExpression();
+                        int.TryParse(exp == "NaN" ? "2" : exp, CultureInfo.InvariantCulture, out rangeTo);
+                    }
+                    if (!eat(')')) return "NaN";
+                    x = rnd.Next(rangeFrom, rangeTo).ToString(CultureInfo.InvariantCulture);
                 }
                 else
                 {
@@ -1358,7 +1418,8 @@
                     else if (func == "exp") x = Math.Exp(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     else if (func == "log") x = Math.Log(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     else if (func == "round") x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
-                    else if (func == "rnd") x = rnd.NextDouble().ToString(CultureInfo.InvariantCulture);
+                    else if (func == "ceiling") x = Math.Ceiling(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "floor") x = Math.Floor(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     else if (func == "int") x = int.Parse(x).ToString(CultureInfo.InvariantCulture);
                     else x = func;
                 }

@@ -137,7 +137,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-lwrseR+71d5YWATaIiYBnuCFK4S14sdvZtPVC77li9w=",
+      "hash": "sha256-afIxKigQMeoxcUHtviuHT5vmQNYH69FYR4mYwvuKgI4=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -145,7 +145,7 @@
       "url": "_framework\/Blazored.LocalStorage.wasm"
     },
     {
-      "hash": "sha256-OWjbtIgoy+bhxIFi\/fUiPKdpXQScHS49JLwK1j5KJCQ=",
+      "hash": "sha256-K\/cOqYRmOHSy6lzCG4xWLuXP7xoOOrLrqexOHVDLB\/A=",
       "url": "_framework\/FMV_Sandbox.wasm"
     },
     {
@@ -309,7 +309,7 @@
       "url": "_framework\/System.ObjectModel.wasm"
     },
     {
-      "hash": "sha256-cdidhq4dhB7kv8zhfknqwsXm4m06x7fCNqCact101iY=",
+      "hash": "sha256-5ry9a3fFs7qaw0EKMUxRjWewKzwF3SHorIrj754Qu\/w=",
       "url": "_framework\/System.Private.CoreLib.wasm"
     },
     {
@@ -365,59 +365,59 @@
       "url": "appsettings.json"
     },
     {
-      "hash": "sha256-tnmgFEgWezNlH8URF0x4dGQZ8Wd1FctzlfD197LQ9Ss=",
+      "hash": "sha256-PqzWJ8BwH7PaalPaDKVMTCLbuQJepGt9bp3jjNn8YJg=",
       "url": "_framework\/cy\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-nA9OenoLF960\/PLbnPhPX\/Yi5Bho94ipfwyn3xuzQDc=",
+      "hash": "sha256-Aa0ySgoNVqlXMklzJRDqD8Q+fToBaCq0GBVSftQugKM=",
       "url": "_framework\/da\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-fvYtfGLJYw8IXjhfBupFCxhrnyIdWwWouj0QdBR+gbE=",
+      "hash": "sha256-h5h7tfcvqt8KFYncDr5H+P4MO1+uX255puAly8d6tLI=",
       "url": "_framework\/de\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-0jacmUbdsFLnMFbnE8TJ5M+HzhzPfbhDceJlIQYcosM=",
+      "hash": "sha256-G+9+Xt79+L1IfOKwVqqWDf+q9t8JGOi0DScbVRg+U80=",
       "url": "_framework\/en\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-D1lVuKd4ZTKst7AaYgklng1NCE363uvAlCS2FZrB4Ec=",
+      "hash": "sha256-YpIn\/zlgub93xf08rn8\/YX49EgI940QjyX9TN8nepAA=",
       "url": "_framework\/en-US\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-i0rxx+ssUFW+4EEwv7Au5FZhO6XVv6X\/Wc2cbcoPwas=",
+      "hash": "sha256-x01fpaIWBJLj917KYEiTE8QGq0yX8RerrxItZN1\/7Xw=",
       "url": "_framework\/es\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-5jLr6MxYjtsZJYKTgMjpcaayUSJkvg\/nPbnhDtBXScY=",
+      "hash": "sha256-iqnUiVIauhJKCjbPKWeGSJkxIkp0vAUs000YcdGXRI8=",
       "url": "_framework\/fr\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-o0d+4tpgNvpxORTTTSllcUMSB7b2yV3G\/YaK5kbiAtA=",
+      "hash": "sha256-pyrfb8LY9oaXV\/VKed\/\/JNLbMq5gV1INaWs1vMAJw2w=",
       "url": "_framework\/it\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-aQiHEw\/3vRduGnGjX7OkuW6AZT7C\/zOXcdutI10kBIw=",
+      "hash": "sha256-PW7fKdbVLp4Ayji5QzkKsykYbOYhPd5Kz3tqTMTlXUY=",
       "url": "_framework\/ja\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-a118i57xP\/DCXiJ4SnyttyG+fQC4CJPdX+pdRYRxuXQ=",
+      "hash": "sha256-kJrCi4HSYhRl\/tnUrWuFRXIaHiNMulKBg6hWgwEHGl4=",
       "url": "_framework\/ko\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-Ib8zS+yU0oGAgF1i1DiQpxz96ESBBN6OWoBhnleWK+g=",
+      "hash": "sha256-4FHodQ2\/6O+E32JG5qTrxIIJg1sfkrWJpGo4elPEvsg=",
       "url": "_framework\/nl\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-bE0FshKuEcq5GUNRJzksid3vpcz1NLdgmV352o\/5XmU=",
+      "hash": "sha256-UuJTVXjV96oTgRFduOyhxFK6duuMIzjySk6SoeBmoHQ=",
       "url": "_framework\/pt\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-qMVtjO82S2aniCb1jvMPZSz+OFdXuLFXLwFElWn8oFs=",
+      "hash": "sha256-EqDcbcEuHIHTjc9tv1V3+ObSBAZf4z42NGH0SIOdj50=",
       "url": "_framework\/sv\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-l8\/hirtCXddYR4Zvh+f\/Gioc1Uz+9So4DXiwzHMimis=",
+      "hash": "sha256-wygf3KsMo+TKJWULQ3AjWmQ\/yzwhN13ADN\/LZiVYd8o=",
       "url": "_framework\/zh\/FMV_Sandbox.resources.wasm"
     },
     {
@@ -437,5 +437,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "NUYe7euW"
+  "version": "TKInl9Ee"
 };
