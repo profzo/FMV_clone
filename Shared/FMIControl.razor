@@ -150,13 +150,18 @@
         {
             //if (stateContainer.selectedFunction.getVariables().Count == 0)
             //{
+            Console.WriteLine($"-selectedFunction: {stateContainer.selectedFunction.IDName}");
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == stateContainer.selectedFn))
             {
+                Console.WriteLine($"--coupling: {coupling.Name}");
                 var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 if (outputFn is not null)
+                    Console.WriteLine($"---outputFn: {outputFn.IDName}");
                 {
-                    foreach (var meta in outputFn.metadata)
+                    foreach (var meta in outputFn!.metadata)
                     {
+                        Console.WriteLine($"----metadata: Value of {meta[0]} On {coupling.toType} [{coupling.label}] From Function <{outputFn.IDName}>");
+                        outputFn.newVariable(meta[0], new string[] { meta[1], $"Value of {meta[0]}" });
                         stateContainer.selectedFunction.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], $"Value of {meta[0]}\nOn {coupling.toType} [{coupling.label}]\nFrom Function <{outputFn.IDName}>" });
                     }
                 }
@@ -1072,10 +1077,19 @@
             double Tmax = 0;
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             {
-                var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.getVariable(mdKey);
-                //var fnMD = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.metadata.Find(x => x[0] == mdKey);
-                if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) //how to handle empty aspect variables? Aggregate as zero or ignore?
+                Console.WriteLine($"coupling: [{coupling.label}]");
+                var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
+                Console.WriteLine($"function: <{outFn!.IDName}>");
+                var fnMD = outFn?.getVariable(mdKey);
+                Console.WriteLine($"key: {mdKey}");
+                if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
+                { //how to handle empty aspect variables? Aggregate as zero or ignore?
+                    Console.WriteLine($"METADATA: {mdKey}");
+                    fnMD = new string[] { "0", "0" }; //this adds missing aspects as zero data, if the upstream function has the corresponding Key name
+                }
+                if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) 
                 {
+                    Console.WriteLine($"key-value: {fnMD[0]} | {fnMD[1]}");
                     var fnMDString = fnMD[0]; //fnMD[1]
                     double fnMDValue = 0;
                     if (!double.TryParse(string.IsNullOrEmpty(fnMDString) ? "0" : fnMDString, CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
