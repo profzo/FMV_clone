@@ -180,13 +180,32 @@
                     <text x=@((double.Parse(render[$"{function.fnStyle}:aspectX:R"]!,CultureInfo.InvariantCulture)-2.7+fontAdjust).ToString("0.##", CultureInfo.InvariantCulture)) y=@((double.Parse(render[$"{function.fnStyle}:aspectY:R"]!,CultureInfo.InvariantCulture)+2.8-fontAdjust).ToString("0.##", CultureInfo.InvariantCulture))>R</text>
                 </g>
             }
-            <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
-                  font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@render[$"{function.options}fn-font-color"]>
-                @for (int i = 0; i < fnTextCount; i++)
-                {
-                    <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
-                }
-            </text>
+            <!-- This is the Function text -->
+            @if (function.metadata.Exists(x => x[0] == "Hyperlink"))
+            {
+                <a href=@(function.metadata.Find(x => x[0] == "Hyperlink")![1]) target="_blank">
+                    <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
+                          font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@render[$"{function.options}fn-font-color"]>
+                        @for (int i = 0; i < fnTextCount; i++)
+                        {
+                            <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
+                        }
+                    </text>
+                </a>
+            }
+            else
+            {
+                <g>
+                    <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
+                          font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@render[$"{function.options}fn-font-color"]>
+                        @for (int i = 0; i < fnTextCount; i++)
+                        {
+                            <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
+                        }
+                    </text>
+                </g>
+            }
+            <!-- This is the display results of the metadata -->
             @if (function.toolTip.Length > 0)
             {
                 <title>@function.toolTip</title>
