@@ -5,6 +5,7 @@
 @inject StateContainer stateContainer
 @inject IConfiguration render
 @inject IStringLocalizer<Localization.SharedResource> Loc
+@inject HttpClient Http
 
 <PageTitle>@ReturnTitle()</PageTitle>
 
@@ -124,6 +125,7 @@
             <p>
                 @stateContainer.debugOutput
             </p>
+            <!-- for testing purposes <button class="btn btn-menu oi oi-image" @onclick=GetExample></button> -->
         </div>
     }
 </div>
@@ -135,6 +137,7 @@
     public bool isNewModel = true;
     protected Spreadsheet? spreadsheet;
     private static Func<string, string, Task>? UpdateFileContent;
+
     //protected IEnumerable<Claim> _claims = Enumerable.Empty<Claim>(); //private string[] returnClaims = { "idp", "name", "oid" };
 
     private string ReturnTitle()

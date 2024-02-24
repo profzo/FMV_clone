@@ -244,7 +244,7 @@ namespace FMV_Sandbox.Shared
         {
             if (_variables.ContainsKey(key))
             {
-                Console.WriteLine($"getVariable: {key} | {_variables[key][0]} | {_variables[key][1]}");
+                //Console.WriteLine($"getVariable: {key} | {_variables[key][0]} | {_variables[key][1]}");
                 return _variables[key];
             }
             else
