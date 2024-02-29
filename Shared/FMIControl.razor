@@ -561,6 +561,10 @@
                     foreach (var meta in outputFn.metadata)
                     {
                         nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
+                        if ($"{coupling.toType}{coupling.outputFn}_{meta[0]}"=="I13_Workload")
+                        {
+                            Console.WriteLine("ERROR");
+                        }
                     }
                 }
             }
@@ -833,6 +837,18 @@
                                         case "T": fnBG2.activeT.Remove(coupling.Name); break;
                                     }
                                     activeAspectsArray.Remove(coupling);
+                                    Console.WriteLine("=====================");
+                                    Console.WriteLine($"Coupling: {coupling.Name}, {coupling.toType}{coupling.outputFn}_");
+                                    Console.WriteLine($"Function: {fnBG2.IDNr}, {fnBG2.IDName}");
+                                    Console.WriteLine("=====================");
+                                    //fnBG2.resetVariables();
+                                    fnBG2.removeVariable($"{coupling.toType}{coupling.outputFn}_");
+                                    fnBG2.removeVariable("I");
+                                    fnBG2.removeVariable("A");
+                                    if ($"{coupling.toType}{coupling.outputFn}_" == "I13_")
+                                    {
+                                        Console.WriteLine("ERROR");
+                                    }
                                     coupling.fmiHighlight = "";
                                 }
                             }
@@ -938,6 +954,10 @@
                             foreach (var meta in outputFn.metadata)
                             {
                                 nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
+                                if ($"{coupling.toType}{coupling.outputFn}_{meta[0]}" == "I13_Workload")
+                                {
+                                    Console.WriteLine("ERROR");
+                                }
                             }
                         }
                     }
@@ -1097,23 +1117,23 @@
             double Pn = 0;
             double Pmin = 0;
             double Pmax = 0;
-            double Pprd = 0;
+            double Pprd = double.NaN;
             double Rsum = 0;
             double Rn = 0;
             double Rmin = 0;
             double Rmax = 0;
-            double Rprd = 0;
+            double Rprd = double.NaN;
             double Csum = 0;
             double Cn = 0;
             double Cmin = 0;
             double Cmax = 0;
-            double Cprd = 0;
+            double Cprd = double.NaN;
             double Tsum = 0;
             double Tn = 0;
             double Tmin = 0;
             double Tmax = 0;
-            double Tprd = 0;
-            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
+            double Tprd = double.NaN;
+            foreach (var coupling in activeAspectsArray) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             {
                 Console.WriteLine($"coupling: [{coupling.label}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);

@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "FMV_Sandbox",
   "resources": {
-    "hash": "sha256-CPLjFARWN6y5o/LRvBwN3pV9e90cA1Iq+ntLsNLpWIc=",
+    "hash": "sha256-7GU2UXA5t0HEex3SHGN4JxbgNE6yF0V3gALheuZ+Gms=",
     "jsModuleNative": {
       "dotnet.native.8.0.2.r81d9nqyen.js": "sha256-gPMK16QWoJSTxorlZJqcVtbBRTniIQWlLsJN2O4cJHg="
     },
@@ -16,7 +16,7 @@
     },
     "assembly": {
       "Blazored.LocalStorage.wasm": "sha256-OaMAAd5n7ORfyur5e3QIyEVKJ76MKIvwbg7/icnnYcU=",
-      "FMV_Sandbox.wasm": "sha256-H6W+cQhb53wZPnChC4Zlic/OsuhWIIYTIvgaKejjlF8=",
+      "FMV_Sandbox.wasm": "sha256-4pEYhW8Rr1T9KvB5NLx+jtqww3tDCqIf2nCvIBB7mI0=",
       "Microsoft.AspNetCore.Authorization.wasm": "sha256-WzYk8W6wXxTyK/z+WDW4ja65SmfAZUQpN2qdRY+sfkc=",
       "Microsoft.AspNetCore.Components.Authorization.wasm": "sha256-k2S9Q1R9qZdK7aTDAJrNlC91hk8W+Fgk58LL4zNGs3c=",
       "Microsoft.AspNetCore.Components.QuickGrid.wasm": "sha256-/LHqKunjAXLrBf27bFeJT58Ad7W46y4D2Dfv853p+0g=",
@@ -73,46 +73,46 @@
     },
     "satelliteResources": {
       "cy": {
-        "FMV_Sandbox.resources.wasm": "sha256-HgFQYsp+AgcsdZmmnADC2h37n14SnyngGguDaT3qrYg="
+        "FMV_Sandbox.resources.wasm": "sha256-8uClBCAum+7OAixu28cN8jWcRRlwMC7jq7WaCKDlMAk="
       },
       "da": {
-        "FMV_Sandbox.resources.wasm": "sha256-9kkYV6h/+yLMrtV+ha3WlH2nb0mw1+IWMUxRzAoyjQo="
+        "FMV_Sandbox.resources.wasm": "sha256-1UunTTS+8Oz/b3/GZbneiWTfi1l7OILrKhsshq70PRI="
       },
       "de": {
-        "FMV_Sandbox.resources.wasm": "sha256-Uv0xR/UvSZIbUPXKdI+nA+DIYNlDMTv38vD673hv9ZQ="
+        "FMV_Sandbox.resources.wasm": "sha256-uU4BujPjSDkEJpDMYofZInAfWyL1g2de2pXiKyvjgsY="
       },
       "en": {
-        "FMV_Sandbox.resources.wasm": "sha256-9gQoIVkC/y91sP1sDpHD1rxI39fOpKr0tuhIoLTjxUo="
+        "FMV_Sandbox.resources.wasm": "sha256-KfvK6rq4SnphY5uRfbSWscLqm+AZJx/90n8ecsxcfZo="
       },
       "en-US": {
-        "FMV_Sandbox.resources.wasm": "sha256-+8FW3b8Mo103MwCrYDtsgQPQHoR1sS4LO+f2Im+tds8="
+        "FMV_Sandbox.resources.wasm": "sha256-9UUYZf8ct9oZgA72QJMt3DnOHyOwZwQaZw678snawrs="
       },
       "es": {
-        "FMV_Sandbox.resources.wasm": "sha256-OLfYmt1qAhtBZTH4+kX8F6ZjIPdr3RIhP597e98hHGI="
+        "FMV_Sandbox.resources.wasm": "sha256-DQKTyiTOPx7IKY3K9IRCxXUM8+OFDKKrdL/vst2UX4M="
       },
       "fr": {
-        "FMV_Sandbox.resources.wasm": "sha256-lb+An91vJONKY+dfhY1W/2CItZ/Z20g2hEzqUsVeF3Q="
+        "FMV_Sandbox.resources.wasm": "sha256-rumyKAVMiKHLNpmuVS5sj4t1eOVOgFcGE2nsx/apqlY="
       },
       "it": {
-        "FMV_Sandbox.resources.wasm": "sha256-SblmWSGv4GL+00zVauIZnB2fsPtY7miC5SEGlx0zeyk="
+        "FMV_Sandbox.resources.wasm": "sha256-2v9wC4/RuI4HIr5LsxQNwzevpJV+TFN+qBRkrZjxWS4="
       },
       "ja": {
-        "FMV_Sandbox.resources.wasm": "sha256-gZkzluFSqfMmWsGlK2pxi2KqKrHr6gNz8NYGZWQiwM4="
+        "FMV_Sandbox.resources.wasm": "sha256-oyHIE5W74Kcnn4X/DGdTrTSOLCAS7LNTRlgrp2XZNos="
       },
       "ko": {
-        "FMV_Sandbox.resources.wasm": "sha256-lX2t/vlNd2F9dL8DyjpRucXxGAM2EXEsO8rh4Od2df4="
+        "FMV_Sandbox.resources.wasm": "sha256-UzpcAGlwU+D+NGqlAlR9Vr8W1JNA9nrJxq2SpyfsA2I="
       },
       "nl": {
-        "FMV_Sandbox.resources.wasm": "sha256-Q7nZzQWpKaYoxdIRqOysZPBR07XhY5PGzxFQnyB2wE4="
+        "FMV_Sandbox.resources.wasm": "sha256-7Q/QEgNn/lowHdfozD7Mcjs/UeoInQJ8A+N/nw7JARY="
       },
       "pt": {
-        "FMV_Sandbox.resources.wasm": "sha256-BZHzN9IgLIBv5fSb2TmvUHUGpGFmkMCCjwFYzum7ufg="
+        "FMV_Sandbox.resources.wasm": "sha256-pktYl3uqAIgB/SuXf4qpPi0R0iAnmZpiCFN82wU9gWc="
       },
       "sv": {
-        "FMV_Sandbox.resources.wasm": "sha256-ynwlKLc2rs02G8SCTms7rKjHeFdGinMSipqexAEjGo4="
+        "FMV_Sandbox.resources.wasm": "sha256-//Nrh9cKrod2OS12EeyJkAXvxhF3+RHoUgY11PEVrGs="
       },
       "zh": {
-        "FMV_Sandbox.resources.wasm": "sha256-E2oWhOunAmbpsO79P08Ghw9z/eIuni6ENqlFn457Vb8="
+        "FMV_Sandbox.resources.wasm": "sha256-8rH0X12+3gecWZS/zdzAkxaeWxke33zGpxNRcGR2s5c="
       }
     }
   },

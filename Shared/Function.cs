@@ -256,6 +256,14 @@ namespace FMV_Sandbox.Shared
         {
 			_variables = new Dictionary<string, string[]> ();
         }
+        public void removeVariable(string key)
+        {
+            foreach (var s in _variables.Where(kv => kv.Key.StartsWith(key)).ToList())
+            {
+                _variables.Remove(s.Key);
+                Console.WriteLine($"Removed: {s.Key}");
+            }
+        }
         public void resetKvalues()
         {
             Kvalues = new Dictionary<string, double>();
