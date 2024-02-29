@@ -841,20 +841,16 @@
                                     Console.WriteLine($"Coupling: {coupling.Name}, {coupling.toType}{coupling.outputFn}_");
                                     Console.WriteLine($"Function: {fnBG2.IDNr}, {fnBG2.IDName}");
                                     Console.WriteLine("=====================");
-                                    //fnBG2.resetVariables();
                                     fnBG2.removeVariable($"{coupling.toType}{coupling.outputFn}_");
-                                    fnBG2.removeVariable("I");
-                                    fnBG2.removeVariable("A");
-                                    if ($"{coupling.toType}{coupling.outputFn}_" == "I13_")
-                                    {
-                                        Console.WriteLine("ERROR");
-                                    }
-                                    coupling.fmiHighlight = "";
                                 }
+                                coupling.fmiHighlight = "";
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn && (activateAll2 || activateOnly.Contains(x.label))))
                             { //This activates the Outputs of the current Function
-                                activeAspectsArray.Add(coupling);
+                                if (!activeAspectsArray.Contains(coupling))
+                                {
+                                    activeAspectsArray.Add(coupling);
+                                }
                             }
                         }
                         else
@@ -927,7 +923,10 @@
             {
                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && (activateAll || fnMD![1].Contains(x.label))))
                 {
-                    activeAspectsArray.Add(coupling);
+                    if (!activeAspectsArray.Contains(coupling))
+                    {
+                        activeAspectsArray.Add(coupling);
+                    }
                 }
             }
             else if (fnBG.fmiType == "Background") // && stateContainer.cycleFMI == 0)
@@ -1105,9 +1104,12 @@
     }
     private void calcVariables(Function iBG)
     {
+        Console.WriteLine($"===========================");
+        Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
         iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
         foreach (var mdKey in stateContainer.metaDataKeys)
         {
+            Console.WriteLine($"  - key: {mdKey}");
             double Isum = 0;
             double In = 0;
             double Imin = 0;
@@ -1133,13 +1135,11 @@
             double Tmin = 0;
             double Tmax = 0;
             double Tprd = double.NaN;
-            foreach (var coupling in activeAspectsArray) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
+            foreach (var coupling in activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             {
-                Console.WriteLine($"coupling: [{coupling.label}]");
+                Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
-                Console.WriteLine($"function: <{outFn!.IDName}>");
                 var fnMD = outFn?.getVariable(mdKey);
-                Console.WriteLine($"key: {mdKey}");
                 if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
                 { //how to handle empty aspect variables? Aggregate as zero or ignore?
                     Console.WriteLine($"METADATA: {mdKey}");
@@ -1147,7 +1147,7 @@
                 }
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) 
                 {
-                    Console.WriteLine($"key-value: {fnMD[0]} | {fnMD[1]}");
+                    Console.WriteLine($"    - key-value: {fnMD[0]} | {fnMD[1]}");
                     var fnMDString = fnMD[0]; //fnMD[1]
                     double fnMDValue = 0;
                     if (!double.TryParse(string.IsNullOrEmpty(fnMDString) ? "0" : fnMDString, CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
@@ -1258,7 +1258,13 @@
                 iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
                 iBG.newVariable($"Aprd_{mdKey}", new string[] { (Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from All Aspects" });
             }
-        } 
+            Console.WriteLine($"  - Imax_{mdKey}: {Imax}");
+            Console.WriteLine($"  - Pmax_{mdKey}: {Pmax}");
+            Console.WriteLine($"  - Rmax_{mdKey}: {Rmax}");
+            Console.WriteLine($"  - Cmax_{mdKey}: {Cmax}");
+            Console.WriteLine($"  - Tmax_{mdKey}: {Tmax}");
+            Console.WriteLine($"  - Amax_{mdKey}: {new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture)}");
+        }
     }
     private string eval(string str, Dictionary<string, string[]> variables)
     {
