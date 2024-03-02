@@ -17,7 +17,7 @@
                 </select>
                 <select id="selectKey" class="fmi-key fmi-setup w-100" @onchange=updateKey >
                     <option value="">- none -</option>
-                    @foreach (var key in stateContainer.metaDataKeys)
+                    @foreach (var key in stateContainer.metaDataKeys.Keys)
                     {
                         <option value="@key">
                             @key

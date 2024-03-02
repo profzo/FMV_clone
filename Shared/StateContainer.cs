@@ -21,7 +21,7 @@ namespace FMV_Sandbox.Shared
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
         public DataSet metadataDS = new DataSet();
-        public List<string> metaDataKeys = new List<string>();
+        public Dictionary<string,string> metaDataKeys = new Dictionary<string, string>();
         public bool metaIsDirty = false;
         public string selectedFn
         {
@@ -412,7 +412,7 @@ namespace FMV_Sandbox.Shared
             {
                 if (!metadataDS.Tables["Metadata"]!.Columns.Contains(key.Name))
                 {
-                    metaDataKeys.Add(key.Name);
+                    metaDataKeys.Add(key.Name,"");
                     metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn(key.Name, typeof(string)));
                     metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn($"{key.Name}-active",typeof(string)));
                     metadataDS.Tables["Metadata"]!.Columns.Add(new DataColumn($"{key.Name}-equation", typeof(string)));

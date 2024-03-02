@@ -96,7 +96,7 @@
         }
         @if (stateContainer.showMetadata)
         {
-            @foreach (var key in stateContainer.metaDataKeys)
+            @foreach (var key in stateContainer.metaDataKeys.Keys)
             {
                 <PropertyColumn Title=@key Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![1])" Class="show-metadata" Sortable="true" />
                 <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
@@ -256,7 +256,7 @@
         }
         if (stateContainer.showMetadata)
         {
-            @foreach (var key in stateContainer.metaDataKeys)
+            @foreach (var key in stateContainer.metaDataKeys.Keys)
             {
                 saveCsv += $",{key},{key}-active,{key}-equation";
             }
@@ -320,7 +320,7 @@
             }
             if (stateContainer.showMetadata)
             {
-                @foreach (var key in stateContainer.metaDataKeys)
+                @foreach (var key in stateContainer.metaDataKeys.Keys)
                 {
                     var getData = fn.metadata.Find(x => x[0] == key);
                     if (getData is not null)

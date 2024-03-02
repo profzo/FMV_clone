@@ -397,7 +397,7 @@
         stateContainer.couplingList = new List<Coupling>();
         stateContainer.functionList = new List<Function>();
         stateContainer.metadataDS = new DataSet();
-        stateContainer.metaDataKeys = new List<string>();
+        stateContainer.metaDataKeys = new Dictionary<string, string>();
         stateContainer.cycleFMI = -1;
         maxFn = -1;
         var getFns = stateContainer.projectData_Undo[0].SelectNodes("//FM/Functions/Function");

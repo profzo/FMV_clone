@@ -36,7 +36,7 @@
     </div>
     @if (stateContainer.selectedFn == "-1")
     {
-        foreach (var key in stateContainer.metaDataKeys)
+        foreach (var key in stateContainer.metaDataKeys.Keys)
         {
             <div class="navbar p-0">
                 <input class="fmi-key" type="text" value="@key" @onfocus=@((e) => highlightKey(e, key)) readonly />
@@ -206,9 +206,9 @@
                 var newKey = e.Value?.ToString() ?? $"New_{getMeta.Count}";
                 getMeta.Add(new string[] { newKey, "", "", "", "" });
                 stateContainer.metaIsDirty = true;
-                if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+                if (!stateContainer.metaDataKeys.ContainsKey(newKey)) // FindIndex(x => x == newKey) == -1)
                 {
-                    stateContainer.metaDataKeys.Add(newKey);
+                    stateContainer.metaDataKeys.Add(newKey,"");
                 }
                 var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
                 if (cols is not null && !cols.Contains(newKey))
@@ -250,9 +250,9 @@
                 {
                     getKeyMeta[0] = newKey;
                     stateContainer.metaIsDirty = true;
-                    if (stateContainer.metaDataKeys.FindIndex(x => x == newKey) == -1)
+                    if (!stateContainer.metaDataKeys.ContainsKey(newKey)) //.FindIndex(x => x == newKey) == -1)
                     {
-                        stateContainer.metaDataKeys.Add(newKey);
+                        stateContainer.metaDataKeys.Add(newKey,"");
                     }
                     var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
                     if (cols is not null && !cols.Contains(newKey))
@@ -982,6 +982,7 @@
                     if (md3Key[2] == "true") //it has an equation
                     {
                         iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] }); //if equation, update variable before, and again after, the eval
+                        stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
                         if (md3Key[3].StartsWith("api(")) //check for api use here, otherwise pass to equation eval function
                         {
                             var apiExpression = md3Key[3].Replace("api(", "").Replace(")", "").Replace("\"", "").Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -1022,6 +1023,7 @@
                         }
                     }
                     iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] });
+                    stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
 
                     var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {iBG.IDNr} and Cycle = -1")[0];
                     if (fnMD is not null && fnMD[md3Key[0]] is not null)
@@ -1107,8 +1109,15 @@
         Console.WriteLine($"===========================");
         Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
         iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
-        foreach (var mdKey in stateContainer.metaDataKeys)
+        foreach (var mdKeyValue in stateContainer.metaDataKeys)
         {
+            var mdKey = mdKeyValue.Key;
+            var mdValue = mdKeyValue.Value;
+            //GLOBAL!!!
+            if (mdKey.StartsWith("Global_"))
+            {
+                iBG.newVariable(mdKey, new string[] { mdValue, mdValue });
+            }
             Console.WriteLine($"  - key: {mdKey}");
             double Isum = 0;
             double In = 0;
@@ -1136,7 +1145,7 @@
             double Tmax = 0;
             double Tprd = double.NaN;
             foreach (var coupling in activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
-            {
+            { //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
                 Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 var fnMD = outFn?.getVariable(mdKey);
