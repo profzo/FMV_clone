@@ -148,6 +148,7 @@ namespace FMV_Sandbox.Shared
         public Dictionary<string,string> displaySetup = new Dictionary<string,string>();
         public Dictionary<string, double> displayValue = new Dictionary<string, double>();
         public bool hideFMIhighlight { get; set; } = false;
+        public bool hideFMIdisplaytext { get; set; } = false;
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;

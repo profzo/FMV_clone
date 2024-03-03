@@ -40,7 +40,9 @@
                             <path fill=@render[$"{stateContainer.newFnStyle}:0:fn-fill"] fill-opacity=@render[$"{stateContainer.newFnStyle}:0:fn-opacity"] d=@render[$"{stateContainer.newFnStyle}:0:fn-path"] />
                         </g>
                         <g transform="translate(10,10)" stroke-width="12" stroke="#FFD800" stroke-linecap="round" opacity="0.75">
-                            <path fill="none" d=@render[$"{stateContainer.newFnStyle}:tracer-{selectedDisplay}-path"] />
+                            <g transform=@render[$"{stateContainer.newFnStyle}:tracer-{selectedDisplay}-transform"]>
+                                <path fill="none" d=@render[$"{stateContainer.newFnStyle}:tracer-{selectedDisplay}-path"] />
+                            </g>
                         </g>
 
                     </svg>
@@ -69,9 +71,15 @@
                             <input id="t3" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t3")) @onchange=@((e) => updateTvalue(e, "3")) />
                             <input id="t4" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t4")) @onchange=@((e) => updateTvalue(e, "4")) />
                         </div>
-                        <div class="d-flex align-items-center">
-                            <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
-                            <label for="hFMIh" class="pt-2 pl-1">Hide FMI Highlight</label>
+                        <div class="flex-column">
+                            <div class="d-flex align-items-center">
+                                <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
+                                <label for="hFMIh" class="pt-2 pl-1 m-0">Hide FMI Highlight</label>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <input id="hFMIt" type="checkbox" @bind="stateContainer.hideFMIdisplaytext" />
+                                <label for="hFMIt" class="pt-0 pl-1 m-0">Hide Display Values</label>
+                            </div>
                         </div>
                     </div>
                 </div>

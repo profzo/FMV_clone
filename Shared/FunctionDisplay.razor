@@ -209,29 +209,42 @@
             @if (function.toolTip.Length > 0)
             {
                 <title>@function.toolTip</title>
-                for (var i = 1; i <= 6; i++)
+                @for (var i = 1; i <= 6; i++)
                 {
-                    if (function.Cvalues.ContainsKey($"{i}C_stroke"))
-                    {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
-                           opacity=@function.Cvalues[$"{i}C_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
-                        </g>
-                    }
-                    if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
-                    {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
-                           opacity=@function.Cvalues[$"{i}Y_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
-                        </g>
-                    }
-                    if (function.Cvalues.ContainsKey($"{i}M_stroke"))
-                    {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
-                           opacity=@function.Cvalues[$"{i}M_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
-                        </g>
-                    }
+                    var path = render[$"{function.fnStyle}:tracer-{i}-path"]!.Split(" ");
+                    var textX = (double.Parse(path[1], CultureInfo.InvariantCulture) + 0.5 * double.Parse(path[4], CultureInfo.InvariantCulture)).ToString("0.##", CultureInfo.InvariantCulture);
+                    var textY = (3 + double.Parse(path[2], CultureInfo.InvariantCulture) + 0.5 * double.Parse(path[5], CultureInfo.InvariantCulture)).ToString("0.##", CultureInfo.InvariantCulture);
+                    <g transform=@render[$"{function.fnStyle}:tracer-{i}-transform"]>
+                        @if (function.Cvalues.ContainsKey($"{i}C_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}C_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
+                        @if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
+                        @if (function.Cvalues.ContainsKey($"{i}M_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}M_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
+                        @if (function.Kvalues.ContainsKey($"K{i}") && !stateContainer.hideFMIdisplaytext)
+                        {
+                            <g>
+                                <text x=@textX y=@textY font-size="5pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@render[$"{function.options}fn-font-color"]>
+                                    <tspan>@function.Kvalues[$"K{i}"].ToString()</tspan>
+                                </text>
+                            </g>
+                        }
+                    </g>
                 }
             }
         </g>
