@@ -981,8 +981,15 @@
                 {
                     if (md3Key[2] == "true") //it has an equation
                     {
-                        iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] }); //if equation, update variable before, and again after, the eval
-                        stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
+                        if (md3Key[0].StartsWith("Global_"))
+                        {
+                            iBG.newVariable(md3Key[0], new string[] { stateContainer.metaDataKeys[md3Key[0]], stateContainer.metaDataKeys[md3Key[0]] });
+                        }
+                        else
+                        {
+                            iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] }); //if equation, update variable before, and again after, the eval
+                            stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
+                        }
                         if (md3Key[3].StartsWith("api(")) //check for api use here, otherwise pass to equation eval function
                         {
                             var apiExpression = md3Key[3].Replace("api(", "").Replace(")", "").Replace("\"", "").Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -1113,11 +1120,6 @@
         {
             var mdKey = mdKeyValue.Key;
             var mdValue = mdKeyValue.Value;
-            //GLOBAL!!!
-            if (mdKey.StartsWith("Global_"))
-            {
-                iBG.newVariable(mdKey, new string[] { mdValue, mdValue });
-            }
             Console.WriteLine($"  - key: {mdKey}");
             double Isum = 0;
             double In = 0;
