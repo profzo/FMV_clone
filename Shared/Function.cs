@@ -261,7 +261,7 @@ namespace FMV_Sandbox.Shared
             foreach (var s in _variables.Where(kv => kv.Key.StartsWith(key)).ToList())
             {
                 _variables.Remove(s.Key);
-                Console.WriteLine($"Removed: {s.Key}");
+                //Console.WriteLine($"Removed: {s.Key}");
             }
         }
         public void resetKvalues()

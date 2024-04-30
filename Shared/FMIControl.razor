@@ -151,17 +151,17 @@
         {
             //if (stateContainer.selectedFunction.getVariables().Count == 0)
             //{
-            Console.WriteLine($"-selectedFunction: {stateContainer.selectedFunction.IDName}");
+            //Console.WriteLine($"-selectedFunction: {stateContainer.selectedFunction.IDName}");
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == stateContainer.selectedFn))
             {
-                Console.WriteLine($"--coupling: {coupling.Name}");
+                //Console.WriteLine($"--coupling: {coupling.Name}");
                 var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 if (outputFn is not null)
-                    Console.WriteLine($"---outputFn: {outputFn.IDName}");
+                    //Console.WriteLine($"---outputFn: {outputFn.IDName}");
                 {
                     foreach (var meta in outputFn!.metadata)
                     {
-                        Console.WriteLine($"----metadata: Value of {meta[0]} On {coupling.toType} [{coupling.label}] From Function <{outputFn.IDName}>");
+                        //Console.WriteLine($"----metadata: Value of {meta[0]} On {coupling.toType} [{coupling.label}] From Function <{outputFn.IDName}>");
                         outputFn.newVariable(meta[0], new string[] { meta[1], $"Value of {meta[0]}" });
                         stateContainer.selectedFunction.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], $"Value of {meta[0]}\nOn {coupling.toType} [{coupling.label}]\nFrom Function <{outputFn.IDName}>" });
                     }
@@ -508,7 +508,7 @@
             }
         }
         await refreshParent.InvokeAsync();
-        Console.WriteLine($"cycleDelay: {stateContainer.cycleDelay}");
+        //Console.WriteLine($"cycleDelay: {stateContainer.cycleDelay}");
         await Task.Delay(stateContainer.cycleDelay + 1);
         bFMI_cycle_Couplings();
         await refreshParent.InvokeAsync();
@@ -561,10 +561,6 @@
                     foreach (var meta in outputFn.metadata)
                     {
                         nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
-                        if ($"{coupling.toType}{coupling.outputFn}_{meta[0]}"=="I13_Workload")
-                        {
-                            Console.WriteLine("ERROR");
-                        }
                     }
                 }
             }
@@ -837,10 +833,10 @@
                                         case "T": fnBG2.activeT.Remove(coupling.Name); break;
                                     }
                                     activeAspectsArray.Remove(coupling);
-                                    Console.WriteLine("=====================");
-                                    Console.WriteLine($"Coupling: {coupling.Name}, {coupling.toType}{coupling.outputFn}_");
-                                    Console.WriteLine($"Function: {fnBG2.IDNr}, {fnBG2.IDName}");
-                                    Console.WriteLine("=====================");
+                                    //Console.WriteLine("=====================");
+                                    //Console.WriteLine($"Coupling: {coupling.Name}, {coupling.toType}{coupling.outputFn}_");
+                                    //Console.WriteLine($"Function: {fnBG2.IDNr}, {fnBG2.IDName}");
+                                    //Console.WriteLine("=====================");
                                     fnBG2.removeVariable($"{coupling.toType}{coupling.outputFn}_");
                                 }
                                 coupling.fmiHighlight = "";
@@ -953,10 +949,6 @@
                             foreach (var meta in outputFn.metadata)
                             {
                                 nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
-                                if ($"{coupling.toType}{coupling.outputFn}_{meta[0]}" == "I13_Workload")
-                                {
-                                    Console.WriteLine("ERROR");
-                                }
                             }
                         }
                     }
@@ -1021,8 +1013,8 @@
                             {
                                 md3Key[1] = reply?.ReasonPhrase??"NaN";
                             }
-                            Console.WriteLine(reply);
-                            Console.WriteLine(md3Key[1]);
+                            //Console.WriteLine(reply);
+                            //Console.WriteLine(md3Key[1]);
                         }
                         else
                         {
@@ -1058,6 +1050,7 @@
     private void checkVariability_DrawResults(Function iBG)
     {
         iBG.toolTip = "";
+        iBG.Cvalues = new Dictionary<string, string>();
         for (var i = 1; i <= 6; i++)
         { 
             if (stateContainer.displaySetup[$"tracer_{i}"].Length > 0 && iBG.Kvalues.ContainsKey($"K{i}"))
@@ -1113,8 +1106,8 @@
     }
     private void calcVariables(Function iBG)
     {
-        Console.WriteLine($"===========================");
-        Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
+        //Console.WriteLine($"===========================");
+        //Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
         iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
         foreach (var mdKeyValue in stateContainer.metaDataKeys)
         {
@@ -1125,7 +1118,7 @@
             {
                 iBG.newVariable(mdKey, new string[] { mdValue, mdValue });
             }
-            Console.WriteLine($"  - key: {mdKey}");
+            //Console.WriteLine($"  - key: {mdKey}");
             double Isum = 0;
             double In = 0;
             double Imin = 0;
@@ -1153,17 +1146,17 @@
             double Tprd = double.NaN;
             foreach (var coupling in activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             { //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
-                Console.WriteLine($"    - coupling: [{coupling.Name}]");
+                //Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 var fnMD = outFn?.getVariable(mdKey);
                 if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
                 { //how to handle empty aspect variables? Aggregate as zero or ignore?
-                    Console.WriteLine($"METADATA: {mdKey}");
+                    //Console.WriteLine($"METADATA: {mdKey}");
                     fnMD = new string[] { "0", "0" }; //this adds missing aspects as zero data, if the upstream function has the corresponding Key name
                 }
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) 
                 {
-                    Console.WriteLine($"    - key-value: {fnMD[0]} | {fnMD[1]}");
+                    //Console.WriteLine($"    - key-value: {fnMD[0]} | {fnMD[1]}");
                     var fnMDString = fnMD[0]; //fnMD[1]
                     double fnMDValue = 0;
                     if (!double.TryParse(string.IsNullOrEmpty(fnMDString) ? "0" : fnMDString, CultureInfo.InvariantCulture, out fnMDValue)) //how to handle empty aspect variables? Aggregate as zero or ignore?
@@ -1274,12 +1267,12 @@
                 iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
                 iBG.newVariable($"Aprd_{mdKey}", new string[] { (Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from All Aspects" });
             }
-            Console.WriteLine($"  - Imax_{mdKey}: {Imax}");
-            Console.WriteLine($"  - Pmax_{mdKey}: {Pmax}");
-            Console.WriteLine($"  - Rmax_{mdKey}: {Rmax}");
-            Console.WriteLine($"  - Cmax_{mdKey}: {Cmax}");
-            Console.WriteLine($"  - Tmax_{mdKey}: {Tmax}");
-            Console.WriteLine($"  - Amax_{mdKey}: {new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture)}");
+            //Console.WriteLine($"  - Imax_{mdKey}: {Imax}");
+            //Console.WriteLine($"  - Pmax_{mdKey}: {Pmax}");
+            //Console.WriteLine($"  - Rmax_{mdKey}: {Rmax}");
+            //Console.WriteLine($"  - Cmax_{mdKey}: {Cmax}");
+            //Console.WriteLine($"  - Tmax_{mdKey}: {Tmax}");
+            //Console.WriteLine($"  - Amax_{mdKey}: {new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture)}");
         }
     }
     private string eval(string str, Dictionary<string, string[]> variables)
@@ -1304,8 +1297,8 @@
         {
             nextChar();
             string x = parseExpression();
-            Console.WriteLine($"str: {str}; Length: {str.Length}; pos: {pos}");
-            Console.WriteLine($"x: {x}");
+            //Console.WriteLine($"str: {str}; Length: {str.Length}; pos: {pos}");
+            //Console.WriteLine($"x: {x}");
             if (pos < str.Length)
             {
                 return "NaN";
@@ -1423,10 +1416,10 @@
                     if (dataRows.Count <= 0) return "NaN";
                     if (!eat('(')) return "NaN";
                     int row = int.Parse(parseExpression());
-                    Console.WriteLine($" - row: {row}");
+                    //Console.WriteLine($" - row: {row}");
                     if (!eat(',')) return "NaN";
                     int col = int.Parse(parseExpression());
-                    Console.WriteLine($" - col: {col}");
+                    //Console.WriteLine($" - col: {col}");
                     if (!eat(')')) return "NaN";
                     if (row >= dataRows.Count) return "NaN";
                     if (col >= dataRows[row].Length) return "NaN";

@@ -107,7 +107,7 @@
     private async void checkValidNumber(ChangeEventArgs e, string fieldID)
     {
         string checkNumber = e.Value?.ToString() ?? "";
-        var matchKey = Regex.Match(checkNumber, "^[0-9.]*$");
+        var matchKey = Regex.Match(checkNumber, "^[-]?[0-9.]*$");
         if (!matchKey.Success || matchKey.Value.Length != checkNumber.Length)
         {
             var oldText = checkNumber.Substring(0, checkNumber.Length - 1);
