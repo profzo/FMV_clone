@@ -157,7 +157,7 @@
                 //Console.WriteLine($"--coupling: {coupling.Name}");
                 var outputFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 if (outputFn is not null)
-                    //Console.WriteLine($"---outputFn: {outputFn.IDName}");
+                //Console.WriteLine($"---outputFn: {outputFn.IDName}");
                 {
                     foreach (var meta in outputFn!.metadata)
                     {
@@ -1146,12 +1146,12 @@
             double Tprd = double.NaN;
             foreach (var coupling in activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
             { //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
-                //Console.WriteLine($"    - coupling: [{coupling.Name}]");
+              //Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 var fnMD = outFn?.getVariable(mdKey);
                 if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
                 { //how to handle empty aspect variables? Aggregate as zero or ignore?
-                    //Console.WriteLine($"METADATA: {mdKey}");
+                  //Console.WriteLine($"METADATA: {mdKey}");
                     fnMD = new string[] { "0", "0" }; //this adds missing aspects as zero data, if the upstream function has the corresponding Key name
                 }
                 if (fnMD is not null) // && !string.IsNullOrEmpty(fnMD[1])) 
@@ -1505,6 +1505,24 @@
                     if (!eat(')')) return "NaN";
                     x = rnd.Next(rangeFrom, rangeTo).ToString(CultureInfo.InvariantCulture);
                 }
+                else if (func == "min")
+                {
+                    if (!eat('(')) return "NaN";
+                    double a = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    if (!eat(',')) return "NaN";
+                    double b = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    if (!eat(')')) return "NaN";
+                    x = Math.Min(a, b).ToString(CultureInfo.InvariantCulture);
+                }
+                else if (func == "max")
+                {
+                    if (!eat('(')) return "NaN";
+                    double a = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    if (!eat(',')) return "NaN";
+                    double b = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                    if (!eat(')')) return "NaN";
+                    x = Math.Max(a, b).ToString(CultureInfo.InvariantCulture);
+                }
                 else if (func == "api")
                 {
                     return "NaN"; //api function should be handled at the higher evaluate() level
@@ -1522,7 +1540,7 @@
                     else if (func == "round") x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     else if (func == "ceiling") x = Math.Ceiling(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
                     else if (func == "floor") x = Math.Floor(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
-                    else if (func == "int") x = int.Parse(x).ToString(CultureInfo.InvariantCulture);
+                    else if (func == "int") x = x.Split(".")[0]; // int.Parse(x, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
                     else x = func;
                 }
             }
@@ -1531,6 +1549,7 @@
                 while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_') nextChar();
                 string variable = str.Substring(startPos, pos - startPos);
                 x = variables.ContainsKey(variable) ? variables[variable][0] : "0";
+                if (string.IsNullOrEmpty(x)) x = "0";
             }
             else
             {
