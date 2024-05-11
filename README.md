@@ -8,6 +8,7 @@ The **FMV-Analysis** branch is currently in development to add remaining Pro fea
 While under development, this private repository and pre-release version of the FMV is available as a sponsorship tier.
 
 A working version of the latest test build is available here: https://rpet.zerprize.co.nz
+This version now includes Metadata and Equations, an extension to the FMI that allows for experimentation or simulation of different quantification methods.
 
     FMV - FRAM Model Visualiser
     Copyright © 2021 ZERPRIZE LIMITED
