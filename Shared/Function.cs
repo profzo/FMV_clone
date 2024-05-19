@@ -269,5 +269,9 @@ namespace FMV_Sandbox.Shared
             Kvalues = new Dictionary<string, double>();
             Cvalues = new Dictionary<string, string>();
         }
+        public string returnTrue()
+        {
+            return "1";
+        }
     }
 }

@@ -494,7 +494,7 @@
     }
     private async void bFMI_play()
     {
-        var checkCycle = await bFMI_cycle();
+        var checkCycle = bFMI_cycle();
         if (checkCycle == "error" || checkCycle == "End")
         {
             isPlaying = false;
@@ -525,7 +525,7 @@
             isPlaying = false;
             return;
         }
-        var checkCycle = await bFMI_cycle();
+        var checkCycle = bFMI_cycle();
         bFMI_cycle_Couplings();
         await refreshParent.InvokeAsync();
         if (checkCycle == "End")
@@ -566,7 +566,7 @@
             }
         }
     }
-    private async Task<string> bFMI_cycle()
+    private string bFMI_cycle() //private async Task<string> bFMI_cycle()
     {
         stateContainer.cycleFMI += 1;
         var returnString = "error";
@@ -665,7 +665,7 @@
                         stateContainer.fmiMessage += $"Entry function <{fnBG.IDName}>\n";
                         ICycle0 += $"Entry function <{fnBG.IDName}> has been activated\n";
                         // if (enableTheLab)
-                        await evaluate(fnBG);
+                        evaluate(fnBG);
                         activateFunction(fnBG);
                         IProfile = $"Function <{fnBG.IDName}>:\n    Output: {(fnBG.profileFn == "" ? "0" : fnBG.profileFn)}\n{IProfile}";
                     }
@@ -683,7 +683,7 @@
                         fnBG.fmiType = "Background";
                         ICycle0 += $"Background function <{fnBG.IDName}> has been activated\n";
                         //if (enableTheLab)
-                        await evaluate(fnBG);
+                        evaluate(fnBG);
                         activateFunction(fnBG);
                     }
                     else
@@ -744,14 +744,14 @@
                         if (cycleFn)
                         {
                             //if (enableTheLab)
-                            await evaluate(fnBG2);
+                            evaluate(fnBG2);
                             if (activateFunction(fnBG2))
                             {
                                 stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
                             }
                             foreach (var fnBGb in stateContainer.functionList.FindAll(x => x.fmiType == "Background"))
                             {
-                                await evaluate(fnBGb);
+                                evaluate(fnBGb);
                                 activateFunction(fnBGb);
                             }
                         }
@@ -771,7 +771,7 @@
                     if (fnBG2.isActive())
                     {
                         //if (enableTheLab)
-                        await evaluate(fnBG2);
+                        evaluate(fnBG2);
                         var canActivate2 = true;
                         var activateAll2 = true;
                         var activateOnly = "";
@@ -961,7 +961,7 @@
         }
         return canActivate;
     }
-    private async Task evaluate(Function iBG)
+    private void evaluate(Function iBG) //private async Task evaluate(Function iBG)
     {
         var showVariability = false;
         calcVariables(iBG); //calculate the new variable values for the given function
@@ -982,41 +982,49 @@
                             iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] }); //if equation, update variable before, and again after, the eval
                             stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
                         }
-                        if (md3Key[3].StartsWith("api(")) //check for api use here, otherwise pass to equation eval function
-                        {
-                            var apiExpression = md3Key[3].Replace("api(", "").Replace(")", "").Replace("\"", "").Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                            var jsonContent = "";
-                            var varCount = apiExpression.Length;
-                            var varParameters = $"?fnName={iBG.IDName}&keyName={md3Key[0]}";
-                            if (varCount > 1) //if more than one parameter in api() call, then build a query string, otherwise add all variables and data to the body content
-                            {
-                                for (var i = 1; i < varCount; i++)
-                                {
-                                    varParameters += $"&{apiExpression[i]}={iBG.getVariable(apiExpression[i])?[0]??""}";
-                                }
-                                jsonContent = "";
-                            } 
-                            else
-                            {
-                                jsonContent = JsonSerializer.Serialize(iBG.getVariables());
-                            }
-                            //Console.WriteLine(apiExpression[0]);
-                            var requestUrl = new Uri($"{apiExpression[0]}{varParameters}");
-                            var requestMessage = new HttpRequestMessage(HttpMethod.Post, requestUrl);
-                            requestMessage.Content = new StringContent(jsonContent);
+                        //=======================================
+                        //This is an option to run custom code on a Function
+                        //if (md3Key[0] == "Run")
+                        //{
+                        //    md3Key[1] = iBG.returnTrue();
+                        //}
+                        //=======================================
+                        //This is an option to call an external API
+                        // if (md3Key[3].StartsWith("api(")) //check for api use here, otherwise pass to equation eval function
+                        // {
+                        //     var apiExpression = md3Key[3].Replace("api(", "").Replace(")", "").Replace("\"", "").Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        //     var jsonContent = "";
+                        //     var varCount = apiExpression.Length;
+                        //     var varParameters = $"?fnName={iBG.IDName}&keyName={md3Key[0]}";
+                        //     if (varCount > 1) //if more than one parameter in api() call, then build a query string, otherwise add all variables and data to the body content
+                        //     {
+                        //         for (var i = 1; i < varCount; i++)
+                        //         {
+                        //             varParameters += $"&{apiExpression[i]}={iBG.getVariable(apiExpression[i])?[0]??""}";
+                        //         }
+                        //         jsonContent = "";
+                        //     } 
+                        //     else
+                        //     {
+                        //         jsonContent = JsonSerializer.Serialize(iBG.getVariables());
+                        //     }
+                        //     //Console.WriteLine(apiExpression[0]);
+                        //     var requestUrl = new Uri($"{apiExpression[0]}{varParameters}");
+                        //     var requestMessage = new HttpRequestMessage(HttpMethod.Post, requestUrl);
+                        //     requestMessage.Content = new StringContent(jsonContent);
 
-                            var reply = await Http.SendAsync(requestMessage);
-                            if (reply.StatusCode == HttpStatusCode.OK)
-                            {
-                                md3Key[1] = await reply.Content.ReadAsStringAsync();
-                            } else
-                            {
-                                md3Key[1] = reply?.ReasonPhrase??"NaN";
-                            }
-                            //Console.WriteLine(reply);
-                            //Console.WriteLine(md3Key[1]);
-                        }
-                        else
+                        //     var reply = await Http.SendAsync(requestMessage);
+                        //     if (reply.StatusCode == HttpStatusCode.OK)
+                        //     {
+                        //         md3Key[1] = await reply.Content.ReadAsStringAsync();
+                        //     } else
+                        //     {
+                        //         md3Key[1] = reply?.ReasonPhrase??"NaN";
+                        //     }
+                        //     //Console.WriteLine(reply);
+                        //     //Console.WriteLine(md3Key[1]);
+                        // }
+                        //else
                         {
                             md3Key[1] = eval(md3Key[3], iBG.getVariables());
                         }
@@ -1106,6 +1114,7 @@
     }
     private void calcVariables(Function iBG)
     {
+        //iBG.metadata.Exists(key => key[2] == "true" && key[3].Contains(""))
         //Console.WriteLine($"===========================");
         //Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
         iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
