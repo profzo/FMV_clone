@@ -271,6 +271,25 @@
     animation-name: highlight-b-zwcq3yskae;
     animation-duration: 0.5s;
 }
+/* /Shared/PDFout.razor.rz.scp.css */
+.modal-fmi[b-9uerhtek7h] {
+    max-width: fit-content;
+    margin-top: 0;
+    margin-right: auto;
+    margin-bottom: auto;
+    margin-left: 3.5rem;
+}
+.modal-body[b-9uerhtek7h] {
+    overflow-y: scroll;
+    max-height: 80vh;
+    white-space: pre;
+}
+.table td[b-9uerhtek7h] {
+    padding: 0.25rem;
+}
+.td-title[b-9uerhtek7h] {
+    background-color: lightgrey;
+}
 /* /Shared/Spreadsheet.razor.rz.scp.css */
 /* Sticky header while scrolling */
 [b-wi0agg4d71] thead {
