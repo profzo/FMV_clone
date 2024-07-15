@@ -448,7 +448,7 @@ namespace FMV_Sandbox.Shared
             "M", drawFromx.ToString("0.##", CultureInfo.InvariantCulture), drawFromy.ToString("0.##", CultureInfo.InvariantCulture),
             "Q", drawAx.ToString("0.##", CultureInfo.InvariantCulture), drawAy.ToString("0.##", CultureInfo.InvariantCulture), drawIntx.ToString("0.##", CultureInfo.InvariantCulture), drawInty.ToString("0.##", CultureInfo.InvariantCulture),
             "Q", drawBx.ToString("0.##", CultureInfo.InvariantCulture), drawBy.ToString("0.##", CultureInfo.InvariantCulture), drawTox.ToString("0.##", CultureInfo.InvariantCulture), drawToy.ToString("0.##", CultureInfo.InvariantCulture)
-        };
+            };
             resetLabel();
             return string.Join(" ", curve2);
         }

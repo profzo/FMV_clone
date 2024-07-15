@@ -36,7 +36,7 @@ namespace FMV_Sandbox.Shared
                     selectedFunction.fnClass = "fn-point";
                     if (metaIsDirty)
                     {
-                        var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/metadata");
+                        var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/metadata");
                         if (fnMD is not null)
                         {
                             fnMD.RemoveAll();
@@ -128,6 +128,7 @@ namespace FMV_Sandbox.Shared
         public bool showModal { get; set; } = false;
         public bool showColorPicker { get; set; } = false;
         public bool showFMIPopup { get; set; } = false;
+        public bool showPDFreport { get; set; } = false;
         public bool showFMIDisplaySetup { get; set; } = false;
         public string fmiMessage { get; set; } = "";
         public string fileName { get; set; } = "FMV_new.xfmv";
@@ -151,52 +152,58 @@ namespace FMV_Sandbox.Shared
         public bool hideFMIdisplaytext { get; set; } = false;
         public void defaultFnLabel()
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = selectedFn;
-            selectedFunction!.IDName = selectedFn;
-            fnName = selectedFn;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/IDName")!.InnerText = _selectedFn;
+            selectedFunction!.IDName = _selectedFn;
+            fnName = _selectedFn;
         }
         public void sFnIsInput(string isInput)
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@isInput")!.InnerText = isInput;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@isInput")!.InnerText = isInput;
             selectedFunction!.isInput = isInput;
         }
         public void sFnOrphans(int orphans)
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@orphans")!.InnerText = orphans.ToString();
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@orphans")!.InnerText = orphans.ToString();
             selectedFunction!.orphans = orphans;
         }
         public void sFnFunctionType(string FunctionType)
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/FunctionType")!.InnerText = FunctionType;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/FunctionType")!.InnerText = FunctionType;
             selectedFunction!.FunctionType = FunctionType;
         }
         public void deleteFn()
         {
-            if (aspectsList.FindAll(x => x.FunctionIDNr == selectedFn).Count == 0 && projectData_Undo[0].SelectNodes($"//FM//Outputs/Output[FunctionIDNr=\"{selectedFn}\"]")?.Count == 0)
+            if (aspectsList.FindAll(x => x.FunctionIDNr == _selectedFn).Count == 0 && projectData_Undo[0].SelectNodes($"//FM//Outputs/Output[FunctionIDNr=\"{_selectedFn}\"]")?.Count == 0)
             {
                 updateUndo();
-                projectData_Undo[0].SelectSingleNode("//FM/Functions")!.RemoveChild(projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!);
-                functionList.RemoveAll(x => x.IDNr == selectedFn);
-                couplingList.RemoveAll(x => x.outputFn == selectedFn || x.toFn == selectedFn);
-                XmlNodeList oldChildren = projectData_Undo[0].SelectNodes($"//FM/Aspects/Aspect[@outputFn='{selectedFn}' or @toFn='{selectedFn}']")!;
+                projectData_Undo[0].SelectSingleNode("//FM/Functions")!.RemoveChild(projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]")!);
+                functionList.RemoveAll(x => x.IDNr == _selectedFn);
+                couplingList.RemoveAll(x => x.outputFn == _selectedFn || x.toFn == _selectedFn);
+                XmlNodeList oldChildren = projectData_Undo[0].SelectNodes($"//FM/Aspects/Aspect[@outputFn='{_selectedFn}' or @toFn='{_selectedFn}']")!;
                 foreach (XmlNode oldChild in oldChildren)
                 {
                     projectData_Undo[0].SelectSingleNode("//FM/Aspects")!.RemoveChild(oldChild);
                 }
-                selectedFn = "-1";
+                _selectedFn = "-1";
             }
         }
         public void sFnIDName(string IDName)
         {
             updateUndo();
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/IDName")!.InnerText = IDName;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/IDName")!.InnerText = IDName;
             selectedFunction!.IDName = IDName;
+        }
+        public void sFnDesc(string FnDesc)
+        {
+            updateUndo();
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/Description")!.InnerText = FnDesc;
+            selectedFunction!.Description = FnDesc;
         }
         public void updateFnXY(double x, double y, string? sFn = null)
         {
             if (sFn == null)
             {
-                sFn = selectedFn;
+                sFn = _selectedFn;
             }
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={sFn}]/@x")!.InnerText = x.ToString("0.##", CultureInfo.InvariantCulture);
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={sFn}]/@y")!.InnerText = y.ToString("0.##", CultureInfo.InvariantCulture);
@@ -287,15 +294,15 @@ namespace FMV_Sandbox.Shared
         {
             updateUndo();
             var setStyle = "custom";
-            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@style") == null)
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@style") == null)
             {
                 XmlAttribute fnColorStyle = projectData_Undo[0].CreateAttribute("style");
-                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!.Attributes!.Append(fnColorStyle);
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]")!.Attributes!.Append(fnColorStyle);
             }
-            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@color") == null)
+            if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@color") == null)
             {
                 XmlAttribute fnColorValue = projectData_Undo[0].CreateAttribute("color");
-                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]")!.Attributes!.Append(fnColorValue);
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]")!.Attributes!.Append(fnColorValue);
             }
             if (selectedColor == "")
             {
@@ -305,9 +312,9 @@ namespace FMV_Sandbox.Shared
             {
                 selectedColor = uint.Parse(selectedColor.Replace("#", ""), NumberStyles.HexNumber).ToString();
             }
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@style")!.InnerText = setStyle;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@style")!.InnerText = setStyle;
             selectedFunction!.fnColorStyle = setStyle;
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={selectedFn}]/@color")!.InnerText = selectedColor;
+            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@color")!.InnerText = selectedColor;
             selectedFunction!.fnColorValue = selectedColor;
         }
         public void updateUndo()
@@ -322,7 +329,7 @@ namespace FMV_Sandbox.Shared
                 }
                 undoIndex += 1;
                 projectData_Undo[undoIndex] = (XmlDocument)projectData_Undo[0].Clone();
-                selectedFn_Undo[undoIndex] = selectedFn;
+                selectedFn_Undo[undoIndex] = _selectedFn;
                 projectData_Undo[undoIndex + 1] = new XmlDocument();
                 projectData_Undo[undoIndex + 2] = new XmlDocument();
             }
@@ -446,7 +453,7 @@ namespace FMV_Sandbox.Shared
                     }
                 }
             }
-            if (selectedFn != "-1" && selectedFunction?.IDName == "")
+            if (_selectedFn != "-1" && selectedFunction?.IDName == "")
             {
                 defaultFnLabel();
             }

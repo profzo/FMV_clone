@@ -44,6 +44,7 @@ namespace FMV_Sandbox.Shared
                     this.metadata.Add(new string[] { key.Name, key.InnerText, key.Attributes["active"]?.Value ?? "", key.Attributes["equation"]?.Value ?? "", key.InnerText });
                 }
             }
+            this.Description = fn.SelectSingleNode("Description")?.InnerText ?? "";
         }
         public List<string[]> metadata { get; set; }
         public string options { get; set; }
@@ -99,6 +100,7 @@ namespace FMV_Sandbox.Shared
             }
         }
         public string IDName { get; set; }
+        public string Description { get; set; }
         public List<string> ReturnTextLines(int length)
         {
             var textLines = new List<string>();

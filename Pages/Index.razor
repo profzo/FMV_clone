@@ -21,6 +21,10 @@
 {
     <FMIPopup OnClose="ModalClose"></FMIPopup>
 }
+@if (stateContainer.showPDFreport)
+{
+    <PDFout OnClose="ModalClose"></PDFout>
+}
 @if (stateContainer.showFMIDisplaySetup)
 {
     <FMIDisplaySetup OnClose="ModalClose"></FMIDisplaySetup>
@@ -112,7 +116,7 @@
                     }
                 }
                 @if (stateContainer.cycleFMI > -1) {
-                    var Ttext = $"Cycle = {stateContainer.cycleFMI}";
+                    var Ttext = $"Cycle = {stateContainer.cycleFMI}"; //Here is the Cycle count text in the upper left corner
                     var Twidth = Ttext.Length * 4 + 4;
                     <g transform="scale(@(stateContainer.tempZoomA.ToString("0.##", CultureInfo.InvariantCulture)))" >
                         <rect x="3" y="3" width=@Twidth.ToString("0.##", CultureInfo.InvariantCulture) height="12" style="fill: #FFFFFF; stroke: none; opacity: 0.6" rx="5" ry="5" />
@@ -164,6 +168,7 @@
         stateContainer.showModal = state;
         stateContainer.showColorPicker = state;
         stateContainer.showFMIPopup = state;
+        stateContainer.showPDFreport = state;
         stateContainer.showFMIDisplaySetup = state;
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -338,6 +343,8 @@
         itemF.AppendChild(IDName);
         XmlNode metadata = stateContainer.projectData_Undo[0].CreateElement("metadata");
         itemF.AppendChild(metadata);
+        XmlNode Description = stateContainer.projectData_Undo[0].CreateElement("Description");
+        itemF.AppendChild(Description);
         XmlAttribute profileFn = stateContainer.projectData_Undo[0].CreateAttribute("profileFn");
         profileFn.Value = "";
         itemF.Attributes.Append(profileFn);
@@ -462,6 +469,10 @@
                 if (fn.SelectSingleNode("metadata") == null)
                 {
                     fn.AppendChild(stateContainer.projectData_Undo[0].CreateElement("metadata"));
+                }
+                if (fn.SelectSingleNode("Description") == null)
+                {
+                    fn.AppendChild(stateContainer.projectData_Undo[0].CreateElement("Description"));
                 }
                 //add the Function to the DataTable, and potentially metadata
                 stateContainer.CreateMetadataTable(fn);
