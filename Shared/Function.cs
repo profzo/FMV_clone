@@ -24,12 +24,12 @@ namespace FMV_Sandbox.Shared
             this.y = double.Parse(_y, CultureInfo.InvariantCulture);
             _fnStyle = fn.SelectSingleNode("@fnStyle")?.Value ?? "0";
             _FunctionType = fn.SelectSingleNode("FunctionType")?.InnerText ?? "2";
+            this.options = $"{_fnStyle}:{_FunctionType}:";
             this.IDName = fn.SelectSingleNode("IDName")?.InnerText ?? "";
             this.orphans = int.Parse(fn.SelectSingleNode("@orphans")?.Value ?? "0");
             this.isInput = fn.SelectSingleNode("@isInput")?.Value ?? "false";
             this.fnColorStyle = fn.SelectSingleNode("@style")?.Value ?? "";
             this.fnColorValue = fn.SelectSingleNode("@color")?.Value ?? "";
-            options = $"{fnStyle}:{FunctionType}:";
             this.profileFn = fn.SelectSingleNode("@profileFn")?.Value ?? "";
             this.profileI = fn.SelectSingleNode("@profileI")?.Value ?? "";
             this.profileP = fn.SelectSingleNode("@profileP")?.Value ?? "";
@@ -159,8 +159,11 @@ namespace FMV_Sandbox.Shared
                     string tempWord = doTWord;
                     while (tempWord.Length > 0)
                     {
-                        textLines.Add("");
-                        tL++;
+                        if (tL > 0 || tempWord.Length > length + 1)
+                        {
+                            textLines.Add("");
+                            tL++;
+                        }
                         lL = length;
                         string addWord = tempWord.Substring(0, Math.Min(length + 1, tempWord.Length));
                         textLines[tL] += addWord;
