@@ -137,7 +137,7 @@
       "url": "_framework\/icudt.dat"
     },
     {
-      "hash": "sha256-yfxDeFDttUoP4tFcxyQ\/oQMrIyXZ7I5MKGR94RbJuoM=",
+      "hash": "sha256-wlAunJNTVZrJ19vuA1md\/gjTkfHgEos77mX2\/WfGO9o=",
       "url": "_framework\/blazor.boot.json"
     },
     {
@@ -145,7 +145,7 @@
       "url": "_framework\/Blazored.LocalStorage.wasm"
     },
     {
-      "hash": "sha256-6BR5p4c+eS4a33te+p0fZeIClPp\/JWa3kqXrL7MwWXI=",
+      "hash": "sha256-8iHtKeEa0A5avqr7XLtldBoMr7u2FlXafWax\/M0nyg8=",
       "url": "_framework\/FMV_Sandbox.wasm"
     },
     {
@@ -365,59 +365,59 @@
       "url": "appsettings.json"
     },
     {
-      "hash": "sha256-Lz74GQZV2dka4GJjNyUfTpi6J26qjcVhEn3VWBYt6WU=",
+      "hash": "sha256-DELxkk4XRSDcjhEfS8AnQTSWEnff+p0xbQuxdI0IB5Y=",
       "url": "_framework\/cy\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-N2oqV1W4Sya3hRax0LgD0fQeEdNuLsMopRLcUu5r9T4=",
+      "hash": "sha256-eTDxstMhBo\/bsnZT5gY0JOxNRiBENZZueoN4gevfrrA=",
       "url": "_framework\/da\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-H1eaDmbaY2zbJl77fEFTHOBdELyr8eO9PFxePf73FzU=",
+      "hash": "sha256-Nhm1Dk7oPt+lZvUOz7IKpGJgM95cUB9DTOP\/CSXMEFQ=",
       "url": "_framework\/de\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-nxKKSnyWmZtkiG\/0749G4bU1hnXZle\/FTczyjTEQZJ8=",
+      "hash": "sha256-mrPx4UgGb4Y8Y4hKA1jzQ8\/HN8WTgW0BBNTJCnQJIvE=",
       "url": "_framework\/en\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-+9WlaGrWYOfq504p\/F+6Aj3xNdi8\/QobHAzimk0CVZs=",
+      "hash": "sha256-95UvlXuLfCBz041iV6u5tuL00RWW+Mqx3h+1vBJptO4=",
       "url": "_framework\/en-US\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-4lWVW5En\/WM1Ks50IxDgkTeZiUxerxK5oKgCYGo65+M=",
+      "hash": "sha256-U3kp7hhKT6m5heF7MUzzN4kb3i+yLkjjRddOte2JAao=",
       "url": "_framework\/es\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-qZ1DYPCEkefX6Fxjm4mcdJ3bJ8TxqKvkZxaaZIU6Cpg=",
+      "hash": "sha256-Gx1Db9GA8k8cmrYXXwcXzJdDuWZAPwVmgH\/bbySiJoo=",
       "url": "_framework\/fr\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-PWg6+ofuUeGCPYob4oxilWf\/WJOdvNZ56nnyi\/WyyKU=",
+      "hash": "sha256-9Bk\/Tfm1ljnA5cbwKY10VrCwsvX06U7LDfDiR6\/aPZA=",
       "url": "_framework\/it\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-1VUo2CPuzbI7qv4+GipFoeVdVAYi1iySrKMH516P+nA=",
+      "hash": "sha256-0AWIQC1knGNkMTpUVmIh4GraxitkABpiWosgX+9yM2M=",
       "url": "_framework\/ja\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-yVFMIfYCK+5xTxBxwJDv+Kvzc6cd6Vn\/ZyMJ\/lRp2h8=",
+      "hash": "sha256-9e\/X57tIK9tPgea80SKuHLUD29ad0EeeV\/hHSX\/+plo=",
       "url": "_framework\/ko\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-6eTbp6xnVfjmR3HK8dFDMXweSNyMoPVqaue39Jl00hY=",
+      "hash": "sha256-qgNEHev7CtzktbnKdqgCH7eq1jWnfH+9SbqmuJoR8TY=",
       "url": "_framework\/nl\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-BHUlWSAEpd75A4vbqtlhxKRK\/PrkiqXLLBKqIBvgT4E=",
+      "hash": "sha256-DYxqfZuHEYHxLtvHLDFhPGZZiJULx5l42o9YC2vsePc=",
       "url": "_framework\/pt\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-OL72ED5TcYBRgY9ROe9CpFOrnFhhyo3uIUIft1EdQcw=",
+      "hash": "sha256-6r3kwmap9uTk\/SAzv38LykYapttdmzzCp\/CKqLdL6Ws=",
       "url": "_framework\/sv\/FMV_Sandbox.resources.wasm"
     },
     {
-      "hash": "sha256-+v8b6j8jEV\/YxcuVWpT8li+dFonLkExiT3Kc4Jtoktw=",
+      "hash": "sha256-vvPVftP+sP\/Zpr18PqT2jScpJKqm492EQBUkuq99Nzk=",
       "url": "_framework\/zh\/FMV_Sandbox.resources.wasm"
     },
     {
@@ -437,5 +437,5 @@
       "url": "_content\/Microsoft.Authentication.WebAssembly.Msal\/AuthenticationService.js"
     }
   ],
-  "version": "CUS0KTfU"
+  "version": "o9uPprEE"
 };
