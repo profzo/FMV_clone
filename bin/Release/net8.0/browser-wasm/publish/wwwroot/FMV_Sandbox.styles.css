@@ -348,20 +348,25 @@
 ::deep tr:nth-child(even) {
     background: rgb(180, 200, 226, 0.40);
 }*/
-    [b-wi0agg4d71] tr:has(.select-row) {
-        background: rgb(255, 216, 0, 0.5);
+    [b-wi0agg4d71] tr:has(.selected-fill) {
+        /*background: rgb(255, 216, 0, 0.5);*/
+        background: var(--selected-fill);
     }
     [b-wi0agg4d71] tr:has(.entry-fill) {
-        background: rgb(42, 155, 0, 0.5);
+        /*background: rgb(42, 155, 0, 0.5);*/
+        background: var(--entry-fill);
     }
     [b-wi0agg4d71] tr:has(.exit-fill) {
-        background: rgb(255, 17, 0, 0.5);
+        /*background: rgb(255, 17, 0, 0.5);*/
+        background: var(--exit-fill);
     }
     [b-wi0agg4d71] tr:has(.background-fill) {
-        background: rgb(126, 157, 188, 0.5);
+        /*background: rgb(126, 157, 188, 0.5);*/
+        background: var(--background-fill);
     }
     [b-wi0agg4d71] tr:has(.hold-fill) {
-        background: rgb(191, 191, 0, 0.5);
+        /*background: rgb(191, 191, 0, 0.5);*/
+        background: var(--hold-fill);
     }
 /* Magnifying glass */
 [b-wi0agg4d71] .search .col-options-button {
