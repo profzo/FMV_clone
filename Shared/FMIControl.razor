@@ -1158,9 +1158,10 @@
             double Tmin = 0;
             double Tmax = 0;
             double Tprd = double.NaN;
-            foreach (var coupling in activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)) // stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr))
-            { //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
-              //Console.WriteLine($"    - coupling: [{coupling.Name}]");
+            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr && x.fmiHighlight != "")) //activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)
+            {   //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
+                //However, we also need to inlcude couplings from Background Functions, that are always present but not flagged as 'active', so use the FMI highlighting.
+                //Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 var fnMD = outFn?.getVariable(mdKey);
                 if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
