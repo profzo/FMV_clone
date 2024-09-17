@@ -5,12 +5,13 @@
 
 <div class="sidebar">
     <div class="v-panel pr-2">
-        @if (stateContainer.showKeys)
+        @if (stateContainer.showKeys != "")
         {
+            Dictionary<string, object> parameters = new Dictionary<string, object> { ["refreshParent"] = EventCallback.Factory.Create(this, updateAll) };
             <AuthorizeView>
                 <Authorized>
                     <hr class="mt-0 mb-0" />
-                    <FMIControl refreshParent=updateAll />
+                    <DynamicComponent Type=@stateContainer.showKeysSetting Parameters=@parameters />
                     <hr class="mt-2 mb-2" />
                 </Authorized>
             </AuthorizeView>
@@ -260,10 +261,11 @@
                     <button class="btn btn-half btn-half-l" title=@Loc["ASPECT_FONT_INCREASE"] tabindex="24" @onclick=zoomAl @onfocusin=zoomAin @onfocusout=zoomAout @onkeydown=NextFn>A</button>
                     <button class="btn btn-menu oi oi-brush ml-1" title=@Loc["FN_COLOUR"] tabindex="25" @onclick="ModalColor" @onkeydown="ModalKey"></button>
                 </div>
-                @if (!stateContainer.showKeys)
+                @if (stateContainer.showKeys == "")
                 {
+                    Dictionary<string, object> parameters = new Dictionary<string, object> { ["refreshParent"] = EventCallback.Factory.Create(this, updateAll) };
                     <hr class="mt-2 mb-0" />
-                    <FMIControl refreshParent=updateAll />
+                    <DynamicComponent Type=@stateContainer.showKeysSetting Parameters=@parameters />
                 }
             </Authorized>
         </AuthorizeView>

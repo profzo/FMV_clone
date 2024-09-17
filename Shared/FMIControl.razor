@@ -18,7 +18,7 @@
 <div class="navbar p-0">
     <div class="d-flex align-items-center w-100 text-FMI" title=@Loc["FMI_DELAY"] tabindex="26"><span class="btn-FMIs oi oi-timer unselectable"></span><input class="w-100" type="range" @bind="stateContainer.cycleDelay" @bind:event="oninput" min="0" max="1500" step="250" /><span class="unselectable">&nbsp;@(((double)stateContainer.cycleDelay / 1000).ToString("0.0#s"))</span></div>
 </div>
-@if (stateContainer.showKeys)
+@if (stateContainer.showKeys != "")
 {
     <div class="navbar p-0 pt-2 pb-2">
         <div>
@@ -371,7 +371,12 @@
     }
     private void bFMI_MD()
     {
-        stateContainer.showKeys = !stateContainer.showKeys;
+        if (stateContainer.showKeys == "") {
+            stateContainer.showKeys = nameof(stateContainer.showKeysSetting);
+        } else
+        {
+            stateContainer.showKeys = "";
+        }
         refreshParent.InvokeAsync();
     }
     private void bFMI_wasActive()
