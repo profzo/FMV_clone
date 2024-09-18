@@ -15,7 +15,7 @@ namespace FMV_Sandbox.Shared
         public bool showAspects = false;
         public bool showFMIProfile = false;
         public bool showMetadata = false;
-        public Type? showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl"); // typeof(FMIControl);
+        public Type? showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN"); // typeof(FMIControl);
         public string showKeys = "";
         public string lastKey = "";
         public int cycleFMI = -1;

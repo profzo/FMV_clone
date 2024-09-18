@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Xml;
 using System.Globalization;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Xml.Linq;
 
 namespace FMV_Sandbox.Shared
 {
@@ -273,9 +274,142 @@ namespace FMV_Sandbox.Shared
             Kvalues = new Dictionary<string, double>();
             Cvalues = new Dictionary<string, string>();
         }
-        public string returnTrue()
+        public string returnTrue(string KeyName)
         {
-            return "1";
+            return $"1:{KeyName}";
+        }
+        public string PFTG(string KeyName) //Probability as a Fault Tree Gate
+        {
+            double P_I = 1;
+            double P_P = 1;
+            double P_T = 1;
+            double P_R = 1;
+            double P_C = 1;
+            double pAspect(List<string> activeA, string profileA)
+            {
+                double P_A;
+                double x = 0;
+                double y = 0;
+                double z = 1;
+                foreach (var cName in activeA)
+                {
+                    var cNameA = cName.Split("|"); //1|Initiation|0|I
+                    var vKey = $"{cNameA[3]}{cNameA[0]}_{KeyName}";
+                    if (!_variables.ContainsKey(vKey))
+                    {
+                        return double.NaN;
+                    }
+                    var value = double.Parse(_variables[vKey][0], CultureInfo.InvariantCulture);
+                    y += value * x;
+                    x += value;
+                    z = z * value;
+                }
+                if (profileA == "Any") //represents an OR logic gate
+                {
+                    P_A = x - y;
+                    if (activeA.Count > 2)
+                    {
+                        P_A += z;
+                    }
+                }
+                else //remaining case of "All" or the default "", representing an AND logic gate
+                {
+                    P_A = z;
+                }
+                return P_A;
+            }
+            if (activeI.Count > 0 && profileI != "None")
+            {
+                P_I = pAspect(activeI, profileI);
+            }
+            if (activeP.Count > 0 && profileP != "None")
+            {
+                P_P = pAspect(activeP, profileP);
+            }
+            if (activeT.Count > 0 && profileT != "None")
+            {
+                P_T = pAspect(activeT, profileT);
+            }
+            if (activeR.Count > 0 && profileR != "None")
+            {
+                P_R = pAspect(activeR, profileR);
+            }
+            if (activeC.Count > 0 && profileC != "None")
+            {
+                P_C = pAspect(activeC, profileC);
+            }
+            Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_R} * {P_C}");
+            return $"{P_I * P_P * P_T * P_R * P_C}"; 
+        }
+        public string PBBN(string KeyName) // Probability as a Bayesian Belief Network
+        {
+            double P_I = 1;
+            double P_P = 1;
+            double P_T = 1;
+            double P_R = 1;
+            double P_C = 1;
+            double pAspect(List<string> activeA, string profileA)
+            {
+                double P_A;
+                double x = 0;
+                double y = 0;
+                double z = 1;
+                foreach (var cName in activeA)
+                {
+                    var cNameA = cName.Split("|"); //1|Initiation|0|I
+                    var vKey = $"{cNameA[3]}{cNameA[0]}_{KeyName}";
+                    if (!_variables.ContainsKey(vKey))
+                    {
+                        return double.NaN;
+                    }
+                    var value = double.Parse(_variables[vKey][0], CultureInfo.InvariantCulture);
+                    y += value * x;
+                    x += value;
+                    z = z * value;
+                }
+                if (profileA == "Any") //represents an OR logic gate
+                {
+                    P_A = x - y;
+                    if (activeA.Count > 2)
+                    {
+                        P_A += z;
+                    }
+                }
+                else //remaining case of "All" or the default "", representing an AND logic gate
+                {
+                    P_A = z;
+                }
+                Console.WriteLine($"P_A = {x} - {y} + {z}");
+                return P_A;
+            }
+            if (activeI.Count > 0 && profileI != "None")
+            {
+                P_I = pAspect(activeI, profileI);
+            }
+            if (activeP.Count > 0 && profileP != "None")
+            {
+                P_P = pAspect(activeP, profileP);
+            }
+            if (activeT.Count > 0 && profileT != "None")
+            {
+                P_T = pAspect(activeT, profileT);
+            }
+            if (activeR.Count > 0 && profileR != "None")
+            {
+                P_R = pAspect(activeR, profileR);
+            }
+            if (activeC.Count > 0 && profileC != "None")
+            {
+                P_C = pAspect(activeC, profileC);
+            }
+            double P_fn = 1;
+            double CP_CtRt = _variables.ContainsKey("CP_CtRt") ? double.Parse(_variables["CP_CtRt"][0], CultureInfo.InvariantCulture) : 1;
+            double CP_CtRf = _variables.ContainsKey("CP_CtRf") ? double.Parse(_variables["CP_CtRf"][0], CultureInfo.InvariantCulture) : 0;
+            double CP_CfRt = _variables.ContainsKey("CP_CfRt") ? double.Parse(_variables["CP_CfRt"][0], CultureInfo.InvariantCulture) : 0;
+            double CP_CfRf = _variables.ContainsKey("CP_CfRf") ? double.Parse(_variables["CP_CfRf"][0], CultureInfo.InvariantCulture) : 0;
+            P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
+            Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
+            return $"{P_I * P_P * P_T * P_fn}";
         }
     }
 }
