@@ -51,9 +51,7 @@
                 <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Human"))>H</button>
                 <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Organisational"))>O</button>
                 <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Technological"))>T</button>
-            </div>
-            <div class="float-right">
-
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, ""))>X</button>
             </div>
         </div>
         if (stateContainer.selectedFunction?.metadata is not null)
@@ -103,17 +101,86 @@
 
     private void addHOT(MouseEventArgs e, string HOT)
     {
-        //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute
+        //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
         var getMeta = stateContainer.selectedFunction?.metadata;
         if (getMeta is not null)
         {
-            var newKey = "Function_Type";
-            if (getMeta.Exists(x => x[0] == newKey))
+            addPKeys("Function_Type", HOT);
+            if (stateContainer.selectedFunction!.FunctionType == "2")
             {
-                getMeta.Find(x => x[0] == newKey)![1] = HOT;
+                switch (HOT)
+                {
+                    case "":
+                        {
+                            addPKeys("P", "1");
+                            break;
+                        }
+                    case "Human":
+                        {
+                            addPKeys("P", "0.9");
+                            break;
+                        }
+                    case "Organisational":
+                        {
+                            addPKeys("P", "0.9");
+                            break;
+                        }
+                    case "Technological":
+                        {
+                            addPKeys("P", "0.9");
+                            break;
+                        }
+                }
             } else
             {
-                getMeta.Add(new string[] { newKey, HOT, "", "", "" });
+                switch (HOT)
+                {
+                    case "":
+                        {
+                            addPKeys("CP_CtRt", "1");
+                            addPKeys("CP_CtRf", "0");
+                            addPKeys("CP_CfRt", "0");
+                            addPKeys("CP_CfRf", "0");
+                            break;
+                        }
+                    case "Human":
+                        {
+                            addPKeys("CP_CtRt", "0.9");
+                            addPKeys("CP_CtRf", "0.6");
+                            addPKeys("CP_CfRt", "0.3");
+                            addPKeys("CP_CfRf", "0.1");
+                            break;
+                        }
+                    case "Organisational":
+                        {
+                            addPKeys("CP_CtRt", "0.9");
+                            addPKeys("CP_CtRf", "0.6");
+                            addPKeys("CP_CfRt", "0.3");
+                            addPKeys("CP_CfRf", "0.1");
+                            break;
+                        }
+                    case "Technological":
+                        {
+                            addPKeys("CP_CtRt", "0.9");
+                            addPKeys("CP_CtRf", "0.6");
+                            addPKeys("CP_CfRt", "0.3");
+                            addPKeys("CP_CfRf", "0.1");
+                            break;
+                        }
+                }
+            }
+        }
+        void addPKeys(string newKey, string value)
+        {
+            if (getMeta.Exists(x => x[0] == newKey))
+            {
+                var setMeta = getMeta.Find(x => x[0] == newKey);
+                setMeta![1] = value;
+                setMeta![4] = value;
+            }
+            else
+            {
+                getMeta.Add(new string[] { newKey, value, "", "", value });
             }
             stateContainer.metaIsDirty = true;
             if (!stateContainer.metaDataKeys.ContainsKey(newKey))

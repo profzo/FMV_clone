@@ -379,7 +379,6 @@ namespace FMV_Sandbox.Shared
                 {
                     P_A = z;
                 }
-                Console.WriteLine($"P_A = {x} - {y} + {z}");
                 return P_A;
             }
             if (activeI.Count > 0 && profileI != "None")
