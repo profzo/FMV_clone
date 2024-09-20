@@ -408,6 +408,7 @@ namespace FMV_Sandbox.Shared
             double CP_CfRf = _variables.ContainsKey("CP_CfRf") ? double.Parse(_variables["CP_CfRf"][0], CultureInfo.InvariantCulture) : 0;
             P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
             Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
+            //if no C or R then use start HOT P for p_fn
             return $"{P_I * P_P * P_T * P_fn}";
         }
     }

@@ -56,32 +56,38 @@
         </div>
         if (stateContainer.selectedFunction?.metadata is not null)
         {
-            foreach (var keyValue in stateContainer.selectedFunction.metadata) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
+            //foreach (var keyValue in stateContainer.selectedFunction.metadata) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
+            var keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Function_Type");
+            if (keyValue != null)
             {
                 <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value="@keyValue[0]" spellcheck="false" />
-                        <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue[0])) spellcheck="false" />
-                    </div>
+                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value=@(keyValue[0].Replace("_","")) spellcheck="false" />
+                        <select class="w-50" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue[0]))>
+                            <option value=""></option>
+                            <option value="Human">Human</option>
+                            <option value="Organisational">Organisational</option>
+                            <option value="Technological">Technological</option>
+                        </select>
+                    </div>         
+                </div>
+            }
+            keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == "On_Time");
+            if (keyValue != null)
+            {
+                <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"eqCheck_{keyValue[0]}") class="m-0 ml-2" type="checkbox" checked="@equationCheck(keyValue[2])" @onchange=@((e) => eqCheckChange(e, keyValue[0])) />
-                        <label for=@($"eqCheck_{keyValue[0]}") class="btn p-1"><i>f(x)=</i></label>
-                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue[0])) spellcheck="false"
-                                  @onfocusin=@((e) => variablesUpdateShow(e, keyValue[0])) />
+                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value=@(keyValue[0].Replace("_","")) spellcheck="false" />
+                        <select class="w-50" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue[0]))>
+                            <option value=""></option>
+                            <option value="Human">Human</option>
+                            <option value="Organisational">Organisational</option>
+                            <option value="Technological">Technological</option>
+                        </select>
                     </div>
                 </div>
-                if (stateContainer.showVariables == keyValue[0])
-                {
-                    <FMIVariables></FMIVariables>
-                }
             }
         }
-         <div class="navbar p-0 pb-2">
-            <div class="d-flex">
-                <input id="New_Key" class="fmi-key" type="text" title="Key names must start with a capital letter and only contain letters, numbers, _ or |" pattern="[A-Z][A-Za-z0-9_]*" @onchange=addNewMetadata @oninput=@((e) => checkValidKey(e, "New_Key")) spellcheck="false" placeholder="New_Key0" />
-                <input class="w-50" type="text" value="" disabled />
-            </div>
-        </div>
      }
 }
 
@@ -102,101 +108,106 @@
     private void addHOT(MouseEventArgs e, string HOT)
     {
         //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        foreach (var ID in stateContainer.selectedMulti)
         {
-            addPKeys("Function_Type", HOT);
-            if (stateContainer.selectedFunction!.FunctionType == "2")
+            var getMeta = stateContainer.functionList.Find(x => x.IDNr == ID)?.metadata;
+            var isBG = stateContainer.functionList.Find(x => x.IDNr == ID)?.FunctionType == "2";
+            if (getMeta is not null)
             {
+                addPKeys("Function_Type", HOT);
                 switch (HOT)
                 {
                     case "":
                         {
-                            addPKeys("P", "1");
+                            addPKeys("P_timing", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical
+                            addPKeys("P_precision", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical
+                                                                                                             //if (!isBG)
+                            {
+                                addPKeys("CP_CtRt", "1");
+                                addPKeys("CP_CtRf", "0");
+                                addPKeys("CP_CfRt", "0");
+                                addPKeys("CP_CfRf", "0");
+                            }
                             break;
                         }
                     case "Human":
                         {
-                            addPKeys("P", "0.9");
+                            addPKeys("P_timing", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical
+                            addPKeys("P_precision", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
+                                                                                                             //if (!isBG)
+                            {
+                                addPKeys("CP_CtRt", "0.95");
+                                addPKeys("CP_CtRf", "0.5");
+                                addPKeys("CP_CfRt", "0.8");
+                                addPKeys("CP_CfRf", "0.15");
+                            }
                             break;
                         }
                     case "Organisational":
                         {
-                            addPKeys("P", "0.9");
-                            break;
+                            addPKeys("P_timing", "0.9", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                            addPKeys("P_precision", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
+                                                                                                             //if (!isBG)
+                            {
+                                addPKeys("CP_CtRt", "0.9");
+                                addPKeys("CP_CtRf", "0.5");
+                                addPKeys("CP_CfRt", "0.5");
+                                addPKeys("CP_CfRf", "0.1");
+                            }
+                            break;  
                         }
                     case "Technological":
                         {
-                            addPKeys("P", "0.9");
+                            addPKeys("P_timing", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
+                            addPKeys("P_precision", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
+                                                                                                              //if (!isBG)
+                            {
+                                addPKeys("CP_CtRt", "0.95");
+                                addPKeys("CP_CtRf", "0.05");
+                                addPKeys("CP_CfRt", "0.5");
+                                addPKeys("CP_CfRf", "0.05");
+                            }
                             break;
                         }
                 }
-            } else
+            }
+            void addPKeys(string newKey, string value, string hasEq = "", string eq = "")
             {
-                switch (HOT)
+                if (getMeta.Exists(x => x[0] == newKey))
                 {
-                    case "":
-                        {
-                            addPKeys("CP_CtRt", "1");
-                            addPKeys("CP_CtRf", "0");
-                            addPKeys("CP_CfRt", "0");
-                            addPKeys("CP_CfRf", "0");
-                            break;
-                        }
-                    case "Human":
-                        {
-                            addPKeys("CP_CtRt", "0.9");
-                            addPKeys("CP_CtRf", "0.6");
-                            addPKeys("CP_CfRt", "0.3");
-                            addPKeys("CP_CfRf", "0.1");
-                            break;
-                        }
-                    case "Organisational":
-                        {
-                            addPKeys("CP_CtRt", "0.9");
-                            addPKeys("CP_CtRf", "0.6");
-                            addPKeys("CP_CfRt", "0.3");
-                            addPKeys("CP_CfRf", "0.1");
-                            break;
-                        }
-                    case "Technological":
-                        {
-                            addPKeys("CP_CtRt", "0.9");
-                            addPKeys("CP_CtRf", "0.6");
-                            addPKeys("CP_CfRt", "0.3");
-                            addPKeys("CP_CfRf", "0.1");
-                            break;
-                        }
+                    var setMeta = getMeta.Find(x => x[0] == newKey);
+                    setMeta![1] = value;
+                    setMeta![2] = hasEq;
+                    setMeta![3] = eq;
+                    setMeta![4] = value;
                 }
-            }
-        }
-        void addPKeys(string newKey, string value)
-        {
-            if (getMeta.Exists(x => x[0] == newKey))
-            {
-                var setMeta = getMeta.Find(x => x[0] == newKey);
-                setMeta![1] = value;
-                setMeta![4] = value;
-            }
-            else
-            {
-                getMeta.Add(new string[] { newKey, value, "", "", value });
-            }
-            stateContainer.metaIsDirty = true;
-            if (!stateContainer.metaDataKeys.ContainsKey(newKey))
-            {
-                stateContainer.metaDataKeys.Add(newKey, "");
-            }
-            var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
-            if (cols is not null && !cols.Contains(newKey))
-            {
-                cols.Add(new DataColumn(newKey, typeof(string)));
-                //cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
-                //cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+                else
+                {
+                    getMeta.Add(new string[] { newKey, value, hasEq, eq, value });
+                }
+                stateContainer.metaIsDirty = true;
+                if (!stateContainer.metaDataKeys.ContainsKey(newKey))
+                {
+                    stateContainer.metaDataKeys.Add(newKey, "");
+                }
+                var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
+                if (cols is not null && !cols.Contains(newKey))
+                {
+                    cols.Add(new DataColumn(newKey, typeof(string)));
+                    cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
+                    cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+                }
             }
         }
     }
-
+    private void checkAddPKey()
+    {
+        var getMeta = stateContainer.selectedFunction?.metadata;
+        if (getMeta is not null)
+        {
+            
+        }
+    }
 
     private async void checkValidKey(ChangeEventArgs e, string keyName)
     {

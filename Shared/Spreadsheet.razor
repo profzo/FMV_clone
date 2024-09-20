@@ -109,8 +109,11 @@
             @foreach (var key in stateContainer.metaDataKeys.Keys)
             {
                 <PropertyColumn Title=@key Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![1])" Class="show-metadata" Sortable="true" />
-                <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
-                <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata eq-font" Sortable="true" />
+                @if (stateContainer.showMetaDetail)
+                {
+                    <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
+                    <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata eq-font" Sortable="true" />
+                }
             }
         }
     </QuickGrid>
