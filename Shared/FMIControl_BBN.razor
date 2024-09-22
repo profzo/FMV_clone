@@ -57,13 +57,13 @@
         if (stateContainer.selectedFunction?.metadata is not null)
         {
             //foreach (var keyValue in stateContainer.selectedFunction.metadata) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
-            var keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Function_Type");
-            if (keyValue != null)
+            var keyValueFT = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Function_Type");
+            if (keyValueFT != null)
             {
                 <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value=@(keyValue[0].Replace("_","")) spellcheck="false" />
-                        <select class="w-50" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue[0]))>
+                        <input id=@($"Key_{keyValueFT[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueFT[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueFT[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueFT[0]}")) value=@(keyValueFT[0].Replace("_","")) spellcheck="false" />
+                        <select class="w-50" value="@keyValueFT[1]" @onchange=@((e) => valueCheckChange(e, keyValueFT[0]))>
                             <option value=""></option>
                             <option value="Human">Human</option>
                             <option value="Organisational">Organisational</option>
@@ -72,17 +72,38 @@
                     </div>         
                 </div>
             }
-            keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == "On_Time");
-            if (keyValue != null)
+            var keyValueOT = stateContainer.selectedFunction.metadata.Find(x => x[0] == "On_Time");
+            if (keyValueOT != null)
             {
                 <div class="navbar p-0">
                     <div class="d-flex">
-                        <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value=@(keyValue[0].Replace("_","")) spellcheck="false" />
-                        <select class="w-50" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue[0]))>
-                            <option value=""></option>
-                            <option value="Human">Human</option>
-                            <option value="Organisational">Organisational</option>
-                            <option value="Technological">Technological</option>
+                        <input id=@($"Key_{keyValueOT[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueOT[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueOT[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueOT[0]}")) value=@(keyValueOT[0].Replace("_","")) spellcheck="false" />
+                        <select class="w-50" value="@keyValueOT[1]" @onchange=@((e) => valueCheckChange(e, keyValueOT[0]))>
+                            <option value="Certain" title="Definately (1.0)">Certain</option>
+                            <option value="Very Likely" title="Almost certain, expected (0.95)">Very Likely</option>
+                            <option value="Likely" title="Good chance (0.75)">Likely</option>
+                            <option value="Possible" title="Might happen (0.50)">Possible</option>
+                            <option value="Unlikely" title="Probably won't happen(0.25)">Unlikely</option>
+                            <option value="Very Unlikely" title="Remote (0.05)">Very Unlikely</option>
+                            <option value="Impossible" title="Will not happen (0.0)">Impossible</option>
+                        </select>
+                    </div>
+                </div>
+            }
+            var keyValueAC = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Precise");
+            if (keyValueAC != null)
+            {
+                <div class="navbar p-0">
+                    <div class="d-flex">
+                        <input id=@($"Key_{keyValueAC[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueAC[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueAC[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueAC[0]}")) value=@(keyValueAC[0].Replace("_","")) spellcheck="false" />
+                        <select class="w-50" value="@keyValueAC[1]" @onchange=@((e) => valueCheckChange(e, keyValueAC[0]))>
+                            <option value="Certain" title="Definately (1.0)">Certain</option>
+                            <option value="Very Likely" title="Almost certain, expected (0.95)">Very Likely</option>
+                            <option value="Likely" title="Good chance (0.75)">Likely</option>
+                            <option value="Possible" title="Might happen (0.50)">Possible</option>
+                            <option value="Unlikely" title="Probably won't happen(0.25)">Unlikely</option>
+                            <option value="Very Unlikely" title="Remote (0.05)">Very Unlikely</option>
+                            <option value="Impossible" title="Will not happen (0.0)">Impossible</option>
                         </select>
                     </div>
                 </div>
@@ -119,54 +140,66 @@
                 {
                     case "":
                         {
-                            addPKeys("P_timing", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical
-                            addPKeys("P_precision", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical
-                                                                                                             //if (!isBG)
-                            {
-                                addPKeys("CP_CtRt", "1");
-                                addPKeys("CP_CtRf", "0");
-                                addPKeys("CP_CfRt", "0");
-                                addPKeys("CP_CfRf", "0");
-                            }
+                            addPKeys("On_Time", "Likely");
+                            addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                            addPKeys("Precise", "Likely");
+                            addPKeys("P_precision", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
+                            addPKeys("CP_CtRt_timing", "1");
+                            addPKeys("CP_CtRf_timing", "0");
+                            addPKeys("CP_CfRt_timing", "0");
+                            addPKeys("CP_CfRf_timing", "0");
+                            addPKeys("CP_CtRt_precision", "1");
+                            addPKeys("CP_CtRf_precision", "0");
+                            addPKeys("CP_CfRt_precision", "0");
+                            addPKeys("CP_CfRf_precision", "0");
                             break;
                         }
                     case "Human":
                         {
-                            addPKeys("P_timing", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical
-                            addPKeys("P_precision", "0.8", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
-                                                                                                             //if (!isBG)
-                            {
-                                addPKeys("CP_CtRt", "0.95");
-                                addPKeys("CP_CtRf", "0.5");
-                                addPKeys("CP_CfRt", "0.8");
-                                addPKeys("CP_CfRf", "0.15");
-                            }
+                            addPKeys("On_Time", "Likely");
+                            addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
+                            addPKeys("Precise", "Possible");
+                            addPKeys("P_precision", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
+                            addPKeys("CP_CtRt_timing", "0.95");
+                            addPKeys("CP_CtRf_timing", "0.5");
+                            addPKeys("CP_CfRt_timing", "0.8");
+                            addPKeys("CP_CfRf_timing", "0.15");
+                            addPKeys("CP_CtRt_precision", "0.95");
+                            addPKeys("CP_CtRf_precision", "0.5");
+                            addPKeys("CP_CfRt_precision", "0.8");
+                            addPKeys("CP_CfRf_precision", "0.15");
                             break;
                         }
                     case "Organisational":
                         {
-                            addPKeys("P_timing", "0.9", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
-                            addPKeys("P_precision", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
-                                                                                                             //if (!isBG)
-                            {
-                                addPKeys("CP_CtRt", "0.9");
-                                addPKeys("CP_CtRf", "0.5");
-                                addPKeys("CP_CfRt", "0.5");
-                                addPKeys("CP_CfRf", "0.1");
-                            }
+                            addPKeys("On_Time", "Likely");
+                            addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                            addPKeys("Precise", "Unlikely");
+                            addPKeys("P_precision", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
+                            addPKeys("CP_CtRt_timing", "0.9");
+                            addPKeys("CP_CtRf_timing", "0.5");
+                            addPKeys("CP_CfRt_timing", "0.5");
+                            addPKeys("CP_CfRf_timing", "0.1");
+                            addPKeys("CP_CtRt_precision", "0.9");
+                            addPKeys("CP_CtRf_precision", "0.5");
+                            addPKeys("CP_CfRt_precision", "0.5");
+                            addPKeys("CP_CfRf_precision", "0.1");
                             break;  
                         }
                     case "Technological":
                         {
+                            addPKeys("On_Time", "Very Likely");
                             addPKeys("P_timing", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
+                            addPKeys("Precise", "Very Likely");
                             addPKeys("P_precision", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
-                                                                                                              //if (!isBG)
-                            {
-                                addPKeys("CP_CtRt", "0.95");
-                                addPKeys("CP_CtRf", "0.05");
-                                addPKeys("CP_CfRt", "0.5");
-                                addPKeys("CP_CfRf", "0.05");
-                            }
+                            addPKeys("CP_CtRt_timing", "0.95");
+                            addPKeys("CP_CtRf_timing", "0.05");
+                            addPKeys("CP_CfRt_timing", "0.5");
+                            addPKeys("CP_CfRf_timing", "0.05");
+                            addPKeys("CP_CtRt_precision", "0.95");
+                            addPKeys("CP_CtRf_precision", "0.05");
+                            addPKeys("CP_CfRt_precision", "0.5");
+                            addPKeys("CP_CfRf_precision", "0.05");
                             break;
                         }
                 }
