@@ -48,69 +48,78 @@
     {
         <div class="navbar p-0">
             <div>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Human"))>H</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Organisational"))>O</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, "Technological"))>T</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(e, ""))>X</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Human"))>H</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Organisational"))>O</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Technological"))>T</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(""))>X</button>
             </div>
         </div>
         if (stateContainer.selectedFunction?.metadata is not null)
         {
-            //foreach (var keyValue in stateContainer.selectedFunction.metadata) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
-            var keyValueFT = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Function_Type");
-            if (keyValueFT != null)
+            <hr class="mt-2 mb-2" />
+            foreach (var KeyName in pKeys) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
             {
-                <div class="navbar p-0">
-                    <div class="d-flex">
-                        <input id=@($"Key_{keyValueFT[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueFT[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueFT[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueFT[0]}")) value=@(keyValueFT[0].Replace("_","")) spellcheck="false" />
-                        <select class="w-50" value="@keyValueFT[1]" @onchange=@((e) => valueCheckChange(e, keyValueFT[0]))>
-                            <option value=""></option>
-                            <option value="Human">Human</option>
-                            <option value="Organisational">Organisational</option>
-                            <option value="Technological">Technological</option>
-                        </select>
-                    </div>         
-                </div>
-            }
-            var keyValueOT = stateContainer.selectedFunction.metadata.Find(x => x[0] == "On_Time");
-            if (keyValueOT != null)
-            {
-                <div class="navbar p-0">
-                    <div class="d-flex">
-                        <input id=@($"Key_{keyValueOT[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueOT[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueOT[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueOT[0]}")) value=@(keyValueOT[0].Replace("_","")) spellcheck="false" />
-                        <select class="w-50" value="@keyValueOT[1]" @onchange=@((e) => valueCheckChange(e, keyValueOT[0]))>
-                            <option value="Certain" title="Definately (1.0)">Certain</option>
-                            <option value="Very Likely" title="Almost certain, expected (0.95)">Very Likely</option>
-                            <option value="Likely" title="Good chance (0.75)">Likely</option>
-                            <option value="Possible" title="Might happen (0.50)">Possible</option>
-                            <option value="Unlikely" title="Probably won't happen(0.25)">Unlikely</option>
-                            <option value="Very Unlikely" title="Remote (0.05)">Very Unlikely</option>
-                            <option value="Impossible" title="Will not happen (0.0)">Impossible</option>
-                        </select>
+                var keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyName);
+                if (keyValue != null)
+                {
+                    <div class="navbar p-0">
+                        <div class="d-flex">
+                            <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" value=@(keyValue[0].Replace("_"," ")) spellcheck="false" />
+                            <select class="fmi-text" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue))>
+                                @foreach (var option in pOptions[KeyName])
+                                {
+                                    <option value=@option[0] title=@option[1]>@option[0]</option>
+                                }
+                            </select>
+                        </div>         
                     </div>
-                </div>
+                }
             }
-            var keyValueAC = stateContainer.selectedFunction.metadata.Find(x => x[0] == "Precise");
-            if (keyValueAC != null)
+            if (stateContainer.selectedFunction.FunctionType != "2")
             {
-                <div class="navbar p-0">
-                    <div class="d-flex">
-                        <input id=@($"Key_{keyValueAC[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValueAC[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValueAC[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValueAC[0]}")) value=@(keyValueAC[0].Replace("_","")) spellcheck="false" />
-                        <select class="w-50" value="@keyValueAC[1]" @onchange=@((e) => valueCheckChange(e, keyValueAC[0]))>
-                            <option value="Certain" title="Definately (1.0)">Certain</option>
-                            <option value="Very Likely" title="Almost certain, expected (0.95)">Very Likely</option>
-                            <option value="Likely" title="Good chance (0.75)">Likely</option>
-                            <option value="Possible" title="Might happen (0.50)">Possible</option>
-                            <option value="Unlikely" title="Probably won't happen(0.25)">Unlikely</option>
-                            <option value="Very Unlikely" title="Remote (0.05)">Very Unlikely</option>
-                            <option value="Impossible" title="Will not happen (0.0)">Impossible</option>
-                        </select>
-                    </div>
-                </div>
+                <hr class="mt-2 mb-2" />
+                foreach (var KeyNameCPt in pKeysCPt)
+                {
+                    var keyValueCPt = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyNameCPt);
+                    if (keyValueCPt != null)
+                    {
+                        <div class="navbar p-0">
+                            <div class="d-flex">
+                                <input id=@($"Key_{keyValueCPt[0]}") class="fmi-key" type="text" value=@(keyValueCPt[0].Replace("_"," ")) spellcheck="false" />
+                                <select class="fmi-text" value="@keyValueCPt[1]" @onchange=@((e) => valueCheckCPChange(e, keyValueCPt))>
+                                    @foreach (var option in pOptions["pKeysCP"])
+                                    {
+                                        <option value=@option[2] title=@option[1]>@option[0]</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                }
+                <hr class="mt-2 mb-2" />
+                foreach (var KeyNameCPp in pKeysCPp)
+                {
+                    var keyValueCPp = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyNameCPp);
+                    if (keyValueCPp != null)
+                    {
+                        <div class="navbar p-0">
+                            <div class="d-flex">
+                                <input id=@($"Key_{keyValueCPp[0]}") class="fmi-key" type="text" value=@(keyValueCPp[0].Replace("_"," ")) spellcheck="false" />
+                                <select class="fmi-text" value="@keyValueCPp[1]" @onchange=@((e) => valueCheckCPChange(e, keyValueCPp))>
+                                    @foreach (var option in pOptions["pKeysCP"])
+                                    {
+                                        <option value=@option[2] title=@option[1]>@option[0]</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                }
             }
         }
-     }
+    }
 }
+
 
 @code {
     [Parameter]
@@ -125,8 +134,47 @@
     private Random rnd = new Random();
     private bool gotoKey = false;
     private int trackHighlights = 0;
+    private List<string> pKeys = new List<string> { "Function_Type", "On_Time", "Precise" };
+    private List<string> pKeysCPt = new List<string> { "CP_CtRt_P_timing", "CP_CtRf_P_timing", "CP_CfRt_P_timing", "CP_CfRf_P_timing" };
+    private List<string> pKeysCPp = new List<string> { "CP_CtRt_P_precision", "CP_CtRf_P_precision", "CP_CfRt_P_precision", "CP_CfRf_P_precision" };
+    private Dictionary<string, List<string[]>> pOptions = new Dictionary<string, List<string[]>>()
+    {
+        {"Function_Type", new List<string[]> { 
+            new string[2] { "", "Default or undefined" },
+            new string[2] { "Human", "Sources of variability are very many, large amplitude, high likelihood but also responsive" },
+            new string[2] { "Organisational", "Sources of variability are many, cultural, large applitude, but low likelihood" },
+            new string[2] { "Technological", "Sources of variability are few, well known and low likelihood" }
+        }},
+        {"On_Time", new List<string[]> {
+            new string[4] { "Certain", "Definately (1.0)", "1", "P_timing" },
+            new string[4] { "Very Likely", "Almost certain, expected (0.95)", "0.95", "P_timing" },
+            new string[4] { "Likely", "Good chance (0.75)", "0.75", "P_timing" },
+            new string[4] { "Possible", "Might happen (0.50)", "0.5", "P_timing" },
+            new string[4] { "Unlikely", "Probably won't happen(0.25)", "0.25", "P_timing" },
+            new string[4] { "Very Unlikely", "Remote chance (0.05)", "0.05", "P_timing" },
+            new string[4] { "Impossible" , "Will not happen (0.0)", "0", "P_timing" }
+        }},
+        { "Precise", new List<string[]> {
+            new string[4] { "Certain", "Definately (1.0)", "1", "P_precision" },
+            new string[4] { "Very Likely", "Almost certain, expected (0.95)", "0.95", "P_precision" },
+            new string[4] { "Likely", "Good chance (0.75)", "0.75", "P_precision" },
+            new string[4] { "Possible", "Might happen (0.50)", "0.5", "P_precision" },
+            new string[4] { "Unlikely", "Probably won't happen(0.25)", "0.25", "P_precision" },
+            new string[4] { "Very Unlikely", "Remote chance (0.05)", "0.05", "P_precision" },
+            new string[4] { "Impossible" , "Will not happen (0.0)", "0", "P_precision" }
+        }},
+        { "pKeysCP", new List<string[]> {
+            new string[3] { "Certain", "Definately (1.0)", "1" },
+            new string[3] { "Very Likely", "Almost certain, expected (0.95)", "0.95" },
+            new string[3] { "Likely", "Good chance (0.75)", "0.75" },
+            new string[3] { "Possible", "Might happen (0.50)", "0.5" },
+            new string[3] { "Unlikely", "Probably won't happen(0.25)", "0.25" },
+            new string[3] { "Very Unlikely", "Remote chance (0.05)", "0.05" },
+            new string[3] { "Impossible" , "Will not happen (0.0)", "0" }
+        }}
+    };
 
-    private void addHOT(MouseEventArgs e, string HOT)
+    private void addHOT(string HOT)
     {
         //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
         foreach (var ID in stateContainer.selectedMulti)
@@ -144,14 +192,14 @@
                             addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
                             addPKeys("Precise", "Likely");
                             addPKeys("P_precision", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
-                            addPKeys("CP_CtRt_timing", "1");
-                            addPKeys("CP_CtRf_timing", "0");
-                            addPKeys("CP_CfRt_timing", "0");
-                            addPKeys("CP_CfRf_timing", "0");
-                            addPKeys("CP_CtRt_precision", "1");
-                            addPKeys("CP_CtRf_precision", "0");
-                            addPKeys("CP_CfRt_precision", "0");
-                            addPKeys("CP_CfRf_precision", "0");
+                            addPKeys("CP_CtRt_P_timing", "1");
+                            addPKeys("CP_CtRf_P_timing", "0");
+                            addPKeys("CP_CfRt_P_timing", "0");
+                            addPKeys("CP_CfRf_P_timing", "0");
+                            addPKeys("CP_CtRt_P_precision", "1");
+                            addPKeys("CP_CtRf_P_precision", "0");
+                            addPKeys("CP_CfRt_P_precision", "0");
+                            addPKeys("CP_CfRf_P_precision", "0");
                             break;
                         }
                     case "Human":
@@ -160,14 +208,14 @@
                             addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
                             addPKeys("Precise", "Possible");
                             addPKeys("P_precision", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
-                            addPKeys("CP_CtRt_timing", "0.95");
-                            addPKeys("CP_CtRf_timing", "0.5");
-                            addPKeys("CP_CfRt_timing", "0.8");
-                            addPKeys("CP_CfRf_timing", "0.15");
-                            addPKeys("CP_CtRt_precision", "0.95");
-                            addPKeys("CP_CtRf_precision", "0.5");
-                            addPKeys("CP_CfRt_precision", "0.8");
-                            addPKeys("CP_CfRf_precision", "0.15");
+                            addPKeys("CP_CtRt_P_timing", "0.95");
+                            addPKeys("CP_CtRf_P_timing", "0.5");
+                            addPKeys("CP_CfRt_P_timing", "0.8");
+                            addPKeys("CP_CfRf_P_timing", "0.15");
+                            addPKeys("CP_CtRt_P_precision", "0.95");
+                            addPKeys("CP_CtRf_P_precision", "0.5");
+                            addPKeys("CP_CfRt_P_precision", "0.8");
+                            addPKeys("CP_CfRf_P_precision", "0.15");
                             break;
                         }
                     case "Organisational":
@@ -176,14 +224,14 @@
                             addPKeys("P_timing", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
                             addPKeys("Precise", "Unlikely");
                             addPKeys("P_precision", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
-                            addPKeys("CP_CtRt_timing", "0.9");
-                            addPKeys("CP_CtRf_timing", "0.5");
-                            addPKeys("CP_CfRt_timing", "0.5");
-                            addPKeys("CP_CfRf_timing", "0.1");
-                            addPKeys("CP_CtRt_precision", "0.9");
-                            addPKeys("CP_CtRf_precision", "0.5");
-                            addPKeys("CP_CfRt_precision", "0.5");
-                            addPKeys("CP_CfRf_precision", "0.1");
+                            addPKeys("CP_CtRt_P_timing", "0.9");
+                            addPKeys("CP_CtRf_P_timing", "0.5");
+                            addPKeys("CP_CfRt_P_timing", "0.5");
+                            addPKeys("CP_CfRf_P_timing", "0.1");
+                            addPKeys("CP_CtRt_P_precision", "0.9");
+                            addPKeys("CP_CtRf_P_precision", "0.5");
+                            addPKeys("CP_CfRt_P_precision", "0.5");
+                            addPKeys("CP_CfRf_P_precision", "0.1");
                             break;  
                         }
                     case "Technological":
@@ -192,14 +240,14 @@
                             addPKeys("P_timing", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
                             addPKeys("Precise", "Very Likely");
                             addPKeys("P_precision", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
-                            addPKeys("CP_CtRt_timing", "0.95");
-                            addPKeys("CP_CtRf_timing", "0.05");
-                            addPKeys("CP_CfRt_timing", "0.5");
-                            addPKeys("CP_CfRf_timing", "0.05");
-                            addPKeys("CP_CtRt_precision", "0.95");
-                            addPKeys("CP_CtRf_precision", "0.05");
-                            addPKeys("CP_CfRt_precision", "0.5");
-                            addPKeys("CP_CfRf_precision", "0.05");
+                            addPKeys("CP_CtRt_P_timing", "0.95");
+                            addPKeys("CP_CtRf_P_timing", "0.05");
+                            addPKeys("CP_CfRt_P_timing", "0.5");
+                            addPKeys("CP_CfRf_P_timing", "0.05");
+                            addPKeys("CP_CtRt_P_precision", "0.95");
+                            addPKeys("CP_CtRf_P_precision", "0.05");
+                            addPKeys("CP_CfRt_P_precision", "0.5");
+                            addPKeys("CP_CfRf_P_precision", "0.05");
                             break;
                         }
                 }
@@ -233,12 +281,35 @@
             }
         }
     }
-    private void checkAddPKey()
+    private void checkAddPKey(string newKey, string value, string hasEq = "", string eq = "")
     {
         var getMeta = stateContainer.selectedFunction?.metadata;
         if (getMeta is not null)
         {
-            
+            if (getMeta.Exists(x => x[0] == newKey))
+            {
+                var setMeta = getMeta.Find(x => x[0] == newKey);
+                setMeta![1] = value;
+                setMeta![2] = hasEq;
+                setMeta![3] = eq;
+                setMeta![4] = value;
+            }
+            else
+            {
+                getMeta.Add(new string[] { newKey, value, hasEq, eq, value });
+            }
+            stateContainer.metaIsDirty = true;
+            if (!stateContainer.metaDataKeys.ContainsKey(newKey))
+            {
+                stateContainer.metaDataKeys.Add(newKey, "");
+            }
+            var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
+            if (cols is not null && !cols.Contains(newKey))
+            {
+                cols.Add(new DataColumn(newKey, typeof(string)));
+                cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
+                cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
+            }
         }
     }
 
@@ -417,22 +488,40 @@
             }
         }
     }
-    private void valueCheckChange(ChangeEventArgs e, string keyName)
+    private void valueCheckCPChange(ChangeEventArgs e, string[] getKeyMeta)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        if (getKeyMeta is not null)
         {
-            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getKeyMeta is not null)
+            getKeyMeta[1] = e.Value?.ToString() ?? "";
+            getKeyMeta[4] = getKeyMeta[1];
+            stateContainer.metaIsDirty = true;
+            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+            if (fnMD is not null && fnMD[getKeyMeta[0]] is not null)
             {
-                getKeyMeta[1] = e.Value?.ToString() ?? "";
-                getKeyMeta[4] = getKeyMeta[1];
-                stateContainer.metaIsDirty = true;
-                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
-                if (fnMD is not null && fnMD[keyName] is not null)
-                {
-                    fnMD[keyName] = getKeyMeta[1];
-                }
+                fnMD[getKeyMeta[0]] = getKeyMeta[1];
+            }
+        }
+    }
+    private void valueCheckChange(ChangeEventArgs e, string[] getKeyMeta)
+    {
+        if (getKeyMeta is not null)
+        {
+            getKeyMeta[1] = e.Value?.ToString() ?? "";
+            getKeyMeta[4] = getKeyMeta[1];
+            stateContainer.metaIsDirty = true;
+            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+            if (fnMD is not null && fnMD[getKeyMeta[0]] is not null)
+            {
+                fnMD[getKeyMeta[0]] = getKeyMeta[1];
+            }
+            if (getKeyMeta[0] == "Function_Type")
+            {
+                addHOT(getKeyMeta[1]);
+            }
+            var tempOption = pOptions[getKeyMeta[0]].Find(x => x[0] == getKeyMeta?[1]);
+            if (tempOption != null && tempOption.Length >= 4)
+            {
+                checkAddPKey(tempOption[3], tempOption[2]);
             }
         }
     }

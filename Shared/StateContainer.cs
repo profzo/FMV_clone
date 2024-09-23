@@ -11,6 +11,7 @@ namespace FMV_Sandbox.Shared
     {
         private string _selectedFn = "-1";
         private string _selectedLabel = "";
+        private List<string> _typeFMIdisplay = new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
         public bool showProperties = false;
         public bool showAspects = false;
         public bool showFMIProfile = false;
@@ -23,7 +24,7 @@ namespace FMV_Sandbox.Shared
         public Function? selectedFunction;
         public Coupling? selectedCoupling;
         public DataSet metadataDS = new DataSet();
-        public Dictionary<string,string> metaDataKeys = new Dictionary<string, string>();
+        public Dictionary<string, string> metaDataKeys = new Dictionary<string, string>();
         public bool metaIsDirty = false;
         public string fnClass { get; set; } = "fn-hover";
         public string selectedFn
@@ -158,10 +159,27 @@ namespace FMV_Sandbox.Shared
         public bool isSelecting { get; set; } = false;
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
-        public Dictionary<string,string> displaySetup = new Dictionary<string,string>();
+        public Dictionary<string, string> displaySetup = new Dictionary<string, string>();
         public Dictionary<string, double> displayValue = new Dictionary<string, double>();
         public bool hideFMIhighlight { get; set; } = false;
         public bool hideFMIdisplaytext { get; set; } = false;
+        public List<string> typeFMIdisplay 
+        {
+            get 
+            {
+                return _typeFMIdisplay;
+            } 
+            set
+            {
+                _typeFMIdisplay = value;
+                if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay") == null)
+                {
+                    projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(projectData_Undo[0].CreateAttribute("typeFMIdisplay"));
+                }
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value = String.Join("|", _typeFMIdisplay);
+                Console.WriteLine($"typeFMIdisplay: {String.Join("|", _typeFMIdisplay)}");
+            }
+        }
         public void defaultFnLabel()
         {
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/IDName")!.InnerText = _selectedFn;

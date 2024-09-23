@@ -51,34 +51,65 @@
                             <input id="c0" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "0")) />
                             <svg width="48" height="32">
                                 <g stroke-width="0.5" stroke="dimgrey">
-                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}0_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
-                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    @if (stateContainer.typeFMIdisplay[Convert.ToInt32(selectedDisplay)] == "Ratio")
+                                    {
+                                        <path fill="dimgrey" fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    }
+                                    else
+                                    {
+                                        <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}0_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                        <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    }
                                 </g>
                             </svg>
                             <input id="c2" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "2")) />
                             <svg width="48" height="32">
                                 <g stroke-width="0.5" stroke="dimgrey">
-                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
-                                    <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    @if (stateContainer.typeFMIdisplay[Convert.ToInt32(selectedDisplay)] == "Ratio")
+                                    {
+                                        <path fill="dimgrey" fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    }
+                                    else
+                                    {
+                                        <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}2_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                        <path fill=@stateContainer.displaySetup[$"c_{selectedDisplay}4_value"] fill-opacity="0.5" d="M 3 5 l 42 0 l 0 22 l -42 0 l 0 -22"></path>
+                                    }
                                 </g>
                             </svg>
                             <input id="c4" class="fmi-color" type="color" @onchange=@((e) => updateCvalue(e, "4")) />
                         </div>
                         <div class="d-flex">
                             <input id="t0" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t0")) @onchange=@((e) => updateTvalue(e, "0")) />
-                            <input id="t1" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t1")) @onchange=@((e) => updateTvalue(e, "1")) />
-                            <input id="t2" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t2")) @onchange=@((e) => updateTvalue(e, "2")) />
-                            <input id="t3" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t3")) @onchange=@((e) => updateTvalue(e, "3")) />
+                            @if (stateContainer.typeFMIdisplay[Convert.ToInt32(selectedDisplay)] == "Ratio")
+                            {
+                                <input id="t1" class="fmi-color text-center" type="text" disabled="disabled" value="-" />
+                                <input id="t2" class="fmi-color text-center" type="text" disabled="disabled" value="-" />
+                                <input id="t3" class="fmi-color text-center" type="text" disabled="disabled" value="-" />
+                            }
+                            else
+                            {
+                                <input id="t1" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t1")) @onchange=@((e) => updateTvalue(e, "1")) />
+                                <input id="t2" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t2")) @onchange=@((e) => updateTvalue(e, "2")) />
+                                <input id="t3" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t3")) @onchange=@((e) => updateTvalue(e, "3")) />
+                            }
                             <input id="t4" class="fmi-color text-center" type="text" @oninput=@((e) => checkValidNumber(e, "t4")) @onchange=@((e) => updateTvalue(e, "4")) />
                         </div>
-                        <div class="flex-column">
-                            <div class="d-flex align-items-center">
-                                <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
-                                <label for="hFMIh" class="pt-2 pl-1 m-0">Hide FMI Highlight</label>
+                        <div class="d-flex">
+                            <div class="flex-column w-100">
+                                <div class="d-flex align-items-center">
+                                    <input id="hFMIh" type="checkbox" @bind="stateContainer.hideFMIhighlight" />
+                                    <label for="hFMIh" class="pl-1 m-0">Hide FMI Highlight</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <input id="hFMIt" type="checkbox" @bind="stateContainer.hideFMIdisplaytext" />
+                                    <label for="hFMIt" class="pl-1 m-0">Hide Display Values</label>
+                                </div>
                             </div>
-                            <div class="d-flex align-items-center">
-                                <input id="hFMIt" type="checkbox" @bind="stateContainer.hideFMIdisplaytext" />
-                                <label for="hFMIt" class="pt-0 pl-1 m-0">Hide Display Values</label>
+                            <div class="flex-column">
+                                <select class="p-1" @bind="stateContainer.typeFMIdisplay[Convert.ToInt32(selectedDisplay)]" @onfocusout=checkTypeFMIdisplay>
+                                    <option value="Blend">Blend</option>
+                                    <option value="Ratio">Ratio</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -103,6 +134,10 @@
     {
         selectedDisplay = e.Value?.ToString()??"1";
         updateDisplay();
+    }
+    private void checkTypeFMIdisplay(FocusEventArgs e)
+    {
+        stateContainer.typeFMIdisplay = stateContainer.typeFMIdisplay;
     }
     private async void checkValidNumber(ChangeEventArgs e, string fieldID)
     {

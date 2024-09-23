@@ -280,29 +280,56 @@
             @for (var i = 1; i <= 6; i++)
             {
                 var path = render[$"{function.fnStyle}:tracer-{i}-path"]!.Split(" ");
-                var textX = (double.Parse(path[1], CultureInfo.InvariantCulture) + 0.5 * double.Parse(path[4], CultureInfo.InvariantCulture)).ToString("0.##", CultureInfo.InvariantCulture);
-                var textY = (3 + double.Parse(path[2], CultureInfo.InvariantCulture) + 0.5 * double.Parse(path[5], CultureInfo.InvariantCulture)).ToString("0.##", CultureInfo.InvariantCulture);
+                var p_1 = double.Parse(path[1], CultureInfo.InvariantCulture);
+                var p_4 = double.Parse(path[4], CultureInfo.InvariantCulture);
+                var p_2 = double.Parse(path[2], CultureInfo.InvariantCulture);
+                var p_5 = double.Parse(path[5], CultureInfo.InvariantCulture);
+                var textX = (p_1 + 0.5 * p_4).ToString("0.##", CultureInfo.InvariantCulture);
+                var textY = (3 + p_2 + 0.5 * p_5).ToString("0.##", CultureInfo.InvariantCulture);
                 <g transform=@render[$"{function.fnStyle}:tracer-{i}-transform"]>
-                    @if (function.Cvalues.ContainsKey($"{i}C_stroke"))
+                    @if (stateContainer.typeFMIdisplay[i] == "Ratio")
                     {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
-                            opacity=@function.Cvalues[$"{i}C_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                        var midKvalue = 1 - function.Kvalues[$"K{i}"] / (stateContainer.displayValue[$"colour_{i}4"] - stateContainer.displayValue[$"colour_{i}0"]);
+                        var midPointX = p_4 * midKvalue;
+                        var midPointY = p_5 * midKvalue;
+                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}0_value"] stroke-linecap="round" opacity="1">
+                            <path fill="none" d=@($"M {path[1]} {path[2]} l 0 0") />
                         </g>
-                    }
-                    @if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
+                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}4_value"] stroke-linecap="round" opacity="1">
+                            <path fill="none" d=@($"M {p_1 + p_4} {p_2 + p_5} l 0 0") />
+                        </g>
+                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}0_value"] stroke-linecap="butt" opacity="1">
+                            <path fill="none" d=@($"M {path[1]} {path[2]} l {midPointX} {midPointY}") />
+                        </g>
+                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}4_value"] stroke-linecap="butt" opacity="1">
+                            <path fill="none" d=@($"M {path[1]} {path[2]} m {midPointX} {midPointY} L {p_1 + p_4} {p_2 + p_5}") />
+                        </g>
+                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}2_value"] stroke-linecap="butt" opacity="1">
+                            <path fill="none" d=@($"M {path[1]} {path[2]} m {midPointX-0.5} {midPointY} l 1 0") />
+                        </g>
+                    } else 
                     {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
-                            opacity=@function.Cvalues[$"{i}Y_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
-                        </g>
-                    }
-                    @if (function.Cvalues.ContainsKey($"{i}M_stroke"))
-                    {
-                        <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
-                            opacity=@function.Cvalues[$"{i}M_opacity"]>
-                            <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
-                        </g>
+                        if (function.Cvalues.ContainsKey($"{i}C_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}C_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
+                        if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
+                        if (function.Cvalues.ContainsKey($"{i}M_stroke"))
+                        {
+                            <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
+                               opacity=@function.Cvalues[$"{i}M_opacity"]>
+                                <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
+                            </g>
+                        }
                     }
                     @if (function.Kvalues.ContainsKey($"K{i}") && !stateContainer.hideFMIdisplaytext)
                     {

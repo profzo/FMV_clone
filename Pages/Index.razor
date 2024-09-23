@@ -257,7 +257,7 @@
         {
             stateContainer.defaultFnLabel();
         }
-        if (stateContainer.projectData_Undo[0] == null)
+        if (stateContainer.projectData_Undo[0] == null) //The first new Function of a new model
         {
             stateContainer.fileLoaded = false;
             stateContainer.tempZoomA = 1;
@@ -280,6 +280,7 @@
             }
             stateContainer.hideFMIhighlight = false;
             stateContainer.hideFMIdisplaytext = false;
+            stateContainer.typeFMIdisplay = new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
             stateContainer.inputDropStatus = "file-input-zone-hide";
             stateContainer.fileLoaded = true;
         }
@@ -686,8 +687,36 @@
             stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
             stateContainer.checkDisplayValues(i.ToString());
         }
-        stateContainer.hideFMIhighlight = false;
-        stateContainer.hideFMIdisplaytext = false;
+        if (stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIhighlight") == null)
+        {
+            stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("hideFMIhighlight"));
+            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIhighlight")!.Value = "false";
+            stateContainer.hideFMIhighlight = false;
+        } 
+        else
+        {
+            stateContainer.hideFMIhighlight = stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIhighlight")!.Value == "true" ? true : false;
+        }
+        if (stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIdisplaytext") == null)
+        {
+            stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("hideFMIdisplaytext"));
+            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIdisplaytext")!.Value = "false";
+            stateContainer.hideFMIdisplaytext = false;
+        }
+        else
+        {
+            stateContainer.hideFMIdisplaytext = stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIdisplaytext")!.Value == "true" ? true : false;
+        }
+        if (stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay") == null)
+        {
+            stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("typeFMIdisplay"));
+            stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value = "|Blend|Blend|Blend|Blend|Blend|Blend";
+            stateContainer.typeFMIdisplay = new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
+        }
+        else
+        {
+            stateContainer.typeFMIdisplay = stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value?.Split("|").ToList() ?? new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
+        }
 
         stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
         stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;

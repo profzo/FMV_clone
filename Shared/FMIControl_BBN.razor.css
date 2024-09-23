@@ -47,11 +47,12 @@
 .fmi-key {
     text-align: left;
     border-color: dimgrey;
-    width: 45%;
+    width: 50%;
     border: 1pt solid dimgrey;
     border-radius: .25rem;
     background-color: #F1F3F4;
     color: dimgrey;
+    font-size: smaller;
     font-weight: 600;
 }
     .fmi-key::placeholder {
@@ -60,6 +61,11 @@
     .fmi-key:focus {
         background-color: rgb(255, 216, 0, 0.5);
     }
+.fmi-text {
+    width: 50%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
 .fmi-equation {
     height: 3rem;
     width: 100%;

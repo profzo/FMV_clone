@@ -393,22 +393,27 @@ namespace FMV_Sandbox.Shared
             {
                 P_T = pAspect(activeT, profileT);
             }
+            var countRC = 0;
             if (activeR.Count > 0 && profileR != "None")
             {
                 P_R = pAspect(activeR, profileR);
+                countRC += activeR.Count;
             }
             if (activeC.Count > 0 && profileC != "None")
             {
                 P_C = pAspect(activeC, profileC);
+                countRC += activeC.Count;
             }
-            double P_fn = 1;
-            double CP_CtRt = _variables.ContainsKey("CP_CtRt") ? double.Parse(_variables["CP_CtRt"][0], CultureInfo.InvariantCulture) : 1;
-            double CP_CtRf = _variables.ContainsKey("CP_CtRf") ? double.Parse(_variables["CP_CtRf"][0], CultureInfo.InvariantCulture) : 0;
-            double CP_CfRt = _variables.ContainsKey("CP_CfRt") ? double.Parse(_variables["CP_CfRt"][0], CultureInfo.InvariantCulture) : 0;
-            double CP_CfRf = _variables.ContainsKey("CP_CfRf") ? double.Parse(_variables["CP_CfRf"][0], CultureInfo.InvariantCulture) : 0;
-            P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
+            double P_fn = _variables.ContainsKey(KeyName) ? double.Parse(_variables[KeyName][0], CultureInfo.InvariantCulture) : 1; //if no C or R then use start HOT P for p_fn
+            if (countRC > 0)
+            {
+                double CP_CtRt = _variables.ContainsKey($"CP_CtRt_{KeyName}") ? double.Parse(_variables[$"CP_CtRt_{KeyName}"][0], CultureInfo.InvariantCulture) : 1;
+                double CP_CtRf = _variables.ContainsKey($"CP_CtRf_{KeyName}") ? double.Parse(_variables[$"CP_CtRf_{KeyName}"][0], CultureInfo.InvariantCulture) : 0;
+                double CP_CfRt = _variables.ContainsKey($"CP_CfRt_{KeyName}") ? double.Parse(_variables[$"CP_CfRt_{KeyName}"][0], CultureInfo.InvariantCulture) : 0;
+                double CP_CfRf = _variables.ContainsKey($"CP_CfRf_{KeyName}") ? double.Parse(_variables[$"CP_CfRf_{KeyName}"][0], CultureInfo.InvariantCulture) : 0;
+                P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
+            }
             Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
-            //if no C or R then use start HOT P for p_fn
             return $"{P_I * P_P * P_T * P_fn}";
         }
     }
