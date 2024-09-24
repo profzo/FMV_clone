@@ -414,7 +414,7 @@ namespace FMV_Sandbox.Shared
                 P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
             }
             Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
-            return $"{P_I * P_P * P_T * P_fn}";
+            return (P_I * P_P * P_T * P_fn).ToString("0.##", CultureInfo.InvariantCulture);
         }
     }
 }
