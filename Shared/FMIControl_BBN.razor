@@ -635,7 +635,7 @@
                 stateContainer.metaIsDirty = true;
                 if (!stateContainer.metaDataKeys.ContainsKey(newKey)) // FindIndex(x => x == newKey) == -1)
                 {
-                    stateContainer.metaDataKeys.Add(newKey, "");
+                    stateContainer.metaDataKeys.Add(newKey,"");
                 }
                 var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
                 if (cols is not null && !cols.Contains(newKey))
@@ -679,7 +679,7 @@
                     stateContainer.metaIsDirty = true;
                     if (!stateContainer.metaDataKeys.ContainsKey(newKey)) //.FindIndex(x => x == newKey) == -1)
                     {
-                        stateContainer.metaDataKeys.Add(newKey, "");
+                        stateContainer.metaDataKeys.Add(newKey,"");
                     }
                     var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
                     if (cols is not null && !cols.Contains(newKey))
@@ -1437,7 +1437,7 @@
                             var method = iBG.GetType().GetMethod(codeName);
                             if (method is not null)
                             {
-                                md3Key[1] = method.Invoke(iBG, new object[]{md3Key[0]})?.ToString() ?? "STOP";
+                                md3Key[1] = method.Invoke(iBG, new object[] { md3Key[0] })?.ToString() ?? "STOP";
                             }
                         }
                         //=======================================
@@ -1476,6 +1476,7 @@
                         //     //Console.WriteLine(reply);
                         //     //Console.WriteLine(md3Key[1]);
                         // }
+                        //=======================================
                         else
                         {
                             md3Key[1] = eval(md3Key[3], iBG.getVariables());
@@ -1780,12 +1781,10 @@
                 if (eat('+'))
                 {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
-                                                                                                                                                                          //return x;
                 }
                 else if (eat('-'))
                 {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
-                                                                                                                                                                          //return x;
                 }
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
@@ -1834,12 +1833,10 @@
                 if (eat('*'))
                 {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
-                                                                                                                                                                            //return x;
                 }
                 else if (eat('/'))
                 {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
-                                                                                                                                                                            //return x;
                 }
                 else return x;
             }

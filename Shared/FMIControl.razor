@@ -388,9 +388,11 @@
     }
     private void bFMI_MD()
     {
-        if (stateContainer.showKeys == "") {
+        if (stateContainer.showKeys == "")
+        {
             stateContainer.showKeys = nameof(stateContainer.showKeysSetting);
-        } else
+        } 
+        else
         {
             stateContainer.showKeys = "";
         }
@@ -811,7 +813,7 @@
                             }
                         }
                         var fnMDv2 = fnBG2.metadata.Find(x => x[0] == "Variable");
-                        if (fnMDv2 is not null)
+                        if (fnMDv2 is not null && fnBG2.FunctionType != "2")
                         {
                             stateContainer.updateUndo();
                             if (fnMDv2[1] == "1" || fnMDv2[1] == "true")
@@ -1005,11 +1007,16 @@
                             stateContainer.metaDataKeys[md3Key[0]] = md3Key[1];
                         }
                         //=======================================
-                        //This is an option to run custom code on a Function
-                        //if (md3Key[0] == "Run")
-                        //{
-                        //    md3Key[1] = iBG.returnTrue();
-                        //}
+                        //This is an option to run custom code on a Function. The code is written in the Function.cs component. An example is 'returnTrue'
+                        if (md3Key[3].StartsWith("Execute("))
+                        {
+                            var codeName = md3Key[3].Replace("Execute(", "").Replace(")", "");
+                            var method = iBG.GetType().GetMethod(codeName);
+                            if (method is not null)
+                            {
+                                md3Key[1] = method.Invoke(iBG, new object[] { md3Key[0] })?.ToString() ?? "STOP";
+                            }
+                        }
                         //=======================================
                         //This is an option to call an external API
                         // if (md3Key[3].StartsWith("api(")) //check for api use here, otherwise pass to equation eval function
@@ -1046,7 +1053,8 @@
                         //     //Console.WriteLine(reply);
                         //     //Console.WriteLine(md3Key[1]);
                         // }
-                        //else
+                        //=======================================
+                        else
                         {
                             md3Key[1] = eval(md3Key[3], iBG.getVariables());
                         }
@@ -1138,7 +1146,7 @@
     {
         //iBG.metadata.Exists(key => key[2] == "true" && key[3].Contains(""))
         //Console.WriteLine($"===========================");
-        //Console.WriteLine($"calcVariables_Function: {iBG.IDName}");
+        //Console.WriteLine($"calcVariables_Function: {iBG.IDNr};{iBG.IDName}");
         iBG.newVariable("Cycle", new string[] { stateContainer.cycleFMI.ToString(), "The FMI Cycle count" });
         foreach (var mdKeyValue in stateContainer.metaDataKeys)
         {
@@ -1299,12 +1307,12 @@
                 iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
                 iBG.newVariable($"Aprd_{mdKey}", new string[] { (Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from All Aspects" });
             }
-            //Console.WriteLine($"  - Imax_{mdKey}: {Imax}");
-            //Console.WriteLine($"  - Pmax_{mdKey}: {Pmax}");
-            //Console.WriteLine($"  - Rmax_{mdKey}: {Rmax}");
-            //Console.WriteLine($"  - Cmax_{mdKey}: {Cmax}");
-            //Console.WriteLine($"  - Tmax_{mdKey}: {Tmax}");
-            //Console.WriteLine($"  - Amax_{mdKey}: {new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture)}");
+            //Console.WriteLine($"  - Iprd_{mdKey}: {Iprd}");
+            //Console.WriteLine($"  - Pprd_{mdKey}: {Pprd}");
+            //Console.WriteLine($"  - Rprd_{mdKey}: {Rprd}");
+            //Console.WriteLine($"  - Cprd_{mdKey}: {Cprd}");
+            //Console.WriteLine($"  - Tprd_{mdKey}: {Tprd}");
+            //Console.WriteLine($"  - Aprd_{mdKey}: {(Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture)}");
         }
     }
     private string eval(string str, Dictionary<string, string[]> variables)
@@ -1347,13 +1355,13 @@
             string x = parseTerm();
             for (; ; )
             {
-                if (eat('+')) {
+                if (eat('+'))
+                {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
-                                                                                                                                                                          //return x;
                 }
-                else if (eat('-')) {
+                else if (eat('-'))
+                {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
-                                                                                                                                                                          //return x;
                 }
                 else if (eat('?'))
                 { // conditionals. Grammer: if ? then : else | [if?then:else]
@@ -1399,13 +1407,13 @@
             string x = parseFactor();
             for (; ; )
             {
-                if (eat('*')) {
+                if (eat('*'))
+                {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
-                                                                                                                                                                            //return x;
                 }
-                else if (eat('/')) {
+                else if (eat('/'))
+                {
                     x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
-                                                                                                                                                                            //return x;
                 }
                 else return x;
             }
