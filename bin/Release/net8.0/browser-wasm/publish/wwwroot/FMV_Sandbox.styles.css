@@ -455,6 +455,9 @@
 [b-wi0agg4d71] thead .fn-idname {
     min-width: 15rem;
 }
+[b-wi0agg4d71] thead .fn-idnameM {
+    min-width: 10rem;
+}
 /* Stop Function label text from wrapping, and truncate with ellipsis 
 ::deep tbody .fn-idname {
     white-space: normal;
@@ -463,17 +466,20 @@
 }*/
 [b-wi0agg4d71] .col-title-text {
     font-weight: bold;
+    font-size: smaller;
 }
 [b-wi0agg4d71] th {
     font-weight: normal;
     border: thin solid grey;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
+    font-size: initial;
 }
 [b-wi0agg4d71] td {
     border: thin solid grey;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
+    font-size: smaller;
 }
 /* Stop the last page from collapsing to the number of rows on it */
 [b-wi0agg4d71] tr {
