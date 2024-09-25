@@ -108,12 +108,11 @@
         {
             @foreach (var key in stateContainer.metaDataKeys.Keys)
             {
-                <PropertyColumn Title=@key Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![1])" Class="show-metadata" Sortable="true" />
-                @if (stateContainer.showMetaDetail)
-                {
-                    <PropertyColumn Title=@($"{key}-active") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![2])" Class="show-metadata" Sortable="true" />
-                    <PropertyColumn Title=@($"{key}-equation") Property="@(fn => fn!.metadata.Find(x => x[0] == key)==null ? "" : fn!.metadata.Find(x => x[0] == key)![3])" Class="show-metadata eq-font" Sortable="true" />
-                }
+                <TemplateColumn Title=@key Class="show-metadata">
+                    <div title=@($"Active: {(context.metadata.Find(x => x[0] == key)==null ? "" : context.metadata.Find(x => x[0] == key)![2])}{System.Environment.NewLine}Equation: {(context.metadata.Find(x => x[0] == key)==null ? "" : context.metadata.Find(x => x[0] == key)![3])}")>
+                        @(context.metadata.Find(x => x[0] == key) == null ? "" : context.metadata.Find(x => x[0] == key)![1])
+                    </div>
+                </TemplateColumn>
             }
         }
     </QuickGrid>
@@ -131,7 +130,7 @@
                     }
                     else if (col.ColumnName == "IDName") 
                     {
-                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class=@($"fn-idname {ShowSelected()}") Sortable="true" />
+                        <PropertyColumn Title=@col.ColumnName Property="@(fn => fn!.Field<string>(col.ColumnName))" Class=@($"fn-idnameM {ShowSelected()}") Sortable="true" />
                     }
                     else
                     {

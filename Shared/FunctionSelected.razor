@@ -360,19 +360,25 @@
                 <g transform=@render[$"{function.fnStyle}:tracer-{i}-transform"]>
                     @if (stateContainer.typeFMIdisplay[i] == "Ratio")
                     {
-                        var midKvalue = 1 - function.Kvalues[$"K{i}"] / (stateContainer.displayValue[$"colour_{i}4"] - stateContainer.displayValue[$"colour_{i}0"]);
+                        var startValue = stateContainer.displayValue[$"colour_{i}0"];
+                        var endValue = stateContainer.displayValue[$"colour_{i}4"];
+                        var startCvalue = stateContainer.displaySetup[$"c_{i}0_value"];
+                        var endCvalue = stateContainer.displaySetup[$"c_{i}4_value"];
+                        var midKvalue = 1 - (function.Kvalues.ContainsKey($"K{i}") ? function.Kvalues[$"K{i}"] : 0) / (endValue - startValue);
                         var midPointX = p_4 * midKvalue;
                         var midPointY = p_5 * midKvalue;
-                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}0_value"] stroke-linecap="round" opacity="1">
+                        if (midKvalue == startValue) { startCvalue = endCvalue; }
+                        if (midKvalue == endValue) { endCvalue = startCvalue; }
+                        <g stroke-width="12" stroke=@startCvalue stroke-linecap="round" opacity="1">
                             <path fill="none" d=@($"M {path[1]} {path[2]} l 0 0") />
                         </g>
-                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}4_value"] stroke-linecap="round" opacity="1">
+                        <g stroke-width="12" stroke=@endCvalue stroke-linecap="round" opacity="1">
                             <path fill="none" d=@($"M {p_1 + p_4} {p_2 + p_5} l 0 0") />
                         </g>
-                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}0_value"] stroke-linecap="butt" opacity="1">
+                        <g stroke-width="12" stroke=@startCvalue stroke-linecap="butt" opacity="1">
                             <path fill="none" d=@($"M {path[1]} {path[2]} l {midPointX} {midPointY}") />
                         </g>
-                        <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}4_value"] stroke-linecap="butt" opacity="1">
+                        <g stroke-width="12" stroke=@endCvalue stroke-linecap="butt" opacity="1">
                             <path fill="none" d=@($"M {path[1]} {path[2]} m {midPointX} {midPointY} L {p_1 + p_4} {p_2 + p_5}") />
                         </g>
                         <g stroke-width="12" stroke=@stateContainer.displaySetup[$"c_{i}2_value"] stroke-linecap="butt" opacity="1">

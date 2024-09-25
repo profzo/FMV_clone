@@ -17,7 +17,7 @@ namespace FMV_Sandbox.Shared
         public bool showFMIProfile = false;
         public bool showMetadata = false;
         public Type? showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN"); // original = typeof(FMIControl); Use for alternative analysis
-        public bool showMetaDetail = false; //If false, this hides the -active and -equation columns in the Metadata table view
+        public bool showMetaDetail = false; //If false, this hides the -active and -equation columns in the Metadata table view - This data is now displayed in the Tooltip, so keep false
         public string showKeys = "";
         public string lastKey = "";
         public int cycleFMI = -1;
@@ -39,24 +39,7 @@ namespace FMV_Sandbox.Shared
                 {
                     if (metaIsDirty)
                     {
-                        var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/metadata");
-                        if (fnMD is not null)
-                        {
-                            fnMD.RemoveAll();
-                            foreach (var keyValue in selectedFunction.metadata)
-                            {
-                                XmlNode addMeta = projectData_Undo[0].CreateElement(keyValue[0]);
-                                addMeta.InnerText = keyValue[1];
-                                XmlAttribute metaCheck = projectData_Undo[0].CreateAttribute("active");
-                                metaCheck.Value = keyValue[2];
-                                addMeta.Attributes!.Append(metaCheck);
-                                XmlAttribute metaEquation = projectData_Undo[0].CreateAttribute("equation");
-                                metaEquation.Value = keyValue[3];
-                                addMeta.Attributes.Append(metaEquation);
-                                fnMD.AppendChild(addMeta);
-                            }
-                        }
-                        metaIsDirty = false;
+                        updateMetadata(selectedFunction);
                     }
                 }
                 _selectedFn = value;
@@ -474,6 +457,27 @@ namespace FMV_Sandbox.Shared
                 row[$"{key.Name}-equation"] = key.Attributes["equation"]?.Value ?? "";
             }
             metadataDS.Tables["Metadata"]!.Rows.Add(row);
+        }
+        public void updateMetadata (Function sFn)
+        {
+            var fnMD = projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={sFn.IDNr}]/metadata");
+            if (fnMD is not null)
+            {
+                fnMD.RemoveAll();
+                foreach (var keyValue in sFn.metadata)
+                {
+                    XmlNode addMeta = projectData_Undo[0].CreateElement(keyValue[0]);
+                    addMeta.InnerText = keyValue[1];
+                    XmlAttribute metaCheck = projectData_Undo[0].CreateAttribute("active");
+                    metaCheck.Value = keyValue[2];
+                    addMeta.Attributes!.Append(metaCheck);
+                    XmlAttribute metaEquation = projectData_Undo[0].CreateAttribute("equation");
+                    metaEquation.Value = keyValue[3];
+                    addMeta.Attributes.Append(metaEquation);
+                    fnMD.AppendChild(addMeta);
+                }
+            }
+            metaIsDirty = false;
         }
         public void beginMultiSelect()
         {

@@ -27,6 +27,9 @@
 ::deep thead .fn-idname {
     min-width: 15rem;
 }
+::deep thead .fn-idnameM {
+    min-width: 10rem;
+}
 /* Stop Function label text from wrapping, and truncate with ellipsis 
 ::deep tbody .fn-idname {
     white-space: normal;
@@ -35,17 +38,20 @@
 }*/
 ::deep .col-title-text {
     font-weight: bold;
+    font-size: smaller;
 }
 ::deep th {
     font-weight: normal;
     border: thin solid grey;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
+    font-size: initial;
 }
 ::deep td {
     border: thin solid grey;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
+    font-size: smaller;
 }
 /* Stop the last page from collapsing to the number of rows on it */
 ::deep tr {

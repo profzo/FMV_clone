@@ -411,7 +411,7 @@
                 stateContainer.initialDisplaySetup($"colour_{i}4", "1", (i < 3));
                 stateContainer.initialDisplaySetup($"tracer_{i}", setDisplay, true);
                 stateContainer.initialDisplaySetup($"c_{i}0_value", "#FF8D0A", (i < 3));
-                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFDC2", (i < 3));
+                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFF833", (i < 3));
                 stateContainer.initialDisplaySetup($"c_{i}4_value", "#2A8DEA", (i < 3));
                 stateContainer.checkDisplayValues(i.ToString());
                 if (i == 1) { setDisplay = "Precise"; } else { setDisplay = ""; }
@@ -422,73 +422,74 @@
     {
         //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
         var getMeta = function.metadata;
-        var isBG = function.FunctionType == "2";
+        var isBG = false; // (function.isInput == "false");
         if (getMeta is not null)
         {
             addPKeys("Function_Type", HOT);
             switch (HOT)
             {
                 case "":
-                {
-                    addPKeys("CP_CtRt_On_Time", "1"); //Certain
-                    addPKeys("CP_CtRf_On_Time", "0"); //Impossible
-                    addPKeys("CP_CfRt_On_Time", "0"); //Impossible
-                    addPKeys("CP_CfRf_On_Time", "0"); //Impossible
-                    addPKeys("CP_CtRt_Precise", "1"); //Certain
-                    addPKeys("CP_CtRf_Precise", "0"); //Impossible
-                    addPKeys("CP_CfRt_Precise", "0"); //Impossible
-                    addPKeys("CP_CfRf_Precise", "0"); //Impossible
-                    addPKeys("On_Time", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
-                    addPKeys("Precise", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
-                    addPKeys("Variable", "", isBG ? "" : "true", isBG ?  "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                    break;
-                }
+                    {
+                        addPKeys("CP_CtRt_On_Time", "1"); //Certain
+                        addPKeys("CP_CtRf_On_Time", "0"); //Impossible
+                        addPKeys("CP_CfRt_On_Time", "0"); //Impossible
+                        addPKeys("CP_CfRf_On_Time", "0"); //Impossible
+                        addPKeys("CP_CtRt_Precise", "1"); //Certain
+                        addPKeys("CP_CtRf_Precise", "0"); //Impossible
+                        addPKeys("CP_CfRt_Precise", "0"); //Impossible
+                        addPKeys("CP_CfRf_Precise", "0"); //Impossible
+                        addPKeys("On_Time", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                        addPKeys("Precise", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
+                        addPKeys("Variable", "", isBG ? "" : "true", isBG ?  "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                        break;
+                    }
                 case "Human":
-                {
-                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                    addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
-                    addPKeys("CP_CfRt_On_Time", "0.75"); //Likely
-                    addPKeys("CP_CfRf_On_Time", "0.25"); //Unlikely
-                    addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
-                    addPKeys("CP_CtRf_Precise", "0.5"); //Possible
-                    addPKeys("CP_CfRt_Precise", "0.5"); //Possible
-                    addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
-                    addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
-                    addPKeys("Precise", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
-                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                    break;
-                }
+                    {
+                        addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                        addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
+                        addPKeys("CP_CfRt_On_Time", "0.75"); //Likely
+                        addPKeys("CP_CfRf_On_Time", "0.25"); //Unlikely
+                        addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
+                        addPKeys("CP_CtRf_Precise", "0.5"); //Possible
+                        addPKeys("CP_CfRt_Precise", "0.5"); //Possible
+                        addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
+                        addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
+                        addPKeys("Precise", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
+                        addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                        break;
+                    }
                 case "Organisational":
-                {
-                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                    addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
-                    addPKeys("CP_CfRt_On_Time", "0.5"); //Possible
-                    addPKeys("CP_CfRf_On_Time", "0.05"); //Very unlikely
-                    addPKeys("CP_CtRt_Precise", "0.75"); //Likely
-                    addPKeys("CP_CtRf_Precise", "0.25"); //Unlikely
-                    addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
-                    addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
-                    addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
-                    addPKeys("Precise", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
-                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                    break;  
-                }
+                    {
+                        addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                        addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
+                        addPKeys("CP_CfRt_On_Time", "0.5"); //Possible
+                        addPKeys("CP_CfRf_On_Time", "0.05"); //Very unlikely
+                        addPKeys("CP_CtRt_Precise", "0.75"); //Likely
+                        addPKeys("CP_CtRf_Precise", "0.25"); //Unlikely
+                        addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
+                        addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
+                        addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                        addPKeys("Precise", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
+                        addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                        break;  
+                    }
                 case "Technological":
-                {
-                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                    addPKeys("CP_CtRf_On_Time", "0.05"); //Very Unlikely
-                    addPKeys("CP_CfRt_On_Time", "0.25"); //Unlikely
-                    addPKeys("CP_CfRf_On_Time", "0.05"); //Very Unlikely
-                    addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
-                    addPKeys("CP_CtRf_Precise", "0.05"); //Very Unlikely
-                    addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
-                    addPKeys("CP_CfRf_Precise", "0.05"); //Very Unlikely
-                    addPKeys("On_Time", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
-                    addPKeys("Precise", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
-                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                    break;
-                }
+                    {
+                        addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                        addPKeys("CP_CtRf_On_Time", "0.05"); //Very Unlikely
+                        addPKeys("CP_CfRt_On_Time", "0.25"); //Unlikely
+                        addPKeys("CP_CfRf_On_Time", "0.05"); //Very Unlikely
+                        addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
+                        addPKeys("CP_CtRf_Precise", "0.05"); //Very Unlikely
+                        addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
+                        addPKeys("CP_CfRf_Precise", "0.05"); //Very Unlikely
+                        addPKeys("On_Time", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
+                        addPKeys("Precise", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
+                        addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                        break;
+                    }
             }
+            stateContainer.updateMetadata(function);
         }
         void addPKeys(string newKey, string value, string hasEq = "", string eq = "")
         {
@@ -1502,7 +1503,7 @@
             }
         }
         //showVariability = true;
-        if (showVariability && iBG.FunctionType != "2") //ignore background functions
+        if (showVariability && (iBG.FunctionType != "2" || iBG.fmiType == "Exit")) //ignore Background but do include Exit functions
         {
             checkVariability_DrawResults(iBG);
         }
