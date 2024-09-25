@@ -131,6 +131,141 @@
     font-size: smaller;
     font-family: 'PT Sans Caption', sans-serif;
 }
+.btn-menu[b-w4hvp3bodh] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    min-width: 2.8rem;
+    max-width: 2.8rem;
+    min-height: 2rem;
+    max-height: 2rem;
+    top: 0;
+}
+
+    .btn-menu:hover[b-w4hvp3bodh] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+
+    .btn-menu:active[b-w4hvp3bodh] {
+        color: #fff;
+        background-color: dimgrey;
+    }
+/* /Shared/FMIControl_BBN.razor.rz.scp.css */
+.text-FMI[b-472xo7p0t2] {
+    font-size: smaller;
+    color: dimgrey
+}
+.btn-FMI[b-472xo7p0t2] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.375rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-height: 2rem;
+}
+    .btn-FMI:hover[b-472xo7p0t2] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+    .btn-FMI:active[b-472xo7p0t2] {
+        color: #fff;
+        background-color: dimgrey;
+    }
+.btn-FMIs[b-472xo7p0t2] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.375rem;
+}
+.btn-FMIp[b-472xo7p0t2] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.5rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-height: 2rem;
+}
+    .btn-FMIp:hover[b-472xo7p0t2] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+    .btn-FMIp:active[b-472xo7p0t2] {
+        color: #fff;
+        background-color: dimgrey;
+    }
+.fmi-key[b-472xo7p0t2] {
+    text-align: left;
+    border-color: dimgrey;
+    width: 50%;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-size: smaller;
+    font-weight: 600;
+}
+    .fmi-key[b-472xo7p0t2]::placeholder {
+        color: #A1A3A4;
+    }
+    .fmi-key:focus[b-472xo7p0t2] {
+        background-color: rgb(255, 216, 0, 0.5);
+    }
+.fmi-text[b-472xo7p0t2] {
+    width: 50%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.fmi-equation[b-472xo7p0t2] {
+    height: 3rem;
+    width: 100%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.fmi-cycle[b-472xo7p0t2] {
+    height: 2rem;
+    text-align: center;
+    border-color: dimgrey;
+    width: 3rem;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.btn-textp[b-472xo7p0t2] {
+    font-family: 'PT Sans Caption', sans-serif;
+    font-size: x-large;
+    font-weight: 800;
+    line-height: 20px;
+}
+.btn-menu[b-472xo7p0t2] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    min-width: 2.8rem;
+    max-width: 2.8rem;
+    min-height: 2rem;
+    max-height: 2rem;
+    top: 0;
+}
+
+    .btn-menu:hover[b-472xo7p0t2] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+
+    .btn-menu:active[b-472xo7p0t2] {
+        color: #fff;
+        background-color: dimgrey;
+    }
 /* /Shared/FMIDisplaySetup.razor.rz.scp.css */
 .modal-fmi[b-mbd290oylo] {
     max-width: fit-content;
