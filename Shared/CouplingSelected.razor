@@ -73,7 +73,7 @@
         {
             stateContainer.defaultFnLabel();
         }
-        if (coupling != null)
+        if (coupling is not null)
         {
             if (coupling.Name == stateContainer.selectedLabel)
             {
@@ -87,7 +87,7 @@
     private void MoveLabel(MouseEventArgs e)
     {
         var coupling = stateContainer.selectedCoupling;
-        if (coupling != null && coupling.dragAspect)
+        if (coupling is not null && coupling.dragAspect)
         {
             var tempPosX = ((e.ClientX / stateContainer.scaleZoom - coupling.startLabelX) - coupling.drawIntx);
             var tempPosY = ((e.ClientY / stateContainer.scaleZoom - coupling.startLabelY) - coupling.drawInty);
@@ -142,7 +142,7 @@
     private void MoveLabelStop(MouseEventArgs e)
     {
         var coupling = stateContainer.selectedCoupling;
-        if (coupling != null && coupling.dragAspect)
+        if (coupling is not null && coupling.dragAspect)
         {
             stateContainer.updateUndo();
             var tempPosY = ((e.ClientY / stateContainer.scaleZoom - coupling.startLabelY) - coupling.drawInty);

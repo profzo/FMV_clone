@@ -177,7 +177,6 @@ namespace FMV_Sandbox.Shared
                     projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(projectData_Undo[0].CreateAttribute("typeFMIdisplay"));
                 }
                 projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value = String.Join("|", _typeFMIdisplay);
-                Console.WriteLine($"typeFMIdisplay: {String.Join("|", _typeFMIdisplay)}");
             }
         }
         public void defaultFnLabel()
@@ -283,7 +282,7 @@ namespace FMV_Sandbox.Shared
             if (displayValue[$"colour_{index}1"] is double.NaN) { displayValue[$"colour_{index}1"] = (displayValue[$"colour_{index}0"] + displayValue[$"colour_{index}2"]) * 0.5; }
             if (displayValue[$"colour_{index}3"] is double.NaN) { displayValue[$"colour_{index}3"] = (displayValue[$"colour_{index}2"] + displayValue[$"colour_{index}4"]) * 0.5; }
         }
-        public void initialDisplaySetup(string attr, string value)
+        public void initialDisplaySetup(string attr, string value, bool overwrite = false)
         {
             if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}") == null)
             {
@@ -293,6 +292,10 @@ namespace FMV_Sandbox.Shared
             double dValue = double.NaN;
             if (projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value is not null)
             {
+                if (overwrite)
+                {
+                    projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value = value;
+                }
                 displaySetup[attr] = projectData_Undo[0].SelectSingleNode($"//FM/Functions/@{attr}")!.Value!;
                 double.TryParse(displaySetup[attr], CultureInfo.InvariantCulture, out dValue);
             }
@@ -412,15 +415,15 @@ namespace FMV_Sandbox.Shared
                 double.TryParse(aspectI.SelectSingleNode("@y")?.InnerText ?? "0", CultureInfo.InvariantCulture, out labelDy);
                 directionX = aspectI.SelectSingleNode("@directionX")?.InnerText ?? "from";
                 directionY = aspectI.SelectSingleNode("@directionY")?.InnerText ?? "to";
-                if (aspectI.SelectSingleNode("Curve") != null)
+                if (aspectI.SelectSingleNode("Curve") is not null)
                 {
                     aspectI.RemoveChild(aspectI.SelectSingleNode("Curve")!);
                 }
-                if (aspectI.SelectSingleNode("Curve2") != null)
+                if (aspectI.SelectSingleNode("Curve2") is not null)
                 {
                     aspectI.RemoveChild(aspectI.SelectSingleNode("Curve2")!);
                 }
-                if (aspectI.SelectSingleNode("@notGroup") != null)
+                if (aspectI.SelectSingleNode("@notGroup") is not null)
                 {
                     notGroup = aspectI.SelectSingleNode("@notGroup")?.InnerText ?? "true";
                 }

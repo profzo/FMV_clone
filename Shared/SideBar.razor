@@ -60,7 +60,7 @@
                 GetNodesO = null;
             }
         </div>
-        @if (GetNodesO != null && GetNodesO.Count > 1)
+        @if (GetNodesO is not null && GetNodesO.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListO in GetNodesO)
@@ -96,7 +96,7 @@
                 GetNodesI = null;
             }
         </div>
-        @if (GetNodesI != null && GetNodesI.Count > 1)
+        @if (GetNodesI is not null && GetNodesI.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListI in GetNodesI)
@@ -132,7 +132,7 @@
                 GetNodesP = null;
             }
         </div>
-        @if (GetNodesP != null && GetNodesP.Count > 1)
+        @if (GetNodesP is not null && GetNodesP.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListP in GetNodesP)
@@ -168,7 +168,7 @@
                 GetNodesR = null;
             }
         </div>
-        @if (GetNodesR != null && GetNodesR.Count > 1)
+        @if (GetNodesR is not null && GetNodesR.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListR in GetNodesR)
@@ -204,7 +204,7 @@
                 GetNodesC = null;
             }
         </div>
-        @if (GetNodesC != null && GetNodesC.Count > 1)
+        @if (GetNodesC is not null && GetNodesC.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListC in GetNodesC)
@@ -240,7 +240,7 @@
                 GetNodesT = null;
             }
         </div>
-        @if (GetNodesT != null && GetNodesT.Count > 1)
+        @if (GetNodesT is not null && GetNodesT.Count > 1)
         {
             int ListCount = 0;
             @foreach (var GetListT in GetNodesT)
@@ -560,7 +560,7 @@
     }
     private void NewAspect(MouseEventArgs e, string type)
     {
-        if (stateContainer.projectData_Undo[0] != null && stateContainer.selectedFn != "-1")
+        if (stateContainer.projectData_Undo[0] is not null && stateContainer.selectedFn != "-1")
         {
             setFocus = type;
             if (stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/{type}s") == null)
@@ -600,14 +600,14 @@
     {
         if (tempType == "Output")
         {
-            if (stateContainer.outputsList.Find(x => x.IDNr == tempId && x.Type == tempType) != null)
+            if (stateContainer.outputsList.Find(x => x.IDNr == tempId && x.Type == tempType) is not null)
             {
                 stateContainer.outputsList.RemoveAll(x => x.IDNr == tempId && x.Type == tempType);
             }
         }
         else
         {
-            if (stateContainer.aspectsList.Find(x => x.IDNr == tempId && x.Type == tempType) != null)
+            if (stateContainer.aspectsList.Find(x => x.IDNr == tempId && x.Type == tempType) is not null)
             {
                 stateContainer.aspectsList.RemoveAll(x => x.IDNr == tempId && x.Type == tempType);
             }
@@ -666,7 +666,7 @@
         if (tempType == "Output")
         {
             var getOutput = stateContainer.outputsList.Find(x => x.IDNr == tempId && x.Type == tempType);
-            if (getOutput != null)
+            if (getOutput is not null)
             {
                 getOutput.Orphan = "true";
                 getOutput.IDName = tempNewName;
@@ -696,7 +696,7 @@
                     hasOrphan = false;
                     aspect.Orphan = "false";
                     stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/{aspect.Type}s/{aspect.Type}[IDNr=\"{aspect.IDNr}\"]/@orphan")!.Value = "false";
-                    if (getOutput != null)
+                    if (getOutput is not null)
                     {
                         getOutput.Orphan = "false";
                     }
@@ -780,7 +780,7 @@
         else
         {
             var getAspect = stateContainer.aspectsList.Find(x => x.IDNr == tempId && x.Type == tempType);
-            if (getAspect != null)
+            if (getAspect is not null)
             {
                 getAspect.Orphan = "true";
                 getAspect.IDName = tempNewName;
@@ -802,7 +802,7 @@
                     itemIget.Orphan = "false";
                 }
                 stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/{tempType}s/{tempType}[IDNr=\"{tempId}\"]/@orphan")!.Value = "false";
-                if (getAspect != null)
+                if (getAspect is not null)
                 {
                     getAspect.Orphan = "false";
                 }

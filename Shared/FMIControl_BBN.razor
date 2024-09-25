@@ -36,13 +36,17 @@
     </div>
     if (stateContainer.selectedFn == "-1")
     {
-        foreach (var key in stateContainer.metaDataKeys.Keys)
-        {
-            <div class="navbar p-0">
-                <input class="fmi-key" type="text" value="@key" @onfocus=@((e) => highlightKey(e, key)) readonly />
+        <div class="navbar p-0">
+            <div>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Human"))>H</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Organisational"))>O</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Technological"))>T</button>
+                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(""))>X</button>
             </div>
-        }
-        <p></p>
+            <div class="float-right">
+                <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
+            </div>
+        </div>
     }
     else
     {
@@ -53,6 +57,9 @@
                 <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Technological"))>T</button>
                 <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(""))>X</button>
             </div>
+            <div class="float-right">
+                <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
+            </div>
         </div>
         if (stateContainer.selectedFunction?.metadata is not null)
         {
@@ -60,7 +67,7 @@
             foreach (var KeyName in pKeys) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
             {
                 var keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyName);
-                if (keyValue != null)
+                if (keyValue is not null)
                 {
                     <div class="navbar p-0">
                         <div class="d-flex">
@@ -81,7 +88,7 @@
                 foreach (var KeyNameCPt in pKeysCPt)
                 {
                     var keyValueCPt = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyNameCPt[0]);
-                    if (keyValueCPt != null)
+                    if (keyValueCPt is not null)
                     {
                         <div class="navbar p-0">
                             <div class="d-flex">
@@ -100,7 +107,7 @@
                 foreach (var KeyNameCPp in pKeysCPp)
                 {
                     var keyValueCPp = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyNameCPp[0]);
-                    if (keyValueCPp != null)
+                    if (keyValueCPp is not null)
                     {
                         <div class="navbar p-0">
                             <div class="d-flex">
@@ -364,114 +371,126 @@
             new string[4] { "Impossible" , "Will not happen (0.0)", "0", "" }
         }}
     };
-
+    private void changetypeFMIControl()
+    {
+        if (stateContainer.showKeysSetting?.Name == "FMIControl")
+        {
+            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN");
+        } 
+        else
+        {
+            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl");
+        }
+        refreshParent.InvokeAsync();
+    }
     private void addHOT(string HOT)
     {
-        //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
+        var isFirst = false;
         foreach (var ID in stateContainer.selectedMulti)
         {
-            var getMeta = stateContainer.functionList.Find(x => x.IDNr == ID)?.metadata;
-            var isBG = stateContainer.functionList.Find(x => x.IDNr == ID)?.FunctionType == "2";
-            if (getMeta is not null)
+            var function = stateContainer.functionList.Find(x => x.IDNr == ID);
+            if (function is not null)
             {
-                addPKeys("Function_Type", HOT);
-                switch (HOT)
-                {
-                    case "":
-                        {
-                            addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
-                            addPKeys("Precise", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
-                            addPKeys("CP_CtRt_On_Time", "1"); //Certain
-                            addPKeys("CP_CtRf_On_Time", "0"); //Impossible
-                            addPKeys("CP_CfRt_On_Time", "0"); //Impossible
-                            addPKeys("CP_CfRf_On_Time", "0"); //Impossible
-                            addPKeys("CP_CtRt_Precise", "1"); //Certain
-                            addPKeys("CP_CtRf_Precise", "0"); //Impossible
-                            addPKeys("CP_CfRt_Precise", "0"); //Impossible
-                            addPKeys("CP_CfRf_Precise", "0"); //Impossible
-                            addPKeys("Variable", "", isBG ? "" : "true", isBG ?  "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                            break;
-                        }
-                    case "Human":
-                        {
-                            addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
-                            addPKeys("Precise", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
-                            addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                            addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
-                            addPKeys("CP_CfRt_On_Time", "0.75"); //Likely
-                            addPKeys("CP_CfRf_On_Time", "0.25"); //Unlikely
-                            addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
-                            addPKeys("CP_CtRf_Precise", "0.5"); //Possible
-                            addPKeys("CP_CfRt_Precise", "0.5"); //Possible
-                            addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
-                            addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                            break;
-                        }
-                    case "Organisational":
-                        {
-                            addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
-                            addPKeys("Precise", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
-                            addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                            addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
-                            addPKeys("CP_CfRt_On_Time", "0.5"); //Possible
-                            addPKeys("CP_CfRf_On_Time", "0.05"); //Very unlikely
-                            addPKeys("CP_CtRt_Precise", "0.75"); //Likely
-                            addPKeys("CP_CtRf_Precise", "0.25"); //Unlikely
-                            addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
-                            addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
-                            addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                            break;  
-                        }
-                    case "Technological":
-                        {
-                            addPKeys("On_Time", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
-                            addPKeys("Precise", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
-                            addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
-                            addPKeys("CP_CtRf_On_Time", "0.05"); //Very Unlikely
-                            addPKeys("CP_CfRt_On_Time", "0.25"); //Unlikely
-                            addPKeys("CP_CfRf_On_Time", "0.05"); //Very Unlikely
-                            addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
-                            addPKeys("CP_CtRf_Precise", "0.05"); //Very Unlikely
-                            addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
-                            addPKeys("CP_CfRf_Precise", "0.05"); //Very Unlikely
-                            addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
-                            break;
-                        }
-                }
+                addHOT2(function, HOT);
             }
-            void addPKeys(string newKey, string value, string hasEq = "", string eq = "")
+        }
+        foreach (var fn in stateContainer.functionList.FindAll(x => !x.metadata.Exists(y => y[0] == "Function_Type")))
+        {
+            addHOT2(fn, "");
+            isFirst = true;
+        }
+        if (isFirst)
+        {
+            var setDisplay = "On_Time";
+            for (var i = 1; i <= 6; i++)
             {
-                if (getMeta.Exists(x => x[0] == newKey))
-                {
-                    var setMeta = getMeta.Find(x => x[0] == newKey);
-                    setMeta![1] = value;
-                    setMeta![2] = hasEq;
-                    setMeta![3] = eq;
-                    setMeta![4] = value;
-                }
-                else
-                {
-                    getMeta.Add(new string[] { newKey, value, hasEq, eq, value });
-                }
-                stateContainer.metaIsDirty = true;
-                if (!stateContainer.metaDataKeys.ContainsKey(newKey))
-                {
-                    stateContainer.metaDataKeys.Add(newKey, "");
-                }
-                var cols = stateContainer.metadataDS.Tables["Metadata"]?.Columns;
-                if (cols is not null && !cols.Contains(newKey))
-                {
-                    cols.Add(new DataColumn(newKey, typeof(string)));
-                    cols.Add(new DataColumn($"{newKey}-active", typeof(string)));
-                    cols.Add(new DataColumn($"{newKey}-equation", typeof(string)));
-                }
+                stateContainer.initialDisplaySetup($"colour_{i}0", "0", (i < 3));
+                stateContainer.initialDisplaySetup($"colour_{i}1", "", (i < 3));
+                stateContainer.initialDisplaySetup($"colour_{i}2", "0.5", (i < 3));
+                stateContainer.initialDisplaySetup($"colour_{i}3", "", (i < 3));
+                stateContainer.initialDisplaySetup($"colour_{i}4", "1", (i < 3));
+                stateContainer.initialDisplaySetup($"tracer_{i}", setDisplay, true);
+                stateContainer.initialDisplaySetup($"c_{i}0_value", "#FF8D0A", (i < 3));
+                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFDC2", (i < 3));
+                stateContainer.initialDisplaySetup($"c_{i}4_value", "#2A8DEA", (i < 3));
+                stateContainer.checkDisplayValues(i.ToString());
+                if (i == 1) { setDisplay = "Precise"; } else { setDisplay = ""; }
             }
         }
     }
-    private void checkAddPKey(string newKey, string value, string hasEq = "", string eq = "")
+    private void addHOT2(Function function, string HOT)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
+        //metadata: [0]=key name, [1]=key value, [2]=active attribute, [3]=equation attribute, [4]=default value
+        var getMeta = function.metadata;
+        var isBG = function.FunctionType == "2";
         if (getMeta is not null)
+        {
+            addPKeys("Function_Type", HOT);
+            switch (HOT)
+            {
+                case "":
+                {
+                    addPKeys("CP_CtRt_On_Time", "1"); //Certain
+                    addPKeys("CP_CtRf_On_Time", "0"); //Impossible
+                    addPKeys("CP_CfRt_On_Time", "0"); //Impossible
+                    addPKeys("CP_CfRf_On_Time", "0"); //Impossible
+                    addPKeys("CP_CtRt_Precise", "1"); //Certain
+                    addPKeys("CP_CtRf_Precise", "0"); //Impossible
+                    addPKeys("CP_CfRt_Precise", "0"); //Impossible
+                    addPKeys("CP_CfRf_Precise", "0"); //Impossible
+                    addPKeys("On_Time", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                    addPKeys("Precise", "1", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Very Likely, Precise = Likely
+                    addPKeys("Variable", "", isBG ? "" : "true", isBG ?  "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                    break;
+                }
+                case "Human":
+                {
+                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                    addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
+                    addPKeys("CP_CfRt_On_Time", "0.75"); //Likely
+                    addPKeys("CP_CfRf_On_Time", "0.25"); //Unlikely
+                    addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
+                    addPKeys("CP_CtRf_Precise", "0.5"); //Possible
+                    addPKeys("CP_CfRt_Precise", "0.5"); //Possible
+                    addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
+                    addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Typical (Likely)
+                    addPKeys("Precise", "0.5", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Typical (Precise = Unlikely)
+                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                    break;
+                }
+                case "Organisational":
+                {
+                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                    addPKeys("CP_CtRf_On_Time", "0.5"); //Possible
+                    addPKeys("CP_CfRt_On_Time", "0.5"); //Possible
+                    addPKeys("CP_CfRf_On_Time", "0.05"); //Very unlikely
+                    addPKeys("CP_CtRt_Precise", "0.75"); //Likely
+                    addPKeys("CP_CtRf_Precise", "0.25"); //Unlikely
+                    addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
+                    addPKeys("CP_CfRf_Precise", "0.05"); //Very unlikely
+                    addPKeys("On_Time", "0.75", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Likely
+                    addPKeys("Precise", "0.25", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Acceptable = Possible (Imprecise = Likely)
+                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                    break;  
+                }
+                case "Technological":
+                {
+                    addPKeys("CP_CtRt_On_Time", "0.95"); //Very likely
+                    addPKeys("CP_CtRf_On_Time", "0.05"); //Very Unlikely
+                    addPKeys("CP_CfRt_On_Time", "0.25"); //Unlikely
+                    addPKeys("CP_CfRf_On_Time", "0.05"); //Very Unlikely
+                    addPKeys("CP_CtRt_Precise", "0.95"); //Very likely
+                    addPKeys("CP_CtRf_Precise", "0.05"); //Very Unlikely
+                    addPKeys("CP_CfRt_Precise", "0.25"); //Unlikely
+                    addPKeys("CP_CfRf_Precise", "0.05"); //Very Unlikely
+                    addPKeys("On_Time", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //On time = Expected
+                    addPKeys("Precise", "0.95", isBG ? "" : "true", isBG ? "" : "Execute(PBBN)"); //Precise = Expected
+                    addPKeys("Variable", "", isBG ? "" : "true", isBG ? "" : "(On_Time<=0.5 || Precise<=0.5)?1:0");
+                    break;
+                }
+            }
+        }
+        void addPKeys(string newKey, string value, string hasEq = "", string eq = "")
         {
             if (getMeta.Exists(x => x[0] == newKey))
             {
@@ -499,7 +518,6 @@
             }
         }
     }
-
     private async void checkValidKey(ChangeEventArgs e, string keyName)
     {
         string checkKey = e.Value?.ToString() ?? "";
@@ -538,7 +556,7 @@
         using (StringReader sr = new StringReader(Encoding.UTF8.GetString(buffer)))
         {
             string? line = null;
-            while ((line = sr.ReadLine()) != null)
+            while ((line = sr.ReadLine()) is not null)
             {
                 dataRows.Add(line.Split(","));
                 //previous for the lookup function, next loop for the xref function
@@ -704,11 +722,6 @@
             if (getKeyMeta[0] == "Function_Type")
             {
                 addHOT(getKeyMeta[1]);
-            }
-            var tempOption = pOptions[getKeyMeta[0]].Find(x => x[0] == getKeyMeta?[1]);
-            if (tempOption != null && tempOption.Length >= 4)
-            {
-                checkAddPKey(tempOption[3], tempOption[2]);
             }
         }
     }
@@ -1223,7 +1236,7 @@
                             }
                         }
                         var fnMDv2 = fnBG2.metadata.Find(x => x[0] == "Variable");
-                        if (fnMDv2 is not null)
+                        if (fnMDv2 is not null && fnBG2.FunctionType != "2")
                         {
                             stateContainer.updateUndo();
                             if (fnMDv2[1] == "1" || fnMDv2[1] == "true")
@@ -1422,7 +1435,7 @@
                         {
                             var codeName = md3Key[3].Replace("Execute(", "").Replace(")", "");
                             var method = iBG.GetType().GetMethod(codeName);
-                            if (method != null)
+                            if (method is not null)
                             {
                                 md3Key[1] = method.Invoke(iBG, new object[]{md3Key[0]})?.ToString() ?? "STOP";
                             }

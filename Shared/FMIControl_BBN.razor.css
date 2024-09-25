@@ -94,10 +94,11 @@
     color: dimgrey;
     background-color: #F1F3F4;
     border-color: #F1F3F4;
-    min-width: 3rem;
-    max-width: 3rem;
+    min-width: 2.8rem;
+    max-width: 2.8rem;
     min-height: 2rem;
     max-height: 2rem;
+    top: 0;
 }
 
     .btn-menu:hover {

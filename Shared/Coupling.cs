@@ -193,7 +193,7 @@ namespace FMV_Sandbox.Shared
         }
         public void resetLabel()
         {
-            if (_displayText != null)
+            if (_displayText is not null)
             {
                 if (directionX == "from")
                 {

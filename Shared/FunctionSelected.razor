@@ -8,7 +8,7 @@
         they are drawn here with the function (and not with the other couplings) to make it easier to redraw them when the selected function is moved-->
     foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => (x.outputFn == function.IDNr || (x.toFn == function.IDNr && !(stateContainer.selectedMulti.Contains(x.outputFn) && stateContainer.selectedMulti.Contains(x.toFn))))))
     {
-        if (coupling != null && function != null)
+        if (coupling is not null && function is not null)
         {
             var displayAspectText = coupling.ReturnTextLines(int.Parse(render[$"{function.fnStyle}:aspect-font-wrap"]!));
             var aspectTextCount = displayAspectText.Count;
@@ -141,7 +141,7 @@
                 <path fill="none" d=@render[$"{function.options}fn-path-2"] />
             </g>
         }
-        @if (function.fnColorStyle != null)
+        @if (function.fnColorStyle is not null)
         {
             if (function.fnColorStyle.Length != 0)
             {

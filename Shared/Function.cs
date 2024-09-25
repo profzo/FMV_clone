@@ -338,7 +338,7 @@ namespace FMV_Sandbox.Shared
             {
                 P_C = pAspect(activeC, profileC);
             }
-            Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_R} * {P_C}");
+            //Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_R} * {P_C}");
             return $"{P_I * P_P * P_T * P_R * P_C}"; 
         }
         public string PBBN(string KeyName) // Probability as a Bayesian Belief Network
@@ -351,9 +351,10 @@ namespace FMV_Sandbox.Shared
             double pAspect(List<string> activeA, string profileA)
             {
                 double P_A;
-                double x = 0;
-                double y = 0;
+                //double x = 0;
+                double y = 1;
                 double z = 1;
+                var values = new List<double>();
                 foreach (var cName in activeA)
                 {
                     var cNameA = cName.Split("|"); //1|Initiation|0|I
@@ -363,17 +364,14 @@ namespace FMV_Sandbox.Shared
                         return double.NaN;
                     }
                     var value = double.Parse(_variables[vKey][0], CultureInfo.InvariantCulture);
-                    y += value * x;
-                    x += value;
-                    z = z * value;
+                    //x += value;
+                    y *= (1 - value);
+                    z *= value;
+                    values.Add(value);
                 }
                 if (profileA == "Any") //represents an OR logic gate
                 {
-                    P_A = x - y;
-                    if (activeA.Count > 2)
-                    {
-                        P_A += z;
-                    }
+                    P_A = 1 - y;
                 }
                 else //remaining case of "All" or the default "", representing an AND logic gate
                 {
@@ -413,7 +411,7 @@ namespace FMV_Sandbox.Shared
                 double CP_CfRf = _variables.ContainsKey($"CP_CfRf_{KeyName}") ? double.Parse(_variables[$"CP_CfRf_{KeyName}"][0], CultureInfo.InvariantCulture) : 0;
                 P_fn = CP_CtRt * P_C * P_R + CP_CtRf * P_C * (1 - P_R) + CP_CfRt * (1 - P_C) * P_R + CP_CfRf * (1 - P_C) * (1 - P_R);
             }
-            Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
+            //Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
             return (P_I * P_P * P_T * P_fn).ToString("0.##", CultureInfo.InvariantCulture);
         }
     }

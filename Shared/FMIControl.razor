@@ -34,6 +34,12 @@
             <button type="button" class="btn btn-FMI oi oi-dashboard" title="Display results setup" tabindex="26" @onclick=bFMI_results></button>
         </div>
     </div>
+    <div class="navbar p-0">
+        <div></div>
+        <div class="float-right">
+            <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
+        </div>
+    </div>
     @if (stateContainer.selectedFn == "-1")
     {
         foreach (var key in stateContainer.metaDataKeys.Keys)
@@ -42,7 +48,6 @@
                 <input class="fmi-key" type="text" value="@key" @onfocus=@((e) => highlightKey(e, key)) readonly />
             </div>
         }
-        <p></p>
     } 
     else
     {
@@ -91,6 +96,18 @@
     private bool gotoKey = false;
     private int trackHighlights = 0;
 
+    private void changetypeFMIControl()
+    {
+        if (stateContainer.showKeysSetting?.Name == "FMIControl")
+        {
+            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN");
+        }
+        else
+        {
+            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl");
+        }
+        refreshParent.InvokeAsync();
+    }
     private async void checkValidKey(ChangeEventArgs e, string keyName)
     {
         string checkKey = e.Value?.ToString() ?? "";
@@ -129,7 +146,7 @@
         using (StringReader sr = new StringReader(Encoding.UTF8.GetString(buffer)))
         {
             string? line = null;
-            while ((line = sr.ReadLine()) != null)
+            while ((line = sr.ReadLine()) is not null)
             {
                 dataRows.Add(line.Split(","));
                 //previous for the lookup function, next loop for the xref function

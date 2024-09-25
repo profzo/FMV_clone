@@ -267,15 +267,15 @@
             stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
             for (var i = 1; i <= 6; i++)
             {
-                stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
-                stateContainer.initialDisplaySetup($"colour_{i}1", "0");
-                stateContainer.initialDisplaySetup($"colour_{i}2", "0.5");
-                stateContainer.initialDisplaySetup($"colour_{i}3", "1");
-                stateContainer.initialDisplaySetup($"colour_{i}4", "2");
-                stateContainer.initialDisplaySetup($"tracer_{i}", "");
-                stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
-                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
-                stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+                stateContainer.initialDisplaySetup($"colour_{i}0", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}0")?.Value ?? "-1");
+                stateContainer.initialDisplaySetup($"colour_{i}1", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}1")?.Value ?? "0");
+                stateContainer.initialDisplaySetup($"colour_{i}2", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}2")?.Value ?? "0.5");
+                stateContainer.initialDisplaySetup($"colour_{i}3", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}3")?.Value ?? "1");
+                stateContainer.initialDisplaySetup($"colour_{i}4", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}4")?.Value ?? "2");
+                stateContainer.initialDisplaySetup($"tracer_{i}", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@tracer_{i}")?.Value ?? "");
+                stateContainer.initialDisplaySetup($"c_{i}0_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}0_value")?.Value ?? "#40CFFF");
+                stateContainer.initialDisplaySetup($"c_{i}2_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}2_value")?.Value ?? "#FFFF00");
+                stateContainer.initialDisplaySetup($"c_{i}4_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}4_value")?.Value ?? "#F00000");
                 stateContainer.checkDisplayValues(i.ToString());
             }
             stateContainer.hideFMIhighlight = false;
@@ -410,7 +410,7 @@
         stateContainer.cycleFMI = -1;
         maxFn = -1;
         var getFns = stateContainer.projectData_Undo[0].SelectNodes("//FM/Functions/Function");
-        if (getFns != null)
+        if (getFns is not null)
         {
             var updateFnStyle = false;
             stateContainer.newFnStyle = int.Parse(getFns[0]?.Attributes?["fnStyle"]?.Value ?? "0");
@@ -676,15 +676,15 @@
 
         for (var i = 1; i <= 6; i++)
         {
-            stateContainer.initialDisplaySetup($"colour_{i}0", "-1");
-            stateContainer.initialDisplaySetup($"colour_{i}1", "0");
-            stateContainer.initialDisplaySetup($"colour_{i}2", "0.5");
-            stateContainer.initialDisplaySetup($"colour_{i}3", "1");
-            stateContainer.initialDisplaySetup($"colour_{i}4", "2");
-            stateContainer.initialDisplaySetup($"tracer_{i}", "");
-            stateContainer.initialDisplaySetup($"c_{i}0_value", "#40CFFF");
-            stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFFF00");
-            stateContainer.initialDisplaySetup($"c_{i}4_value", "#F00000");
+            stateContainer.initialDisplaySetup($"colour_{i}0", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}0")?.Value ?? "-1");
+            stateContainer.initialDisplaySetup($"colour_{i}1", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}1")?.Value ?? "0");
+            stateContainer.initialDisplaySetup($"colour_{i}2", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}2")?.Value ?? "0.5");
+            stateContainer.initialDisplaySetup($"colour_{i}3", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}3")?.Value ?? "1");
+            stateContainer.initialDisplaySetup($"colour_{i}4", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}4")?.Value ?? "2");
+            stateContainer.initialDisplaySetup($"tracer_{i}", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@tracer_{i}")?.Value ?? "");
+            stateContainer.initialDisplaySetup($"c_{i}0_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}0_value")?.Value ?? "#40CFFF");
+            stateContainer.initialDisplaySetup($"c_{i}2_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}2_value")?.Value ?? "#FFFF00");
+            stateContainer.initialDisplaySetup($"c_{i}4_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}4_value")?.Value ?? "#F00000");
             stateContainer.checkDisplayValues(i.ToString());
         }
         if (stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@hideFMIhighlight") == null)
