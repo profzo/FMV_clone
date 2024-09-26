@@ -34,33 +34,19 @@
             <button type="button" class="btn btn-FMI oi oi-dashboard" title="Display results setup" tabindex="26" @onclick=bFMI_results></button>
         </div>
     </div>
-    if (stateContainer.selectedFn == "-1")
-    {
-        <div class="navbar p-0">
-            <div>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Human"))>H</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Organisational"))>O</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Technological"))>T</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(""))>X</button>
-            </div>
-            <div class="float-right">
-                <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
-            </div>
+    <div class="navbar p-0">
+        <div>
+            <button class="btn btn-menu btn-textp" title="Human" @onclick=@((e) => addHOT("Human"))>H</button>
+            <button class="btn btn-menu btn-textp" title="Organisational" @onclick=@((e) => addHOT("Organisational"))>O</button>
+            <button class="btn btn-menu btn-textp" title="Technological" @onclick=@((e) => addHOT("Technological"))>T</button>
+            <button class="btn btn-menu btn-textp" title="Default or undefined" @onclick=@((e) => addHOT(""))>X</button>
         </div>
-    }
-    else
-    {
-        <div class="navbar p-0">
-            <div>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Human"))>H</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Organisational"))>O</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT("Technological"))>T</button>
-                <button class="btn btn-menu btn-textp" @onclick=@((e) => addHOT(""))>X</button>
-            </div>
-            <div class="float-right">
-                <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
-            </div>
+        <div class="float-right">
+            <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
         </div>
+    </div>
+    if (stateContainer.selectedFn != "-1")
+    {
         if (stateContainer.selectedFunction?.metadata is not null)
         {
             <hr class="mt-2 mb-2" />
