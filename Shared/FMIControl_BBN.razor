@@ -93,7 +93,7 @@
                         <div class="navbar p-0">
                             <div class="d-flex">
                                 <input id=@($"Key_{keyValueCPt[0]}") class="fmi-key" type="text" value=@(keyValueCPt[0].Replace("_"," ")) spellcheck="false" title=@KeyNameCPt[1] />
-                                <select class="fmi-text" value="@keyValueCPt[1]" @onchange=@((e) => valueCheckCPChange(e, keyValueCPt))>
+                                <select class="fmi-text" value="@keyValueCPt[1]" @onchange=@((e) => valueCheckChange(e, keyValueCPt))>
                                     @foreach (var option in pOptions["On_Time"])
                                     {
                                         <option value=@option[2] title=@option[1] hidden=@(option[3]=="hidden") >@option[0]</option>
@@ -112,7 +112,7 @@
                         <div class="navbar p-0">
                             <div class="d-flex">
                                 <input id=@($"Key_{keyValueCPp[0]}") class="fmi-key" type="text" value=@(keyValueCPp[0].Replace("_"," ")) spellcheck="false" title=@KeyNameCPp[1]>
-                                <select class="fmi-text" value="@keyValueCPp[1]" @onchange=@((e) => valueCheckCPChange(e, keyValueCPp))>
+                                <select class="fmi-text" value="@keyValueCPp[1]" @onchange=@((e) => valueCheckChange(e, keyValueCPp))>
                                     @foreach (var option in pOptions["Precise"])
                                     {
                                         <option value=@option[2] title=@option[1] hidden=@(option[3]=="hidden") >@option[0]</option>
@@ -411,7 +411,7 @@
                 stateContainer.initialDisplaySetup($"colour_{i}4", "1", (i < 3));
                 stateContainer.initialDisplaySetup($"tracer_{i}", setDisplay, true);
                 stateContainer.initialDisplaySetup($"c_{i}0_value", "#FF8D0A", (i < 3));
-                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FFF833", (i < 3));
+                stateContainer.initialDisplaySetup($"c_{i}2_value", "#FCFF33", (i < 3));
                 stateContainer.initialDisplaySetup($"c_{i}4_value", "#2A8DEA", (i < 3));
                 stateContainer.checkDisplayValues(i.ToString());
                 if (i == 1) { setDisplay = "Precise"; } else { setDisplay = ""; }
@@ -694,20 +694,6 @@
             }
         }
     }
-    private void valueCheckCPChange(ChangeEventArgs e, string[] getKeyMeta)
-    {
-        if (getKeyMeta is not null)
-        {
-            getKeyMeta[1] = e.Value?.ToString() ?? "";
-            getKeyMeta[4] = getKeyMeta[1];
-            stateContainer.metaIsDirty = true;
-            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
-            if (fnMD is not null && fnMD[getKeyMeta[0]] is not null)
-            {
-                fnMD[getKeyMeta[0]] = getKeyMeta[1];
-            }
-        }
-    }
     private void valueCheckChange(ChangeEventArgs e, string[] getKeyMeta)
     {
         if (getKeyMeta is not null)
@@ -726,21 +712,16 @@
             }
         }
     }
-    private void equationCheckChange(ChangeEventArgs e, string keyName)
+    private void equationCheckChange(ChangeEventArgs e, string[] getKeyMeta)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        if (getKeyMeta is not null)
         {
-            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getKeyMeta is not null)
+            getKeyMeta[3] = e.Value?.ToString() ?? "";
+            stateContainer.metaIsDirty = true;
+            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+            if (fnMD is not null && fnMD[$"{getKeyMeta[0]}-active"] is not null)
             {
-                getKeyMeta[3] = e.Value?.ToString() ?? "";
-                stateContainer.metaIsDirty = true;
-                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
-                if (fnMD is not null && fnMD[$"{keyName}-active"] is not null)
-                {
-                    fnMD[$"{keyName}-active"] = getKeyMeta[3];
-                }
+                fnMD[$"{getKeyMeta[0]}-active"] = getKeyMeta[3];
             }
         }
     }

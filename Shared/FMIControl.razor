@@ -58,12 +58,12 @@
                 <div class="navbar p-0">
                     <div class="d-flex">
                         <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" pattern="[A-Z][A-Za-z0-9_]*" @onchange=@((e) => keyCheckChange(e, keyValue[0])) @oninput=@((e) => checkValidKey(e, $"Key_{keyValue[0]}")) @onfocusout=@((e) => setLastKey(e, $"{keyValue[0]}")) value="@keyValue[0]" spellcheck="false" />
-                        <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue[0])) spellcheck="false" />
+                        <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue)) spellcheck="false" />
                     </div>
                     <div class="d-flex">
                         <input id=@($"eqCheck_{keyValue[0]}") class="m-0 ml-2" type="checkbox" checked="@equationCheck(keyValue[2])" @onchange=@((e) => eqCheckChange(e, keyValue[0])) />
                         <label for=@($"eqCheck_{keyValue[0]}") class="btn p-1"><i>f(x)=</i></label>
-                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue[0])) spellcheck="false"
+                        <textarea class="fmi-equation" value="@keyValue[3]" disabled="@(!equationCheck(keyValue[2]))" @onchange=@((e) => equationCheckChange(e, keyValue)) spellcheck="false"
                         @onfocusin=@((e) => variablesUpdateShow(e, keyValue[0])) />
                     </div>
                 </div>
@@ -283,40 +283,30 @@
             }
         }
     }
-    private void valueCheckChange(ChangeEventArgs e, string keyName)
+    private void valueCheckChange(ChangeEventArgs e, string[] getKeyMeta)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        if (getKeyMeta is not null)
         {
-            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getKeyMeta is not null)
+            getKeyMeta[1] = e.Value?.ToString() ?? "";
+            getKeyMeta[4] = getKeyMeta[1];
+            stateContainer.metaIsDirty = true;
+            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+            if (fnMD is not null && fnMD[getKeyMeta[0]] is not null)
             {
-                getKeyMeta[1] = e.Value?.ToString() ?? "";
-                getKeyMeta[4] = getKeyMeta[1];
-                stateContainer.metaIsDirty = true;
-                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
-                if (fnMD is not null && fnMD[keyName] is not null)
-                {
-                    fnMD[keyName] = getKeyMeta[1];
-                }
+                fnMD[getKeyMeta[0]] = getKeyMeta[1];
             }
         }
     }
-    private void equationCheckChange(ChangeEventArgs e, string keyName)
+    private void equationCheckChange(ChangeEventArgs e, string[] getKeyMeta)
     {
-        var getMeta = stateContainer.selectedFunction?.metadata;
-        if (getMeta is not null)
+        if (getKeyMeta is not null)
         {
-            var getKeyMeta = getMeta.Find(x => x[0] == keyName);
-            if (getKeyMeta is not null)
+            getKeyMeta[3] = e.Value?.ToString() ?? "";
+            stateContainer.metaIsDirty = true;
+            var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
+            if (fnMD is not null && fnMD[$"{getKeyMeta[0]}-active"] is not null)
             {
-                getKeyMeta[3] = e.Value?.ToString() ?? "";
-                stateContainer.metaIsDirty = true;
-                var fnMD = stateContainer.metadataDS.Tables["Metadata"]!.Select($"IDNr = {stateContainer.selectedFn} and Cycle = -1")[0];
-                if (fnMD is not null && fnMD[$"{keyName}-active"] is not null)
-                {
-                    fnMD[$"{keyName}-active"] = getKeyMeta[3];
-                }
+                fnMD[$"{getKeyMeta[0]}-active"] = getKeyMeta[3];
             }
         }
     }
@@ -1079,7 +1069,7 @@
             }
         }
         //showVariability = true;
-        if (showVariability && iBG.FunctionType != "2") //ignore background functions
+        if (showVariability && (iBG.FunctionType != "2" || iBG.fmiType == "Exit")) //ignore Background but do include Exit functions
         {
             checkVariability_DrawResults(iBG);
         }

@@ -288,7 +288,6 @@ namespace FMV_Sandbox.Shared
             double pAspect(List<string> activeA, string profileA)
             {
                 double P_A;
-                double x = 0;
                 double y = 0;
                 double z = 1;
                 foreach (var cName in activeA)
