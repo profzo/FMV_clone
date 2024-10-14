@@ -359,14 +359,7 @@
     };
     private void changetypeFMIControl()
     {
-        if (stateContainer.showKeysSetting?.Name == "FMIControl")
-        {
-            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN");
-        } 
-        else
-        {
-            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl");
-        }
+        stateContainer.showKeysSetting = typeof(FMIControl);
         refreshParent.InvokeAsync();
     }
     private void addHOT(string HOT)

@@ -131,6 +131,29 @@
     font-size: smaller;
     font-family: 'PT Sans Caption', sans-serif;
 }
+.fmi-text[b-w4hvp3bodh] {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    background-color: white;
+}
+    .fmi-text:hover[b-w4hvp3bodh] {
+        background-color: #ddd;
+    }
+.fmi-select[b-w4hvp3bodh] {
+    display: none;
+    position: absolute;
+    left: 0;
+    background-color: #f1f1f1;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+.show[b-w4hvp3bodh] {
+    display: block;
+}
+
 .btn-menu[b-w4hvp3bodh] {
     color: dimgrey;
     background-color: #F1F3F4;

@@ -37,6 +37,12 @@
     <div class="navbar p-0">
         <div></div>
         <div class="float-right">
+            <div class=@showExtension()>
+                @foreach (var option in @listTypes())
+                {
+                    <div class="fmi-text unselectable" @onclick=@((e) => SelectExtension(e, option.Name))>@option.Name</div>
+                }
+            </div>
             <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
         </div>
     </div>
@@ -95,18 +101,25 @@
     private Random rnd = new Random();
     private bool gotoKey = false;
     private int trackHighlights = 0;
-
+    private string showSelect = "";
+    private List<Type> listTypes()
+    {
+        var tempAssembly = AppDomain.CurrentDomain.GetAssemblies().First(x => x.FullName.StartsWith("FMV_Sandbox,")); // Type.GetType("FMV_Sandbox.Shared"); //.GetMembers();
+        var tempTypes = tempAssembly.GetTypes().Where(x => x.Name.StartsWith("FMIControl_"));
+        return tempTypes.ToList();
+    } 
+    private string showExtension()
+    {
+        return $"fmi-select{showSelect}";
+    }
+    private void SelectExtension(MouseEventArgs e, string option)
+    {
+        stateContainer.showKeysSetting = Type.GetType($"FMV_Sandbox.Shared.{option}");
+        refreshParent.InvokeAsync();
+    }
     private void changetypeFMIControl()
     {
-        if (stateContainer.showKeysSetting?.Name == "FMIControl")
-        {
-            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl_BBN");
-        }
-        else
-        {
-            stateContainer.showKeysSetting = Type.GetType("FMV_Sandbox.Shared.FMIControl");
-        }
-        refreshParent.InvokeAsync();
+        showSelect = showSelect == "" ? " show" : "";
     }
     private async void checkValidKey(ChangeEventArgs e, string keyName)
     {
