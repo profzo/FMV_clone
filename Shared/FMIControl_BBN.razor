@@ -1544,33 +1544,36 @@
             //Console.WriteLine($"  - key: {mdKey}");
             double Isum = 0;
             double In = 0;
-            double Imin = 0;
+            double Imin = double.NaN;
             double Imax = 0;
             double Iprd = double.NaN;
             double Psum = 0;
             double Pn = 0;
-            double Pmin = 0;
+            double Pmin = double.NaN;
             double Pmax = 0;
             double Pprd = double.NaN;
             double Rsum = 0;
             double Rn = 0;
-            double Rmin = 0;
+            double Rmin = double.NaN;
             double Rmax = 0;
             double Rprd = double.NaN;
             double Csum = 0;
             double Cn = 0;
-            double Cmin = 0;
+            double Cmin = double.NaN;
             double Cmax = 0;
             double Cprd = double.NaN;
             double Tsum = 0;
             double Tn = 0;
-            double Tmin = 0;
+            double Tmin = double.NaN;
             double Tmax = 0;
             double Tprd = double.NaN;
+            double Amin = double.NaN;
+            double Amax = double.NaN;
+            double Aprd = double.NaN;
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == iBG.IDNr && x.fmiHighlight != "")) //activeAspectsArray.FindAll(x => x.toFn == iBG.IDNr)
             {   //we are only taking metadata from active couplings, that are joined to the aspects (not output) of the Function being evaluated
                 //However, we also need to inlcude couplings from Background Functions, that are always present but not flagged as 'active', so use the FMI highlighting.
-              //Console.WriteLine($"    - coupling: [{coupling.Name}]");
+                //Console.WriteLine($"    - coupling: [{coupling.Name}]");
                 var outFn = stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn);
                 var fnMD = outFn?.getVariable(mdKey);
                 if (fnMD is null && outFn?.metadata.Find(x => x[0] == mdKey) is not null)
@@ -1593,7 +1596,7 @@
                             {
                                 In++;
                                 Isum += fnMDValue;
-                                Imin = Math.Min(Imin, fnMDValue);
+                                Imin = double.IsNaN(Imin) ? fnMDValue : Math.Min(Imin, fnMDValue);
                                 Imax = Math.Max(Imax, fnMDValue);
                                 Iprd = double.IsNaN(Iprd) ? fnMDValue : Iprd * fnMDValue;
                                 break;
@@ -1602,7 +1605,7 @@
                             {
                                 Pn++;
                                 Psum += fnMDValue;
-                                Pmin = Math.Min(Pmin, fnMDValue);
+                                Pmin = double.IsNaN(Pmin) ? fnMDValue : Math.Min(Pmin, fnMDValue);
                                 Pmax = Math.Max(Pmax, fnMDValue);
                                 Pprd = double.IsNaN(Pprd) ? fnMDValue : Pprd * fnMDValue;
                                 break;
@@ -1611,7 +1614,7 @@
                             {
                                 Rn++;
                                 Rsum += fnMDValue;
-                                Rmin = Math.Min(Rmin, fnMDValue);
+                                Rmin = double.IsNaN(Rmin) ? fnMDValue : Math.Min(Rmin, fnMDValue);
                                 Rmax = Math.Max(Rmax, fnMDValue);
                                 Rprd = double.IsNaN(Rprd) ? fnMDValue : Rprd * fnMDValue;
                                 break;
@@ -1620,7 +1623,7 @@
                             {
                                 Cn++;
                                 Csum += fnMDValue;
-                                Cmin = Math.Min(Cmin, fnMDValue);
+                                Cmin = double.IsNaN(Cmin) ? fnMDValue : Math.Min(Cmin, fnMDValue);
                                 Cmax = Math.Max(Cmax, fnMDValue);
                                 Cprd = double.IsNaN(Cprd) ? fnMDValue : Cprd * fnMDValue;
                                 break;
@@ -1629,7 +1632,7 @@
                             {
                                 Tn++;
                                 Tsum += fnMDValue;
-                                Tmin = Math.Min(Tmin, fnMDValue);
+                                Tmin = double.IsNaN(Tmin) ? fnMDValue : Math.Min(Tmin, fnMDValue);
                                 Tmax = Math.Max(Tmax, fnMDValue);
                                 Tprd = double.IsNaN(Tprd) ? fnMDValue : Tprd * fnMDValue;
                                 break;
@@ -1645,6 +1648,9 @@
                 iBG.newVariable($"Imin_{mdKey}", new string[] { Imin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Inputs" });
                 iBG.newVariable($"Imax_{mdKey}", new string[] { Imax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Inputs" });
                 iBG.newVariable($"Iprd_{mdKey}", new string[] { Iprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from Inputs" });
+                Amin = Imin;
+                Amax = Imax;
+                Aprd = Iprd;
             }
             if (Pn > 0)
             {
@@ -1654,6 +1660,9 @@
                 iBG.newVariable($"Pmin_{mdKey}", new string[] { Pmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Preconditions" });
                 iBG.newVariable($"Pmax_{mdKey}", new string[] { Pmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Preconditions" });
                 iBG.newVariable($"Pprd_{mdKey}", new string[] { Pprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from Preconditions" });
+                Amin = double.IsNaN(Amin) ? Pmin : Math.Min(Amin, Pmin);
+                Amax = double.IsNaN(Amax) ? Pmax : Math.Max(Amax, Pmax);
+                Aprd = double.IsNaN(Aprd) ? Pprd : Aprd * Pprd;
             }
             if (Rn > 0)
             {
@@ -1663,6 +1672,9 @@
                 iBG.newVariable($"Rmin_{mdKey}", new string[] { Rmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Resources" });
                 iBG.newVariable($"Rmax_{mdKey}", new string[] { Rmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Resources" });
                 iBG.newVariable($"Rprd_{mdKey}", new string[] { Rprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from Resources" });
+                Amin = double.IsNaN(Amin) ? Rmin : Math.Min(Amin, Rmin);
+                Amax = double.IsNaN(Amax) ? Rmax : Math.Max(Amax, Rmax);
+                Aprd = double.IsNaN(Aprd) ? Rprd : Aprd * Rprd;
             }
             if (Cn > 0)
             {
@@ -1672,6 +1684,9 @@
                 iBG.newVariable($"Cmin_{mdKey}", new string[] { Cmin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from Controls" });
                 iBG.newVariable($"Cmax_{mdKey}", new string[] { Cmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Controls" });
                 iBG.newVariable($"Cprd_{mdKey}", new string[] { Cprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from Controls" });
+                Amin = double.IsNaN(Amin) ? Cmin : Math.Min(Amin, Cmin);
+                Amax = double.IsNaN(Amax) ? Cmax : Math.Max(Amax, Cmax);
+                Aprd = double.IsNaN(Aprd) ? Cprd : Aprd * Cprd;
             }
             if (Tn > 0)
             {
@@ -1681,22 +1696,28 @@
                 iBG.newVariable($"Tmin_{mdKey}", new string[] { Tmin.ToString(CultureInfo.InvariantCulture), "Minimum of {mdKey} from Times" });
                 iBG.newVariable($"Tmax_{mdKey}", new string[] { Tmax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from Times" });
                 iBG.newVariable($"Tprd_{mdKey}", new string[] { Tprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from Times" });
+                Amin = double.IsNaN(Amin) ? Tmin : Math.Min(Amin, Tmin);
+                Amax = double.IsNaN(Amax) ? Tmax : Math.Max(Amax, Tmax);
+                Aprd = double.IsNaN(Aprd) ? Tprd : Aprd * Tprd;
             }
             if (In + Pn + Rn + Cn + Tn > 0)
             {
                 iBG.newVariable($"An_{mdKey}", new string[] { (In + Pn + Rn + Cn + Tn).ToString(CultureInfo.InvariantCulture), $"Number of {mdKey} from All Aspects" });
                 iBG.newVariable($"Asum_{mdKey}", new string[] { (Isum + Psum + Rsum + Csum + Tsum).ToString(CultureInfo.InvariantCulture), $"Sum of {mdKey} from All Aspects" });
                 iBG.newVariable($"Aavg_{mdKey}", new string[] { ((Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)).ToString(CultureInfo.InvariantCulture), $"Average of {mdKey} from All Aspects" });
-                iBG.newVariable($"Amin_{mdKey}", new string[] { new[] { Imin, Pmin, Rmin, Cmin, Tmin }.Min().ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from All Aspects" });
-                iBG.newVariable($"Amax_{mdKey}", new string[] { new[] { Imax, Pmax, Rmax, Cmax, Tmax }.Max().ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
-                iBG.newVariable($"Aprd_{mdKey}", new string[] { (Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amin_{mdKey}", new string[] { Amin.ToString(CultureInfo.InvariantCulture), $"Minimum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Amax_{mdKey}", new string[] { Amax.ToString(CultureInfo.InvariantCulture), $"Maximum of {mdKey} from All Aspects" });
+                iBG.newVariable($"Aprd_{mdKey}", new string[] { Aprd.ToString(CultureInfo.InvariantCulture), $"Product of {mdKey} from All Aspects" });
             }
-            //Console.WriteLine($"  - Iprd_{mdKey}: {Iprd}");
-            //Console.WriteLine($"  - Pprd_{mdKey}: {Pprd}");
-            //Console.WriteLine($"  - Rprd_{mdKey}: {Rprd}");
-            //Console.WriteLine($"  - Cprd_{mdKey}: {Cprd}");
-            //Console.WriteLine($"  - Tprd_{mdKey}: {Tprd}");
-            //Console.WriteLine($"  - Aprd_{mdKey}: {(Iprd * Pprd * Rprd * Cprd * Tprd).ToString(CultureInfo.InvariantCulture)}");
+            // if (mdKey == "Effectiveness") //Just used for troubleshooting
+            // {
+            //     Console.WriteLine($"  - An_{mdKey}: {(In + Pn + Rn + Cn + Tn)}");
+            //     Console.WriteLine($"  - Asum_{mdKey}: {(Isum + Psum + Rsum + Csum + Tsum)}");
+            //     Console.WriteLine($"  - Aavg_{mdKey}: {(Isum + Psum + Rsum + Csum + Tsum) / (In + Pn + Rn + Cn + Tn)}");
+            //     Console.WriteLine($"  - Amin_{mdKey}: {Amin}");
+            //     Console.WriteLine($"  - Amax_{mdKey}: {Amax}");
+            //     Console.WriteLine($"  - Aprd_{mdKey}: {Aprd}");
+            // }
         }
     }
     private string eval(string str, Dictionary<string, string[]> variables)
