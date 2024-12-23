@@ -1,7 +1,6 @@
 ﻿@inject IJSRuntime JSRuntime
 @inject StateContainer stateContainer
 @inject IStringLocalizer<Localization.SharedResource> Loc
-@inject HttpClient Http
 
 <div class="navbar p-0 pt-2">
     <div>
@@ -502,7 +501,7 @@
     {
         string checkKey = e.Value?.ToString() ?? "";
         var matchKey = Regex.Match(checkKey, "^[A-Z][A-Za-z0-9_]*$");
-        if (!matchKey.Success || matchKey.Value.Length != checkKey.Length)
+        if ((!matchKey.Success || matchKey.Value.Length != checkKey.Length) && checkKey.Length > 0)
         {
             var oldKey = checkKey.Substring(0, checkKey.Length - 1);
             await JSRuntime.InvokeVoidAsync("setInput", keyName, oldKey);
@@ -2069,9 +2068,10 @@
         }
         return parse();
     }
-    private async Task<string> requestAPI(HttpRequestMessage requestMessage)
-    {
-        var reply = await Http.SendAsync(requestMessage);
-        return await reply.Content.ReadAsStringAsync();
-    }
+    // inject HttpClient Http
+    // private async Task<string> requestAPI(HttpRequestMessage requestMessage)
+    // {
+    //     var reply = await Http.SendAsync(requestMessage);
+    //     return await reply.Content.ReadAsStringAsync();
+    // }
 }
