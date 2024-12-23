@@ -35,7 +35,10 @@
     </div>
     <div class="navbar p-0">
         <div>
-            <button class="btn btn-menu btn-textp" title="Default LOPA" @onclick=@((e) => addHOT("!"))>!</button>
+            <button class="btn btn-menu btn-textp" title="Human" @onclick=@((e) => addHOT("Human"))>H</button>
+            <button class="btn btn-menu btn-textp" title="Organisational" @onclick=@((e) => addHOT("Organisational"))>O</button>
+            <button class="btn btn-menu btn-textp" title="Technological" @onclick=@((e) => addHOT("Technological"))>T</button>
+            <button class="btn btn-menu btn-textp" title="Default or undefined" @onclick=@((e) => addHOT("AI"))>AI</button>
         </div>
         <div class="float-right">
             <button class="btn btn-menu oi oi-briefcase" title="switch sandbox" @onclick=changetypeFMIControl />
@@ -46,7 +49,6 @@
         if (stateContainer.selectedFunction?.metadata is not null)
         {
             <hr class="mt-2 mb-2" />
-            var FunctionType = "";
             foreach (var KeyName in pKeys) //\u00C0-\u02FF\u0370-\u04FF^0-9\u00D7\u00F7\u037E
             {
                 var keyValue = stateContainer.selectedFunction.metadata.Find(x => x[0] == KeyName[0]);
@@ -55,7 +57,18 @@
                     <div class="navbar p-0">
                         <div class="d-flex">
                             <input id=@($"Key_{keyValue[0]}") class="fmi-key" type="text" value=@(keyValue[0].Replace("_"," ")) spellcheck="false" title=@KeyName[1] />
-                            <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue)) spellcheck="false" />
+                            @if (KeyName[0] == "Function_Type")
+                            {
+                                <select class="fmi-text" value="@keyValue[1]" @onchange=@((e) => valueCheckChange(e, keyValue))>
+                                @foreach (var option in pOptions[KeyName[0]])
+                                {
+                                    <option value=@option[2] title=@option[1] hidden=@(option[3]=="hidden")>@option[0]</option>
+                                }
+                                </select>
+                            } else
+                            {
+                                <input class="w-50" type="text" value="@keyValue[1]" disabled="@equationCheck(keyValue[2])" @onchange=@((e) => valueCheckChange(e, keyValue)) spellcheck="false" />
+                            }
                         </div>
                     </div>
                 }
@@ -122,66 +135,22 @@
     //private List<string> pKeys = new List<string> { "PFD", "Psd", "Pso", "Pfd2" };
     private List<string[]> pKeys = new List<string[]>
      {
+         new string[2] { "Function_Type", $"Starting values based on typical variability expectations" },
          new string[2] { "PFD", $"Probability of Failure on Demand" },
          new string[2] { "Psd", $"Probability of Success on Demand" },
          new string[2] { "Pso", $"Probablility of Successful Output" },
          new string[2] { "Pfd2", $"Propagated Probability of Failure on Demand" }
      };
-    // private List<string[]> pKeysCPp = new List<string[]>
-    // {
-    //     new string[2] { "CP_CtRt_Precise", $"Conditional Probability that the Function will be Precise, {System.Environment.NewLine}given that all the required Controls and Resources are Precise" },
-    //     new string[2] { "CP_CtRf_Precise", $"Conditional Probability that the Function will be Precise, {System.Environment.NewLine}given that only the required Controls are Precise, but not the required Resources" },
-    //     new string[2] { "CP_CfRt_Precise", $"Conditional Probability that the Function will be Precise, {System.Environment.NewLine}given that only the required Resources are Precise, but not the required Controls" },
-    //     new string[2] { "CP_CfRf_Precise", $"Conditional Probability that the Function will be Precise, {System.Environment.NewLine}given that neither the required Controls nor the required Resources are Precise" }
-    // };
-    // private Dictionary<string, List<string[]>> pOptions = new Dictionary<string, List<string[]>>()
-    // {
-    //     {"Function_Type", new List<string[]> {
-    //         new string[4] { "", "Default or undefined", "", "" },
-    //         new string[4] { "Human", "Sources of variability are very many, large amplitude, high likelihood but also responsive", "Human", "" },
-    //         new string[4] { "Organisational", "Sources of variability are many, cultural, large applitude, but low likelihood", "Organisational", "" },
-    //         new string[4] { "Technological", "Sources of variability are few, well known and low likelihood", "Technological", "" },
-    //         new string[4] { "AI", "Sources of variability can be unpredictable but usually low likelihood", "AI", "" }
-    //     }},
-    //     {"Effectiveness|", new List<string[]> {
-    //         new string[4] { "Default", "0.99", "0.99", "" }
-    //     }},
-    //     {"Effectiveness|Human", new List<string[]> {
-    //         new string[4] { "Strategic", "0.999 to 0.9999", "0.999", "" },
-    //         new string[4] { "Tactical", "0.99 to 0.999", "0.99", "" },
-    //         new string[4] { "Opportunistic", "0.9 to 0.99", "0.9", "" },
-    //         new string[4] { "Scrambled", "< 0.9", "0.7", "" }
-    //     }},
-    //     {"Effectiveness|Organisational", new List<string[]> {
-    //         new string[4] { "Good", "0.999 to 0.9999", "0.999", "" },
-    //         new string[4] { "Poor", "0.99 to 0.999", "0.99", "" }
-    //     }},
-    //     {"Effectiveness|Technological", new List<string[]> {
-    //         new string[4] { "Default", "0.99999 to 0.9999999", "0.99999", "" }
-    //     }},
-    //     {"Effectiveness|AI", new List<string[]> {
-    //         new string[4] { "Default", "0.9999 to 0.99999", "0.9999", "" }
-    //     }},
-    //     {"Tolerability|", new List<string[]> {
-    //         new string[4] { "Default", "0.75", "0.75", "" }
-    //     }},
-    //     {"Tolerability|Human", new List<string[]> {
-    //         new string[4] { "Strategic", "0.8 to 0.9", "0.8", "" },
-    //         new string[4] { "Tactical", "0.75 to 0.9", "0.75", "" },
-    //         new string[4] { "Opportunistic", "0.7 to 0.8", "0.7", "" },
-    //         new string[4] { "Scrambled", "0.5", "0.5", "" }
-    //     }},
-    //     {"Tolerability|Organisational", new List<string[]> {
-    //         new string[4] { "Good", "0.8 to 0.9", "0.8", "" },
-    //         new string[4] { "Poor", "0.7 to 0.8", "0.7", "" }
-    //     }},
-    //     {"Tolerability|Technological", new List<string[]> {
-    //         new string[4] { "Default", "0.99 to 0.999", "0.99", "" }
-    //     }},
-    //     {"Tolerability|AI", new List<string[]> {
-    //         new string[4] { "Default", "0.9 to 0.99", "0.9", "" }
-    //     }}
-    // };
+     private Dictionary<string, List<string[]>> pOptions = new Dictionary<string, List<string[]>>()
+     {
+         {"Function_Type", new List<string[]> {
+            new string[4] { "", "Default or undefined", "", "" },
+            new string[4] { "Human", "Sources of variability are very many, large amplitude, high likelihood but also responsive", "Human", "" },
+            new string[4] { "Organisational", "Sources of variability are many, cultural, large applitude, but low likelihood", "Organisational", "" },
+            new string[4] { "Technological", "Sources of variability are few, well known and low likelihood", "Technological", "" },
+            new string[4] { "AI", "Sources of variability can be unpredictable but usually low likelihood", "AI", "" }
+        }},
+    };
     private void changetypeFMIControl()
     {
         stateContainer.showKeysSetting = typeof(FMIControl);
@@ -230,18 +199,38 @@
         var isEntry = (function.fmiType == "Entry");
         if (getMeta is not null)
         {
-            //addPKeys("Function_Type", HOT);
+            addPKeys("Function_Type", HOT);
             switch (HOT)
             {
-                case "!":
+                case "":
                     {
-                        addPKeys("PFD", (isBG && !isEntry) ? "0.01" : "0", "", "");
-                        addPKeys("Psd", "", "true", "1-PFD");
-                        addPKeys("Pso", "", "true", isBG ? "1*Psd" : "Aprd_Pso*Psd");
-                        addPKeys("Pfd2", "", "true", "1-Pso");
+                        addPKeys("PFD", "0", "", "");
+                        break;
+                    }
+                case "Human":
+                    {
+                        addPKeys("PFD", "0.01", "", "");
+                        break;
+                    }
+                case "Organisational":
+                    {
+                        addPKeys("PFD", "0.003", "", "");
+                        break;
+                    }
+                case "Technological":
+                    {
+                        addPKeys("PFD", "0.0001", "", "");
+                        break;
+                    }
+                case "AI":
+                    {
+                        addPKeys("PFD", "0.001", "", "");
                         break;
                     }
             }
+            addPKeys("Psd", "", "true", "1-PFD");
+            addPKeys("Pso", "", "true", isBG ? "1*Psd" : "Aprd_Pso*Psd");
+            addPKeys("Pfd2", "", "true", "1-Pso");
             stateContainer.updateMetadata(function);
         }
         void addPKeys(string newKey, string value, string hasEq = "", string eq = "")
