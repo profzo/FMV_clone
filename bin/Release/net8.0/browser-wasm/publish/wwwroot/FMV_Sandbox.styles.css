@@ -289,6 +289,120 @@
         color: #fff;
         background-color: dimgrey;
     }
+/* /Shared/FMIControl_LOPA.razor.rz.scp.css */
+.text-FMI[b-i7qbex7on0] {
+    font-size: smaller;
+    color: dimgrey
+}
+.btn-FMI[b-i7qbex7on0] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.375rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-height: 2rem;
+}
+    .btn-FMI:hover[b-i7qbex7on0] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+    .btn-FMI:active[b-i7qbex7on0] {
+        color: #fff;
+        background-color: dimgrey;
+    }
+.btn-FMIs[b-i7qbex7on0] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.375rem;
+}
+.btn-FMIp[b-i7qbex7on0] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    padding-left: 0.5rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-height: 2rem;
+}
+    .btn-FMIp:hover[b-i7qbex7on0] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+    .btn-FMIp:active[b-i7qbex7on0] {
+        color: #fff;
+        background-color: dimgrey;
+    }
+.fmi-key[b-i7qbex7on0] {
+    text-align: left;
+    border-color: dimgrey;
+    width: 50%;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-size: smaller;
+    font-weight: 600;
+}
+    .fmi-key[b-i7qbex7on0]::placeholder {
+        color: #A1A3A4;
+    }
+    .fmi-key:focus[b-i7qbex7on0] {
+        background-color: rgb(255, 216, 0, 0.5);
+    }
+.fmi-text[b-i7qbex7on0] {
+    width: 50%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.fmi-equation[b-i7qbex7on0] {
+    height: 3rem;
+    width: 100%;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.fmi-cycle[b-i7qbex7on0] {
+    height: 2rem;
+    text-align: center;
+    border-color: dimgrey;
+    width: 3rem;
+    border: 1pt solid dimgrey;
+    border-radius: .25rem;
+    background-color: #F1F3F4;
+    color: dimgrey;
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.btn-textp[b-i7qbex7on0] {
+    font-family: 'PT Sans Caption', sans-serif;
+    font-size: x-large;
+    font-weight: 800;
+    line-height: 20px;
+}
+.btn-menu[b-i7qbex7on0] {
+    color: dimgrey;
+    background-color: #F1F3F4;
+    border-color: #F1F3F4;
+    min-width: 2.8rem;
+    max-width: 2.8rem;
+    min-height: 2rem;
+    max-height: 2rem;
+    top: 0;
+}
+
+    .btn-menu:hover[b-i7qbex7on0] {
+        color: dimgrey;
+        background-color: #F1F3F4;
+        border-color: dimgrey;
+    }
+
+    .btn-menu:active[b-i7qbex7on0] {
+        color: #fff;
+        background-color: dimgrey;
+    }
 /* /Shared/FMIControl_Neuron.razor.rz.scp.css */
 .text-FMI[b-tx0oasyau4] {
     font-size: smaller;
@@ -701,5 +815,146 @@ label[b-wi0agg4d71] {
     white-space: nowrap;
 }
 a[b-wi0agg4d71] {
+    cursor: pointer;
+}
+/* /Shared/Spreadsheet_BBN.razor.rz.scp.css */
+/* Sticky header while scrolling */
+[b-araxo98zr2] thead {
+    position: sticky;
+    top: 0;
+    background-color: rgb(180, 187, 195);
+    z-index: 1;
+}
+    [b-araxo98zr2] thead .show-properties {
+        background-color: rgb(253, 168, 112, 0.75);
+    }
+    [b-araxo98zr2] thead .show-aspects {
+        background-color: rgb(154, 224, 140, 0.75);
+    }
+    [b-araxo98zr2] thead .show-fmiprofile {
+        background-color: rgb(141, 180, 226, 0.75);
+    }
+    [b-araxo98zr2] thead .show-metadata {
+        background-color: rgb(180, 141, 226, 0.75);
+    }
+    [b-araxo98zr2] thead .show-selected {
+        background-color: rgb(255, 216, 0, 0.75);
+    }
+[b-araxo98zr2] tbody {
+    border: thin solid grey;
+}
+/* Assign default width to Function label column */ 
+[b-araxo98zr2] thead .fn-idname {
+    min-width: 15rem;
+}
+[b-araxo98zr2] thead .fn-idnameM {
+    min-width: 10rem;
+}
+/* Stop Function label text from wrapping, and truncate with ellipsis 
+::deep tbody .fn-idname {
+    white-space: normal;
+    overflow: visible;
+    max-width: 0;
+}*/
+[b-araxo98zr2] .col-title-text {
+    font-weight: bold;
+    font-size: smaller;
+}
+[b-araxo98zr2] th {
+    font-weight: normal;
+    border: thin solid grey;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    font-size: initial;
+}
+[b-araxo98zr2] td {
+    border: thin solid grey;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    font-size: smaller;
+}
+/* Stop the last page from collapsing to the number of rows on it */
+[b-araxo98zr2] tr {
+    height: 1.8rem;
+}
+/* Subtle stripe effect 
+::deep tr:nth-child(even) {
+    background: rgb(180, 200, 226, 0.40);
+}*/
+    [b-araxo98zr2] tr:has(.selected-fill) {
+        /*background: rgb(255, 216, 0, 0.5);*/
+        background: var(--selected-fill);
+    }
+    [b-araxo98zr2] tr:has(.entry-fill) {
+        /*background: rgb(42, 155, 0, 0.5);*/
+        background: var(--entry-fill);
+    }
+    [b-araxo98zr2] tr:has(.exit-fill) {
+        /*background: rgb(255, 17, 0, 0.5);*/
+        background: var(--exit-fill);
+    }
+    [b-araxo98zr2] tr:has(.background-fill) {
+        /*background: rgb(126, 157, 188, 0.5);*/
+        background: var(--background-fill);
+    }
+    [b-araxo98zr2] tr:has(.hold-fill) {
+        /*background: rgb(191, 191, 0, 0.5);*/
+        background: var(--hold-fill);
+    }
+/* Magnifying glass */
+[b-araxo98zr2] .search .col-options-button {
+    margin-right: 0.25rem;
+}
+[b-araxo98zr2] .eq-font {
+    font-size: smaller;
+    font-family: 'PT Sans Caption', sans-serif;
+}
+.search-box input[b-araxo98zr2] {
+    border: thin solid grey;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+    .search-box input:focus[b-araxo98zr2] {
+        outline: none;
+    }
+label[b-araxo98zr2] {
+    gap: 0.5rem;
+    border: 1px solid #F1F3F4;
+    padding: 0 0.75rem;
+    margin-left: 0.5rem;
+    margin-bottom: 0;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0,0,0,0.04);
+    cursor: pointer;
+}
+    label:hover[b-araxo98zr2] {
+        border: 1px solid dimgrey;
+    }
+.show-properties[b-araxo98zr2] {
+    background: rgb(253, 168, 112, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+.show-aspects[b-araxo98zr2] {
+    background: rgb(154, 224, 140, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+.show-fmiprofile[b-araxo98zr2] {
+    background: rgb(141, 180, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+.show-metadata[b-araxo98zr2] {
+    background: rgb(180, 141, 226, 0.75);
+    font-size: smaller;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+a[b-araxo98zr2] {
     cursor: pointer;
 }
