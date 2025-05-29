@@ -1010,9 +1010,9 @@
                         }
                         //=======================================
                         //This is an option to run custom code on a Function. The code is written in the Function.cs component. An example is 'returnTrue'
-                        if (md3Key[3].StartsWith("Execute("))
+                        if (md3Key[3].StartsWith("execute("))
                         {
-                            var codeName = md3Key[3].Replace("Execute(", "").Replace(")", "");
+                            var codeName = md3Key[3].Replace("execute(", "").Replace(")", "");
                             var method = iBG.GetType().GetMethod(codeName);
                             if (method is not null)
                             {
