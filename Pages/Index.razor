@@ -1,4 +1,5 @@
 ﻿@page "/"
+@inject NavigationManager NavManager
 @inherits LayoutComponentBase
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService localStorage
@@ -142,7 +143,8 @@
     protected Spreadsheet? spreadsheet;
     private static Func<string, string, Task>? UpdateFileContent;
 
-    //protected IEnumerable<Claim> _claims = Enumerable.Empty<Claim>(); //private string[] returnClaims = { "idp", "name", "oid" };
+    protected IEnumerable<Claim> _claims = Enumerable.Empty<Claim>(); 
+    private string[] returnClaims = { "jobTitle" };
 
     private string ReturnTitle()
     {
@@ -183,7 +185,7 @@
                 stateContainer.selectedFn = "-1";
                 await Restore();
             }
-            //await GetClaimsPrincipalData(); //
+            await GetClaimsPrincipalData(); //
         }
         else
         {
@@ -198,20 +200,29 @@
             }
         }
     }
-    //private async Task GetClaimsPrincipalData()
-    //{
-    // Gets an AuthenticationState that describes the current user.
-    //@inject AuthenticationStateProvider AuthStateProvider
-    //var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-    //var user = authState.User;
-    // Checks if the user has been authenticated.
-    //if (user.Identity is not null && user.Identity.IsAuthenticated)
-    //{
-    //    Console.WriteLine($"{user.Identity.Name} is authenticated.");
-    // The claims mentioned in returnClaims variable are selected only.
-    //_claims = user.Claims; //.Where(x => returnClaims.Contains(x.Type));
-    //}
-    //}
+    private async Task GetClaimsPrincipalData()
+    {
+        // Gets an AuthenticationState that describes the current user.
+        @inject AuthenticationStateProvider AuthStateProvider
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        // Checks if the user has been authenticated.
+        if (user.Identity is not null && user.Identity.IsAuthenticated)
+        {
+            //Console.WriteLine($"{user.Identity.Name} is authenticated.");
+            // The claims mentioned in returnClaims variable are selected only.
+            _claims = user.Claims.Where(x => returnClaims.Contains(x.Type));
+            foreach (var claim in _claims)
+            {
+                //Console.WriteLine($"{claim.Type}: {claim.Value}");
+                if (claim.Value.Contains("Sandbox_User"))
+                {
+                    return;
+                }
+            }
+            NavManager.NavigateToLogout("./authentication/logout", Uri.EscapeDataString(NavManager.Uri));
+        }
+    }
 
     [JSInvokable]  //gets called by js if opened with file content
     public static async Task FileContent(string content, string name)
