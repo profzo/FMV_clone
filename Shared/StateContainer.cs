@@ -27,6 +27,9 @@ namespace FMV_Sandbox.Shared
         public Dictionary<string, string> metaDataKeys = new Dictionary<string, string>();
         public bool metaIsDirty = false;
         public string fnClass { get; set; } = "fn-hover";
+        public List<string[]> dataRows { get; set; } = new List<string[]>();
+        public Dictionary<string, string> dataKeys { get; set; } = new Dictionary<string, string>();
+        private Random rnd = new Random();
         public string selectedFn
         {
             get
@@ -516,6 +519,370 @@ namespace FMV_Sandbox.Shared
                 }
             }
             metadataDS.Tables["Metadata"]!.Rows.Add(row);
+        }
+        public string eval(string str, Dictionary<string, string[]> variables)
+        {
+            int pos = -1;
+            char ch;
+            void nextChar()
+            {
+                ch = (++pos < str.Length) ? str[pos] : '`';
+            }
+            bool eat(char charToEat)
+            {
+                while (char.IsWhiteSpace(ch)) nextChar();
+                if (ch == charToEat)
+                {
+                    nextChar();
+                    return true;
+                }
+                return false;
+            }
+            string parse()
+            {
+                nextChar();
+                string x = parseExpression();
+                //Console.WriteLine($"str: {str}; Length: {str.Length}; pos: {pos}");
+                //Console.WriteLine($"x: {x}");
+                if (pos < str.Length)
+                {
+                    return "NaN";
+                }
+                return x;
+            }
+            // Grammar:
+            // expression = term | expression `+` term | expression `-` term
+            // term = factor | term `*` factor | term `/` factor
+            // factor = `+` factor | `-` factor | `(` expression `)`
+            //
+            string parseExpression()
+            {
+                string x = parseTerm();
+                for (; ; )
+                {
+                    if (eat('+'))
+                    {
+                        x = (double.Parse(x, CultureInfo.InvariantCulture) + double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // addition
+                    }
+                    else if (eat('-'))
+                    {
+                        x = (double.Parse(x, CultureInfo.InvariantCulture) - double.Parse(parseTerm(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // subtraction
+                    }
+                    else if (eat('?'))
+                    { // conditionals. Grammer: if ? then : else | [if?then:else]
+                        if (double.Parse(x, CultureInfo.InvariantCulture) > 0)
+                        {
+                            str = str.Substring(pos, str.IndexOf(':') - pos);
+                        }
+                        else
+                        {
+                            str = str.Substring(str.IndexOf(':') + 1);
+                        }
+                        pos = -1;
+                        nextChar();
+                        if (eat('"'))
+                        {
+                            int startPos = pos;
+                            while (ch != '"' && pos < str.Length) nextChar();
+                            string subText = str.Substring(startPos, pos - startPos);
+                            pos = str.Length;
+                            return subText;
+                        }
+                        return parseExpression();
+                    }
+                    else if (eat('&'))
+                    { // boolean AND
+                        eat('&');
+                        bool tA = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
+                        x = double.Parse(x, CultureInfo.InvariantCulture) > 0 && tA ? "1" : "0";
+                        //return x;
+                    }
+                    else if (eat('|'))
+                    { // boolean OR
+                        eat('|');
+                        bool tO = double.Parse(parseTerm(), CultureInfo.InvariantCulture) > 0;
+                        x = double.Parse(x, CultureInfo.InvariantCulture) > 0 || tO ? "1" : "0";
+                        //return x;
+                    }
+                    else return x;
+                }
+            }
+            string parseTerm()
+            {
+                string x = parseFactor();
+                for (; ; )
+                {
+                    if (eat('*'))
+                    {
+                        x = (double.Parse(x, CultureInfo.InvariantCulture) * double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // multiplication
+                    }
+                    else if (eat('/'))
+                    {
+                        x = (double.Parse(x, CultureInfo.InvariantCulture) / double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // division
+                    }
+                    else return x;
+                }
+            }
+            string parseFactor()
+            {
+                if (eat('+')) return parseFactor(); // unary plus
+                if (eat('-')) return '-' + parseFactor(); // unary minus
+                if (eat('!')) return double.Parse(parseFactor(), CultureInfo.InvariantCulture) > 0 ? "0" : "1"; // unary NOT
+                string x;
+                int startPos = pos;
+                if (eat('"'))
+                {
+                    startPos = pos;
+                    while (ch != '"' && pos < str.Length) nextChar();
+                    string subText = str.Substring(startPos, pos - startPos);
+                    x = subText;
+                    eat('"');
+                }
+                else if (eat('('))
+                { // parentheses
+                    x = parseExpression();
+                    eat(')');
+                }
+                else if (eat('π'))
+                {
+                    x = Math.PI.ToString(CultureInfo.InvariantCulture); //Pi
+                }
+                else if ((ch >= '0' && ch <= '9') || ch == '.')
+                { // numbers
+                    while ((ch >= '0' && ch <= '9') || ch == '.') nextChar();
+                    x = str.Substring(startPos, pos - startPos);
+                }
+                else if (ch >= 'a' && ch <= 'z')
+                { // functions (must start with lowercase letter)
+                    while ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_') nextChar();
+                    string func = str.Substring(startPos, pos - startPos);
+                    if (func == "lookup")
+                    {
+                        if (dataRows.Count <= 0) return "NaN";
+                        if (!eat('(')) return "NaN";
+                        int row = int.Parse(parseExpression());
+                        //Console.WriteLine($" - row: {row}");
+                        if (!eat(',')) return "NaN";
+                        int col = int.Parse(parseExpression());
+                        //Console.WriteLine($" - col: {col}");
+                        if (!eat(')')) return "NaN";
+                        if (row >= dataRows.Count) return "NaN";
+                        if (col >= dataRows[row].Length) return "NaN";
+                        x = dataRows[row][col];
+                    }
+                    else if (func == "xref")
+                    {
+                        if (dataKeys.Count <= 0) return "NaN";
+                        if (!eat('(')) return "NaN";
+                        string key = parseExpression();
+                        if (!eat(',')) return "NaN";
+                        string value = parseExpression();
+                        if (!eat(')')) return "NaN";
+                        key = $"{key},{value}";
+                        if (!dataKeys.ContainsKey(key)) return "NaN";
+                        x = dataKeys[key];
+                    }
+                    else if (func.StartsWith("rnorm"))
+                    {
+                        if (!eat('(')) return "NaN";
+                        double mu = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(',')) return "NaN";
+                        double sigma = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(')')) return "NaN";
+                        var epsilon = Double.MinValue;
+                        var u = rnd.NextDouble();
+                        while (u <= epsilon)
+                        {
+                            u = rnd.NextDouble();
+                        }
+                        var v = rnd.NextDouble();
+                        var rnorm = sigma * (Math.Sqrt(-2.0 * Math.Log(u)) * Math.Sin(2.0 * Math.PI * v)) + mu;
+                        if (func == "rnormi")
+                        {
+                            x = Convert.ToInt32(rnorm).ToString(CultureInfo.InvariantCulture);
+                        }
+                        else
+                        {
+                            x = rnorm.ToString(CultureInfo.InvariantCulture);
+                        }
+                    }
+                    else if (func == "rnd")
+                    {
+                        if (!eat('(')) return "NaN";
+                        double rangeFrom = 0.0;
+                        double rangeTo = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (eat(','))
+                        {
+                            rangeFrom = rangeTo;
+                            rangeTo = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        }
+                        if (!eat(')')) return "NaN";
+                        var epsilon = Double.MinValue;
+                        var u = rnd.NextDouble();
+                        while (u <= epsilon)
+                        {
+                            u = rnd.NextDouble();
+                        }
+                        if (double.IsNaN(rangeFrom) || double.IsNaN(rangeTo))
+                        {
+                            x = u.ToString(CultureInfo.InvariantCulture);
+                        }
+                        else
+                        {
+                            x = (u * (rangeTo - rangeFrom) + rangeFrom).ToString(CultureInfo.InvariantCulture);
+                        }
+                    }
+                    else if (func == "rndi")
+                    {
+                        if (!eat('(')) return "NaN";
+                        int rangeFrom = 0;
+                        int rangeTo = 2;
+                        string exp = parseExpression();
+                        int.TryParse(exp == "NaN" ? "2" : exp, CultureInfo.InvariantCulture, out rangeTo);
+                        if (eat(','))
+                        {
+                            rangeFrom = 0;
+                            int.TryParse(exp == "NaN" ? "0" : exp, CultureInfo.InvariantCulture, out rangeFrom);
+                            rangeTo = 2;
+                            exp = parseExpression();
+                            int.TryParse(exp == "NaN" ? "2" : exp, CultureInfo.InvariantCulture, out rangeTo);
+                        }
+                        if (!eat(')')) return "NaN";
+                        x = rnd.Next(rangeFrom, rangeTo).ToString(CultureInfo.InvariantCulture);
+                    }
+                    else if (func == "min")
+                    {
+                        if (!eat('(')) return "NaN";
+                        double a = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(',')) return "NaN";
+                        double b = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(')')) return "NaN";
+                        x = Math.Min(a, b).ToString(CultureInfo.InvariantCulture);
+                    }
+                    else if (func == "max")
+                    {
+                        if (!eat('(')) return "NaN";
+                        double a = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(',')) return "NaN";
+                        double b = double.Parse(parseExpression(), CultureInfo.InvariantCulture);
+                        if (!eat(')')) return "NaN";
+                        x = Math.Max(a, b).ToString(CultureInfo.InvariantCulture);
+                    }
+                    else if (func == "api")
+                    {
+                        return "NaN"; //api function should be handled at the higher evaluate() level
+                    }
+                    else if (func == "round")
+                    {
+                        if (!eat('(')) return "NaN";
+                        x = parseExpression();
+                        if (!eat(','))
+                        {
+                            x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        }
+                        else
+                        {
+                            double f = Math.Pow(10, double.Parse(parseExpression(), CultureInfo.InvariantCulture));
+                            x = (Math.Round(double.Parse(x, CultureInfo.InvariantCulture) * f) / f).ToString(CultureInfo.InvariantCulture);
+                        }
+                        if (!eat(')')) return "NaN";
+                    }
+                    else
+                    {
+                        x = parseFactor();
+                        if (func == "sqrt") x = Math.Sqrt(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "sin") x = Math.Sin(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "cos") x = Math.Cos(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "tan") x = Math.Tan(double.Parse(x, CultureInfo.InvariantCulture) * Math.PI / 180).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "abs") x = Math.Abs(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "exp") x = Math.Exp(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "log") x = Math.Log(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        //else if (func == "round") x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "ceiling") x = Math.Ceiling(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "floor") x = Math.Floor(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+                        else if (func == "int") x = x.Split(".")[0]; // int.Parse(x, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+                        else x = func;
+                    }
+                }
+                else if (ch >= 'A' && ch <= 'Z')
+                { // variables - must start with Capital Letter
+                    while ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_') nextChar();
+                    string variable = str.Substring(startPos, pos - startPos);
+                    x = variables.ContainsKey(variable) ? variables[variable][0] : "0";
+                    if (string.IsNullOrEmpty(x)) x = "0";
+                }
+                else
+                {
+                    return "NaN";
+                }
+                if (eat('^')) x = Math.Pow(double.Parse(x, CultureInfo.InvariantCulture), double.Parse(parseFactor(), CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture); // exponentiation
+                else if (eat('π')) x = (double.Parse(x, CultureInfo.InvariantCulture) * Math.PI).ToString(CultureInfo.InvariantCulture); // if Pi follows a number directly
+                else if (eat('='))
+                { // comparison operations
+                    eat('=');
+                    double isNumberE;
+                    if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberE))
+                    {
+                        x = isNumberE == double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    }
+                    else
+                    {
+                        x = x == parseFactor() ? "1" : "0";
+                    }
+                }
+                else if (eat('<'))
+                {
+                    double isNumberL;
+                    if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberL))
+                    {
+                        if (eat('=')) x = isNumberL <= double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                        else if (eat('>')) x = isNumberL != double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                        else x = isNumberL < double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    }
+                    else
+                    {
+                        int compareL = x.CompareTo(parseFactor());
+                        if (eat('=')) x = compareL <= 0 ? "1" : "0";
+                        else if (eat('>')) x = compareL != 0 ? "1" : "0";
+                        else x = compareL < 0 ? "1" : "0";
+                    }
+                }
+                else if (eat('>'))
+                {
+                    double isNumberG;
+                    if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberG))
+                    {
+                        if (eat('<'))
+                        {
+                            bool tX = double.Parse(parseFactor(), CultureInfo.InvariantCulture) > 0;
+                            x = (isNumberG > 0 || tX) && !(isNumberG > 0 && tX) ? "1" : "0";
+                        }
+                        else if (eat('=')) x = isNumberG >= double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                        else x = isNumberG > double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    }
+                    else
+                    {
+                        int compareG = x.CompareTo(parseFactor());
+                        if (eat('=')) x = compareG >= 0 ? "1" : "0";
+                        else x = compareG > 0 ? "1" : "0";
+                    }
+                }
+                else if (eat('!') && eat('='))
+                {
+                    double isNumberN;
+                    if (double.TryParse(x, CultureInfo.InvariantCulture, out isNumberN))
+                    {
+                        x = isNumberN != double.Parse(parseFactor(), CultureInfo.InvariantCulture) ? "1" : "0";
+                    }
+                    else
+                    {
+                        int compareN = x.CompareTo(parseFactor());
+                        x = compareN != 0 ? "1" : "0";
+                    }
+                }
+                return x == null ? "NaN" : x;
+            }
+            return parse();
         }
     }
 }

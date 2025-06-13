@@ -118,6 +118,7 @@
     public EventCallback refreshParent { get; set; }
 
     private List<Coupling> activeAspectsArray = new List<Coupling>();
+    private List<Coupling> toActivateAspectsArray = new List<Coupling>();
     private List<string> trackExitFunctions = new List<string>();
     private List<string[]> dataRows = new List<string[]>();
     private Dictionary<string, string> dataKeys = new Dictionary<string, string>();
@@ -980,6 +981,7 @@
         var check1 = 0;
         var fmiError = false;
         trackHighlights = 0;
+        toActivateAspectsArray = new List<Coupling>();
         foreach (var pCoupling in stateContainer.couplingList) //.FindAll(x => x.activated == true))
         {
             pCoupling.activated = false;
@@ -1250,9 +1252,9 @@
                             }
                             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG2.IDNr && x.outputFn != x.toFn && (activateAll2 || activateOnly.Contains(x.label))))
                             { //This activates the Outputs of the current Function
-                                if (!activeAspectsArray.Contains(coupling))
+                                if (!toActivateAspectsArray.Contains(coupling))
                                 {
-                                    activeAspectsArray.Add(coupling);
+                                    toActivateAspectsArray.Add(coupling);
                                 }
                             }
                         }
@@ -1271,7 +1273,6 @@
                     }
                 }
             }
-            //foreach (var coupling in activeAspectsArray)
             returnString = stateContainer.cycleFMI.ToString();
             if (stepTOTAL == null)
             {
@@ -1289,6 +1290,7 @@
                 returnString = "End";
             }
         }
+        activeAspectsArray.AddRange(toActivateAspectsArray);
         if (trackHighlights == 0)
         {
             stateContainer.fmiMessage += "No functions were activated during this cycle.\n";
@@ -1326,9 +1328,9 @@
             {
                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && (activateAll || fnMD![1].Contains(x.label))))
                 {
-                    if (!activeAspectsArray.Contains(coupling))
+                    if (!toActivateAspectsArray.Contains(coupling))
                     {
-                        activeAspectsArray.Add(coupling);
+                        toActivateAspectsArray.Add(coupling);
                     }
                 }
             }

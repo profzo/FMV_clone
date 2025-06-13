@@ -94,8 +94,8 @@
     private List<Coupling> activeAspectsArray = new List<Coupling>();
     private List<Coupling> toActivateAspectsArray = new List<Coupling>();
     private List<string> trackExitFunctions = new List<string>();
-    private List<string[]> dataRows = new List<string[]>();
-    private Dictionary<string, string> dataKeys = new Dictionary<string, string>();
+    //private List<string[]> dataRows = new List<string[]>();
+    //private Dictionary<string, string> dataKeys = new Dictionary<string, string>();
     private int? stepTOTAL = null;
     private bool isPlaying = false;
     private Random rnd = new Random();
@@ -152,8 +152,8 @@
     {
         var buffer = new byte[e.File.Size];
         await e.File.OpenReadStream(1050000).ReadAsync(buffer);
-        dataRows = new List<string[]>();
-        dataKeys = new Dictionary<string, string>();
+        stateContainer.dataRows = new List<string[]>();
+        stateContainer.dataKeys = new Dictionary<string, string>();
         int i = 0;
         int j = 0;
         using (StringReader sr = new StringReader(Encoding.UTF8.GetString(buffer)))
@@ -161,12 +161,12 @@
             string? line = null;
             while ((line = sr.ReadLine()) is not null)
             {
-                dataRows.Add(line.Split(","));
+                stateContainer.dataRows.Add(line.Split(","));
                 //previous for the lookup function, next loop for the xref function
-                var colsN = dataRows[i].Length;
+                var colsN = stateContainer.dataRows[i].Length;
                 for (j = 0; j < colsN; j++)
                 {
-                    dataKeys[$"{dataRows[i][0]},{dataRows[0][j]}"] = dataRows[i][j];
+                    stateContainer.dataKeys[$"{stateContainer.dataRows[i][0]},{stateContainer.dataRows[0][j]}"] = stateContainer.dataRows[i][j];
                     //Console.WriteLine($"{dataRows[i][0]},{dataRows[0][j]} = {dataKeys[dataRows[i][0] + "," + dataRows[0][j]]}");
                 }
                 i++;
@@ -1060,7 +1060,7 @@
                         //=======================================
                         else
                         {
-                            md3Key[1] = eval(md3Key[3], iBG.getVariables());
+                            md3Key[1] = stateContainer.eval(md3Key[3], iBG.getVariables());
                         }
                     }
                     iBG.newVariable(md3Key[0], new string[] { md3Key[1], md3Key[1] });
@@ -1478,7 +1478,7 @@
                 string func = str.Substring(startPos, pos - startPos);
                 if (func == "lookup")
                 {
-                    if (dataRows.Count <= 0) return "NaN";
+                    if (stateContainer.dataRows.Count <= 0) return "NaN";
                     if (!eat('(')) return "NaN";
                     int row = int.Parse(parseExpression());
                     //Console.WriteLine($" - row: {row}");
@@ -1486,21 +1486,21 @@
                     int col = int.Parse(parseExpression());
                     //Console.WriteLine($" - col: {col}");
                     if (!eat(')')) return "NaN";
-                    if (row >= dataRows.Count) return "NaN";
-                    if (col >= dataRows[row].Length) return "NaN";
-                    x = dataRows[row][col];
+                    if (row >= stateContainer.dataRows.Count) return "NaN";
+                    if (col >= stateContainer.dataRows[row].Length) return "NaN";
+                    x = stateContainer.dataRows[row][col];
                 }
                 else if (func == "xref")
                 {
-                    if (dataKeys.Count <= 0) return "NaN";
+                    if (stateContainer.dataKeys.Count <= 0) return "NaN";
                     if (!eat('(')) return "NaN";
                     string key = parseExpression();
                     if (!eat(',')) return "NaN";
                     string value = parseExpression();
                     if (!eat(')')) return "NaN";
                     key = $"{key},{value}";
-                    if (!dataKeys.ContainsKey(key)) return "NaN";
-                    x = dataKeys[key];
+                    if (!stateContainer.dataKeys.ContainsKey(key)) return "NaN";
+                    x = stateContainer.dataKeys[key];
                 }
                 else if (func.StartsWith("rnorm"))
                 {
@@ -1599,7 +1599,8 @@
                     if (!eat(','))
                     {
                         x = Math.Round(double.Parse(x, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
-                    } else
+                    }
+                    else
                     {
                         double f = Math.Pow(10, double.Parse(parseExpression(), CultureInfo.InvariantCulture));
                         x = (Math.Round(double.Parse(x, CultureInfo.InvariantCulture) * f) / f).ToString(CultureInfo.InvariantCulture);
