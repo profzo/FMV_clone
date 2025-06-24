@@ -453,9 +453,11 @@ namespace FMV_Sandbox.Shared
                 {
                     metadata.Find(x => x[0] == "Activate")[1] = "0";
                 }
-                //if there is a new arrival, add to the end of the array
+                //if there is a new arrival, check the array capacity,
+                //if available space, add the new arrival to the end of the array, else add to queue
                 if (_variables["Patient_New"][0] == "1")
                 {
+                    //if (valueArray.Count >= )
                     valueArray.Add("0");
                 }
                 //
