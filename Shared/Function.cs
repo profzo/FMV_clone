@@ -408,5 +408,62 @@ namespace FMV_Sandbox.Shared
             //Console.WriteLine($"P: {P_I} * {P_P} * {P_T} * {P_fn} ({P_R} , {P_C})");
             return (P_I * P_P * P_T * P_fn).ToString("0.##", CultureInfo.InvariantCulture);
         }
+        public string array(string[] content)
+        {
+            var contentArray = content.ToArray();
+            var contentString = string.Join(",", content);
+
+            Console.WriteLine($"C:{contentString}");
+
+            List<string> valueArray = new List<string>();
+            valueArray = _variables[content[0]][0].Split(",").ToList();
+            valueArray.Add("NEW");
+            valueArray.Insert(0,"New2");
+
+            return $"test:{string.Join(",", valueArray)}";
+        }
+        public string addPatient(string[] content)
+        {
+            //set up the content list of comma delimited values as an array
+            var returnString = _variables[content[0]][0];
+            List<string> valueArray = new List<string>();
+            if (_variables[content[0]][0].Length > 0) 
+            {
+                valueArray = _variables[content[0]][0].Split(",").ToList(); 
+            }
+
+            if (content[0]=="Patients_Array")
+            {
+                //increment all values in the array by 1
+                for (int i = 0; i < valueArray.Count; i++)
+                {
+                    if (valueArray[i].Length > 0)
+                    {
+                        valueArray[i] = (int.Parse(valueArray[i]) + 1).ToString();
+                    }
+                }
+                //if the first (oldest) value in the array reaches the Process Time, then remove it from the array
+                //and Activate the Function's output (else do not Activate the output)
+                if (valueArray[0] == _variables["Process_Time"][0])
+                {
+                    valueArray.Remove(valueArray[0]);
+                    metadata.Find(x => x[0]== "Activate")[1] = "1";
+                }
+                else
+                {
+                    metadata.Find(x => x[0] == "Activate")[1] = "0";
+                }
+                //if there is a new arrival, add to the end of the array
+                if (_variables["Patient_New"][0] == "1")
+                {
+                    valueArray.Add("0");
+                }
+                //
+
+                returnString = string.Join(",", valueArray);
+            }
+
+            return returnString;
+        }
     }
 }
