@@ -5,6 +5,7 @@ using System.Xml;
 using System.Globalization;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Xml.Linq;
+using System.ComponentModel.Design;
 
 namespace FMV_Sandbox.Shared
 {
@@ -439,9 +440,13 @@ namespace FMV_Sandbox.Shared
                 valueArray = returnString.Split(",", StringSplitOptions.TrimEntries).ToList().ConvertAll(Convert.ToInt32); 
             }
             List<int> queueArray = new List<int>();
-            if (metadata.Find(x => x[0] == "Queue_Array")![1].Length > 0) 
-            { 
-                queueArray = metadata.Find(x => x[0] == "Queue_Array")![1].Split(",", StringSplitOptions.TrimEntries).ToList().ConvertAll(Convert.ToInt32);
+            var fnMDQ = metadata.Find(x => x[0] == "Queue_Array");
+            if (fnMDQ is not null)
+            {
+                if (fnMDQ[1].Length > 0) 
+                { 
+                    queueArray = metadata.Find(x => x[0] == "Queue_Array")![1].Split(",", StringSplitOptions.TrimEntries).ToList().ConvertAll(Convert.ToInt32);
+                }
             }
 
             //increment all values in the array by 1
@@ -449,17 +454,20 @@ namespace FMV_Sandbox.Shared
             {
                 valueArray[i] += 1;
             }
-            for (int i = 0; i < queueArray.Count; i++)
+            if (fnMDQ is not null)
             {
-                queueArray[i] += 1;
+                for (int i = 0; i < queueArray.Count; i++)
+                {
+                    queueArray[i] += 1;
+                }
             }
-            //Update tracking Keys if they are available
+            //update tracking Keys if they are available
             if (metadata.Find(x => x[0] == "Process_Max") is not null) { metadata.Find(x => x[0] == "Process_Max")![1] = valueArray.Count == 0 ? "" : valueArray.Max().ToString(); }
             if (metadata.Find(x => x[0] == "Queue_Max") is not null) { metadata.Find(x => x[0] == "Queue_Max")![1] = queueArray.Count == 0 ? "" : queueArray.Max().ToString(); }
 
             //if the first (oldest) value in the array reaches the Process Time, then remove it from the array
             //and Activate the Function's output (else do not Activate the output)
-            if (valueArray.Count > 0)
+            if (valueArray.Count > 0 && _variables["Process_Time"] is not null)
             {
                 if (valueArray[0] >= int.Parse(_variables["Process_Time"][0]))
                 {
@@ -478,23 +486,40 @@ namespace FMV_Sandbox.Shared
                 }
             }
 
-            //if there is a new arrival, add it to the Queue
-            if (metadata.Find(x => x[0] == "New_Arrival")[1] == "1")
-            {
-                queueArray.Add(0);
-            }
 
-            //if the Queue is not empty, check the array capacity,
-            //if available space, add to the end of the array and reduce the queue
-            if (queueArray.Count > 0)
+            if (fnMDQ is not null) //if there is a Queue management
             {
-                if (valueArray.Count < int.Parse(_variables["Capacity"][0]))
+                //if there is a new arrival, add it to the Queue
+                if (metadata.Find(x => x[0] == "New_Arrival") is not null)
                 {
-                    valueArray.Add(0);
-                    queueArray.Remove(queueArray[0]); 
+                    if (metadata.Find(x => x[0] == "New_Arrival")![1] == "1")
+                    {
+                        queueArray.Add(0);
+                    }
+                }
+                //if the Queue is not empty, check the array capacity,
+                //if available space, add to the end of the array and reduce the queue
+                if (queueArray.Count > 0 && _variables["Capacity"] is not null)
+                {
+                    if (valueArray.Count < int.Parse(_variables["Capacity"][0]))
+                    {
+                        valueArray.Add(0);
+                        queueArray.Remove(queueArray[0]);
+                    }
+                }
+                metadata.Find(x => x[0] == "Queue_Array")![1] = string.Join(",", queueArray);
+            }
+            else //if there is not a Queue management, deal directly with the array
+            {
+                //if there is a new arrival, add it to the array
+                if (metadata.Find(x => x[0] == "New_Arrival") is not null)
+                {
+                    if (metadata.Find(x => x[0] == "New_Arrival")![1] == "1")
+                    {
+                        valueArray.Add(0);
+                    }
                 }
             }
-            metadata.Find(x => x[0] == "Queue_Array")![1] = string.Join(",", queueArray);
 
             //Update tracking Keys if they are available
             if (metadata.Find(x => x[0] == "Process_Count") is not null) { metadata.Find(x => x[0] == "Process_Count")![1] = valueArray.Count.ToString(); }
