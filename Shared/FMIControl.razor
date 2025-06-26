@@ -986,6 +986,21 @@
                 activateOnly = fnMD[1];
             }
         }
+        var fnMDv2 = fnBG.metadata.Find(x => x[0] == "Variable");
+        if (fnMDv2 is not null && fnBG.FunctionType != "2")
+        {
+            stateContainer.updateUndo();
+            if (fnMDv2[1] == "1" || fnMDv2[1] == "true")
+            {
+                fnBG.FunctionType = "1";
+                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fnBG.IDNr}]/FunctionType")!.InnerText = "1";
+            }
+            else
+            {
+                fnBG.FunctionType = "0";
+                stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={fnBG.IDNr}]/FunctionType")!.InnerText = "0";
+            }
+        }
         if (canActivate)
         {
             fnBG.wasActive = true;

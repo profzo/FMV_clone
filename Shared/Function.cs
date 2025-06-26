@@ -482,8 +482,6 @@ namespace FMV_Sandbox.Shared
             if (metadata.Find(x => x[0] == "New_Arrival")[1] == "1")
             {
                 queueArray.Add(0);
-                activeI.RemoveAll(x => x=="0|Patient for Resus|45|I");
-                //activeI.RemoveAll(x => );//0|Patient for Resus|45|I
             }
 
             //if the Queue is not empty, check the array capacity,
