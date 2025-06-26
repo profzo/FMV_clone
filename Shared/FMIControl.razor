@@ -806,7 +806,7 @@
                             var fnMDC2 = fnBG2.metadata.Find(x => x[0] == "Consume");
                             if (fnMDC2 is not null)
                             {
-                                var consumeAll = false;
+                                var consumeAll = true;
                                 var consumeOnly = "";
                                 if (fnMDC2[1] == "0" || fnMDC2[1] == "false")
                                 {
@@ -1033,6 +1033,22 @@
             }
             else
             {
+                var holdAll = false;
+                var holdOnly = "";
+                var fnMDH = fnBG.metadata.Find(x => x[0] == "Hold");
+                if (fnMDH is not null)
+                {
+                    holdAll = true;
+                    if (fnMDH[1] == "0" || fnMDH[1] == "false")
+                    {
+                        holdAll = false;
+                    }
+                    if (fnMDH[1] != "1" && fnMDH[1] != "true")
+                    {
+                        holdAll = false;
+                        holdOnly = fnMDH[1];
+                    }
+                }
                 if (fnBG.fmiType != "Exit")
                 {
                     fnBG.fmiHighlight = "entry-fill";
@@ -1043,8 +1059,8 @@
                     trackExitFunctions.Remove(fnBG.IDNr);
                     stateContainer.fmiMessage += $"Exit function <{fnBG.IDName}> has been activated\n";
                 }
-                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG.IDNr && !x.activated))
-                {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle
+                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG.IDNr && !x.activated && !holdAll && !holdOnly.Contains(x.label)))
+                {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle, and not if explicitly on Hold
                     if (stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.fmiType != "Background")
                     {
                         switch (coupling.toType)
@@ -1065,7 +1081,7 @@
                     coupling.fmiHighlight = "";
                 }
                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && x.outputFn != x.toFn && (activateAll || activateOnly.Contains(x.label))))
-                { //This activates the Outputs of the current Function
+                { //This activates the Outputs of the current Function, unless selectively not included in Activate
                     if (!toActivateAspectsArray.Contains(coupling))
                     {
                         toActivateAspectsArray.Add(coupling);
