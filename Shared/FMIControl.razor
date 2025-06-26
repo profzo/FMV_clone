@@ -773,10 +773,11 @@
                         {
                             //if (enableTheLab)
                             evaluate(fnBG2);
-                            if (activateFunction(fnBG2))
-                            {
-                                stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
-                            }
+                            activateFunction(fnBG2);
+                            // if (activateFunction(fnBG2))
+                            // {
+                            //     stateContainer.fmiMessage += $"Entry Function <{fnBG2.IDName}> has been activated\n";
+                            // }
                             foreach (var fnBGb in stateContainer.functionList.FindAll(x => x.fmiType == "Background"))
                             {
                                 evaluate(fnBGb);
@@ -794,15 +795,44 @@
                     }
                     //CYCLE TEST
                 }
-                else //all other Functions that are not Entry and not Background (Exit not excluded)
+                else //all other Functions that are not Entry and not Background (Exit not excluded. In other words, they all have Inputs)
                 {
                     if (fnBG2.isActive())
                     {
                         //if (enableTheLab)
                         evaluate(fnBG2);
+                        if (!activateFunction(fnBG2))
+                        {
+                            var fnMDC2 = fnBG2.metadata.Find(x => x[0] == "Consume");
+                            if (fnMDC2 is not null)
+                            {
+                                var consumeAll = false;
+                                var consumeOnly = "";
+                                if (fnMDC2[1] == "0" || fnMDC2[1] == "false")
+                                {
+                                    consumeAll = false;
+                                    consumeOnly = "";
+                                }
+                                if (fnMDC2[1] != "1" && fnMDC2[1] != "true")
+                                {
+                                    consumeAll = false;
+                                    consumeOnly = fnMDC2[1];
+                                    foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG2.IDNr && !x.activated && x.toType == "I" && (consumeAll || consumeOnly.Contains(x.label))))
+                                    {//This is about forcing an Input to be consumed (but not if also part of repeating cycle?)
+                                        fnBG2.activeI.Remove(coupling.Name);
+                                        activeAspectsArray.Remove(coupling);
+                                        fnBG2.removeVariable($"{coupling.toType}{coupling.outputFn}_");
+                                        coupling.fmiHighlight = "";
+                                    }
+                                }
+                            }
+                        }
+                        /*
                         var canActivate2 = true;
                         var activateAll2 = true;
                         var activateOnly = "";
+                        var consumeAll2 = true;
+                        var consumeOnly = "";
                         var fnMD2 = fnBG2.metadata.Find(x => x[0] == "Activate");
                         if (fnMD2 is not null)
                         {
@@ -814,6 +844,19 @@
                             {
                                 activateAll2 = false;
                                 activateOnly = fnMD2[1];
+                            }
+                        }
+                        var fnMDC2 = fnBG2.metadata.Find(x => x[0] == "Consume");
+                        if (fnMDC2 is not null)
+                        {
+                            if (fnMDC2[1] != "1" && fnMDC2[1] != "true")
+                            {
+                                consumeAll2 = false;
+                                consumeOnly = fnMDC2[1];
+                                if (!canActivate2)
+                                {
+
+                                }
                             }
                         }
                         var fnMDv2 = fnBG2.metadata.Find(x => x[0] == "Variable");
@@ -834,17 +877,15 @@
                         if (canActivate2)
                         {
                             fnBG2.wasActive = true;
+                            trackHighlights += 1;
+                            fnBG2.fmiHighlight = $"{fnBG2.fmiType.ToLower()}-fill";
                             //check group
                             if (fnBG2.fmiType != "Exit")
                             {
-                                fnBG2.fmiHighlight = "entry-fill";
-                                trackHighlights += 1;
                                 stateContainer.fmiMessage += $"Function <{fnBG2.IDName}> has been activated\n";
                             }
                             else
                             {
-                                fnBG2.fmiHighlight = "exit-fill";
-                                trackHighlights += 1;
                                 trackExitFunctions.Remove(fnBG2.IDNr);
                                 stateContainer.fmiMessage += $"Exit function <{fnBG2.IDName}> has been activated\n";
                             }
@@ -881,14 +922,12 @@
                         {
                             fnBG2.fmiHighlight = "hold-fill";
                         }
+                        */
                     }
                     else
                     {
-                        //if (fnBG2.fmiType != "Exit" || trackExitFunctions.Count > 0)
-                        //{
                         //check for group?
                         fnBG2.fmiHighlight = "";
-                        //}
                     }
                 }
             }
@@ -909,7 +948,14 @@
                 returnString = "End";
             }
         }
-        activeAspectsArray.AddRange(toActivateAspectsArray);
+        //activeAspectsArray.AddRange(toActivateAspectsArray);
+        foreach (var item in toActivateAspectsArray)
+        {
+            if (!activeAspectsArray.Contains(item))
+            {
+                activeAspectsArray.Add(item);
+            }
+        }
         if (trackHighlights == 0)
         {
             stateContainer.fmiMessage += "No functions were activated during this cycle.\n"; 
@@ -926,6 +972,7 @@
     {
         var canActivate = true;
         var activateAll = true;
+        var activateOnly = "";
         var fnMD = fnBG.metadata.Find(x => x[0] == "Activate");
         if (fnMD is not null)
         {
@@ -936,6 +983,7 @@
             if (fnMD[1] != "1" && fnMD[1] != "true")
             {
                 activateAll = false;
+                activateOnly = fnMD[1];
             }
         }
         if (canActivate)
@@ -945,6 +993,7 @@
             fnBG.fmiHighlight = $"{fnBG.fmiType.ToLower()}-fill";
             if (fnBG.fmiType == "Entry")
             {
+                stateContainer.fmiMessage += $"Entry Function <{fnBG.IDName}> has been activated\n";
                 foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && (activateAll || fnMD![1].Contains(x.label))))
                 {
                     if (!toActivateAspectsArray.Contains(coupling))
@@ -979,6 +1028,47 @@
                                 nextFn.newVariable($"{coupling.toType}{coupling.outputFn}_{meta[0]}", new string[] { meta[1], meta[1] });
                             }
                         }
+                    }
+                }
+            }
+            else
+            {
+                if (fnBG.fmiType != "Exit")
+                {
+                    fnBG.fmiHighlight = "entry-fill";
+                    stateContainer.fmiMessage += $"Function <{fnBG.IDName}> has been activated\n";
+                }
+                else
+                {
+                    trackExitFunctions.Remove(fnBG.IDNr);
+                    stateContainer.fmiMessage += $"Exit function <{fnBG.IDName}> has been activated\n";
+                }
+                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.toFn == fnBG.IDNr && !x.activated))
+                {//This is about clearing the Aspects that were consumed, but not if also part of repeating cycle
+                    if (stateContainer.functionList.Find(x => x.IDNr == coupling.outputFn)?.fmiType != "Background")
+                    {
+                        switch (coupling.toType)
+                        {
+                            case "I": fnBG.activeI.Remove(coupling.Name); break;
+                            case "P": fnBG.activeP.Remove(coupling.Name); break;
+                            case "R": fnBG.activeR.Remove(coupling.Name); break;
+                            case "C": fnBG.activeC.Remove(coupling.Name); break;
+                            case "T": fnBG.activeT.Remove(coupling.Name); break;
+                        }
+                        activeAspectsArray.Remove(coupling);
+                        //Console.WriteLine("=====================");
+                        //Console.WriteLine($"Coupling: {coupling.Name}, {coupling.toType}{coupling.outputFn}_");
+                        //Console.WriteLine($"Function: {fnBG2.IDNr}, {fnBG2.IDName}");
+                        //Console.WriteLine("=====================");
+                        fnBG.removeVariable($"{coupling.toType}{coupling.outputFn}_");
+                    }
+                    coupling.fmiHighlight = "";
+                }
+                foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnBG.IDNr && x.outputFn != x.toFn && (activateAll || activateOnly.Contains(x.label))))
+                { //This activates the Outputs of the current Function
+                    if (!toActivateAspectsArray.Contains(coupling))
+                    {
+                        toActivateAspectsArray.Add(coupling);
                     }
                 }
             }

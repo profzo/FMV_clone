@@ -410,61 +410,99 @@ namespace FMV_Sandbox.Shared
         }
         public string array(string[] content)
         {
-            var contentArray = content.ToArray();
-            var contentString = string.Join(",", content);
-
-            Console.WriteLine($"C:{contentString}");
-
-            List<string> valueArray = new List<string>();
-            valueArray = _variables[content[0]][0].Split(",").ToList();
-            valueArray.Add("NEW");
-            valueArray.Insert(0,"New2");
-
-            return $"test:{string.Join(",", valueArray)}";
-        }
-        public string addPatient(string[] content)
-        {
-            //set up the content list of comma delimited values as an array
             var returnString = _variables[content[0]][0];
+
+            //set up the content list of comma delimited values as an array
             List<string> valueArray = new List<string>();
-            if (_variables[content[0]][0].Length > 0) 
+            if (returnString.Length > 0) { valueArray = returnString.Split(",").ToList(); }
+
+            //increment all values in the array by 1
+            for (int i = 0; i < valueArray.Count; i++)
             {
-                valueArray = _variables[content[0]][0].Split(",").ToList(); 
+                if (valueArray[i].Length > 0)
+                {
+                    valueArray[i] = (int.Parse(valueArray[i]) + 1).ToString();
+                }
             }
 
-            if (content[0]=="Patients_Array")
+            returnString = string.Join(",", valueArray);
+            return returnString;
+        }
+        public string resource(string[] content)
+        {
+            var returnString = _variables[content[0]][0];
+
+            //set up the content list of comma delimited values as an array
+            List<int> valueArray = new List<int>();
+            if (returnString.Length > 0) 
+            { 
+                valueArray = returnString.Split(",", StringSplitOptions.TrimEntries).ToList().ConvertAll(Convert.ToInt32); 
+            }
+            List<int> queueArray = new List<int>();
+            if (metadata.Find(x => x[0] == "Queue_Array")![1].Length > 0) 
+            { 
+                queueArray = metadata.Find(x => x[0] == "Queue_Array")![1].Split(",", StringSplitOptions.TrimEntries).ToList().ConvertAll(Convert.ToInt32);
+            }
+
+            //increment all values in the array by 1
+            for (int i = 0; i < valueArray.Count; i++)
             {
-                //increment all values in the array by 1
-                for (int i = 0; i < valueArray.Count; i++)
-                {
-                    if (valueArray[i].Length > 0)
-                    {
-                        valueArray[i] = (int.Parse(valueArray[i]) + 1).ToString();
-                    }
-                }
-                //if the first (oldest) value in the array reaches the Process Time, then remove it from the array
-                //and Activate the Function's output (else do not Activate the output)
-                if (valueArray[0] == _variables["Process_Time"][0])
+                valueArray[i] += 1;
+            }
+            for (int i = 0; i < queueArray.Count; i++)
+            {
+                queueArray[i] += 1;
+            }
+            //Update tracking Keys if they are available
+            if (metadata.Find(x => x[0] == "Process_Max") is not null) { metadata.Find(x => x[0] == "Process_Max")![1] = valueArray.Count == 0 ? "" : valueArray.Max().ToString(); }
+            if (metadata.Find(x => x[0] == "Queue_Max") is not null) { metadata.Find(x => x[0] == "Queue_Max")![1] = queueArray.Count == 0 ? "" : queueArray.Max().ToString(); }
+
+            //if the first (oldest) value in the array reaches the Process Time, then remove it from the array
+            //and Activate the Function's output (else do not Activate the output)
+            if (valueArray.Count > 0)
+            {
+                if (valueArray[0] >= int.Parse(_variables["Process_Time"][0]))
                 {
                     valueArray.Remove(valueArray[0]);
-                    metadata.Find(x => x[0]== "Activate")[1] = "1";
+                    if (metadata.Find(x => x[0] == "Activate") is not null)
+                    {
+                        metadata.Find(x => x[0] == "Activate")![1] = "1";
+                    }
                 }
                 else
                 {
-                    metadata.Find(x => x[0] == "Activate")[1] = "0";
+                    if (metadata.Find(x => x[0] == "Activate") is not null)
+                    {
+                        metadata.Find(x => x[0] == "Activate")![1] = "0";
+                    }
                 }
-                //if there is a new arrival, check the array capacity,
-                //if available space, add the new arrival to the end of the array, else add to queue
-                if (_variables["Patient_New"][0] == "1")
-                {
-                    //if (valueArray.Count >= )
-                    valueArray.Add("0");
-                }
-                //
-
-                returnString = string.Join(",", valueArray);
             }
 
+            //if there is a new arrival, add it to the Queue
+            if (metadata.Find(x => x[0] == "New_Arrival")[1] == "1")
+            {
+                queueArray.Add(0);
+                activeI.RemoveAll(x => x=="0|Patient for Resus|45|I");
+                //activeI.RemoveAll(x => );//0|Patient for Resus|45|I
+            }
+
+            //if the Queue is not empty, check the array capacity,
+            //if available space, add to the end of the array and reduce the queue
+            if (queueArray.Count > 0)
+            {
+                if (valueArray.Count < int.Parse(_variables["Capacity"][0]))
+                {
+                    valueArray.Add(0);
+                    queueArray.Remove(queueArray[0]); 
+                }
+            }
+            metadata.Find(x => x[0] == "Queue_Array")![1] = string.Join(",", queueArray);
+
+            //Update tracking Keys if they are available
+            if (metadata.Find(x => x[0] == "Process_Count") is not null) { metadata.Find(x => x[0] == "Process_Count")![1] = valueArray.Count.ToString(); }
+            if (metadata.Find(x => x[0] == "Queue_Count") is not null) { metadata.Find(x => x[0] == "Queue_Count")![1] = queueArray.Count.ToString(); }
+
+            returnString = string.Join(",", valueArray);
             return returnString;
         }
     }
