@@ -4,11 +4,11 @@
 @inject IStringLocalizer<Localization.SharedResource> Loc
 <style>
     :root {
-        --selected-fill: @($"{render[$"{stateContainer.newFnStyle}:selected-fill"]}80");
-        --entry-fill: @($"{render[$"{stateContainer.newFnStyle}:entry-fill"]}80");
-        --exit-fill: @($"{render[$"{stateContainer.newFnStyle}:exit-fill"]}80");
-        --background-fill: @($"{render[$"{stateContainer.newFnStyle}:background-fill"]}80");
-        --hold-fill: @($"{render[$"{stateContainer.newFnStyle}:hold-fill"]}80");
+    --selected-fill: @($"{render[$"{stateContainer.newFnStyle}:selected-fill"]}80");
+    --entry-fill: @($"{render[$"{stateContainer.newFnStyle}:entry-fill"]}80");
+    --exit-fill: @($"{render[$"{stateContainer.newFnStyle}:exit-fill"]}80");
+    --background-fill: @($"{render[$"{stateContainer.newFnStyle}:background-fill"]}80");
+    --hold-fill: @($"{render[$"{stateContainer.newFnStyle}:hold-fill"]}80");
     }
 </style>
 <div>
@@ -418,7 +418,12 @@
             }
         }
         saveCsv += "\n";
-        foreach (DataRow row in stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1"))
+        var filterSelectedFn = "";
+        if (stateContainer.selectedMulti.Count > 0)
+        {
+            filterSelectedFn = $" and IDNr in ({string.Join(",", stateContainer.selectedMulti)})";
+        }
+        foreach (DataRow row in stateContainer.metadataDS.Tables["Metadata"]!.Select($"Cycle > -1{filterSelectedFn}"))
         {
             foreach (DataColumn col in stateContainer.metadataDS.Tables["Metadata"]!.Columns)
             {
@@ -448,7 +453,7 @@
     }
     private string ShowSelected()
     {
-        if (stateContainer.selectedFn != "-1")
+        if (stateContainer.selectedMulti.Count > 0)
         {
             return "show-selected";
         }
@@ -493,14 +498,12 @@
                 metadataTable.Columns.Add(new DataColumn("IDName", typeof(string)));
                 stateContainer.metadataDS.Tables.Add(metadataTable);
             }
-            if (stateContainer.selectedFn != "-1")
+            var filterSelectedFn = "";
+            if (stateContainer.selectedMulti.Count > 0)
             {
-                return stateContainer.metadataDS.Tables["Metadata"]!.Select($"Cycle > -1 and IDNr = {stateContainer.selectedFn}").AsEnumerable().AsQueryable();
+                filterSelectedFn = $" and IDNr in ({string.Join(",", stateContainer.selectedMulti)})";
             }
-            else
-            {
-                return stateContainer.metadataDS.Tables["Metadata"]!.Select("Cycle > -1").AsEnumerable().AsQueryable();
-            }
+            return stateContainer.metadataDS.Tables["Metadata"]!.Select($"Cycle > -1{filterSelectedFn}").AsEnumerable().AsQueryable();
         }
     }
 }

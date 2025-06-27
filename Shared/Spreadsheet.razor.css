@@ -18,7 +18,7 @@
         background-color: rgb(180, 141, 226, 0.75);
     }
     ::deep thead .show-selected {
-        background-color: rgb(255, 216, 0, 0.75);
+        background-color: var(--selected-fill);
     }
 ::deep tbody {
     border: thin solid grey;
