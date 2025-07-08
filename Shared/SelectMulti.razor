@@ -4,9 +4,9 @@
 <g @onmousemove="selectMove" @onmouseup="selectStop">
     <rect fill="#555555" opacity="0" width="100%" height="100%" />
     <rect rx="3" ry="3" stroke-width="2" stroke="@render[$"{stateContainer.newFnStyle}:selected-fill"]" stroke-opacity="0.75"
-          fill="@render[$"{stateContainer.newFnStyle}:selected-fill"]" fill-opacity="0.20"
-          x=@(stateContainer.selectX.ToString("0.##", CultureInfo.InvariantCulture)) y=@(stateContainer.selectY.ToString("0.##", CultureInfo.InvariantCulture))
-          width=@(stateContainer.selectWidth.ToString("0.##", CultureInfo.InvariantCulture)) height=@(stateContainer.selectHeight.ToString("0.##", CultureInfo.InvariantCulture)) />
+    fill="@render[$"{stateContainer.newFnStyle}:selected-fill"]" fill-opacity="0.20"
+    x=@(stateContainer.selectX.ToString("0.##", CultureInfo.InvariantCulture)) y=@(stateContainer.selectY.ToString("0.##", CultureInfo.InvariantCulture))
+    width=@(stateContainer.selectWidth.ToString("0.##", CultureInfo.InvariantCulture)) height=@(stateContainer.selectHeight.ToString("0.##", CultureInfo.InvariantCulture)) />
 </g>
 
 @code {
@@ -49,8 +49,17 @@
     }
     private void selectStop(MouseEventArgs e)
     {
+        var addFirst = new List<string>();
+        if (stateContainer.selectedMulti.Count > 0 && (e.CtrlKey || e.MetaKey))
+        {
+            addFirst = stateContainer.selectedMulti;
+        }
         stateContainer.beginMultiSelect();
         refreshParent.InvokeAsync();
+        if (addFirst.Count > 0)
+        {
+            stateContainer.selectedMulti.AddRange(addFirst);
+        }
 
         if (stateContainer.selectWidth > 100 && stateContainer.selectHeight > 100)
         {
@@ -68,7 +77,10 @@
             }
             foreach (var function in stateContainer.functionList.FindAll(fn => fn.x > stateContainer.startX && fn.y > stateContainer.startY && fn.x < stopX && fn.y < stopY))
             {
-                stateContainer.selectedMulti.Add(function.IDNr);
+                if (!stateContainer.selectedMulti.Contains(function.IDNr))
+                {
+                    stateContainer.selectedMulti.Add(function.IDNr);
+                }
             }
         }
         stateContainer.selectWidth = 0;

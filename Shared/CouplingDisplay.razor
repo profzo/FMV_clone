@@ -1,7 +1,7 @@
 ﻿@inject StateContainer stateContainer
 @inject IConfiguration render
 
-@foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => !stateContainer.selectedMulti.Contains(x.outputFn) && !stateContainer.selectedMulti.Contains(x.toFn) && x.Name != stateContainer.selectedLabel)) //if (coupling != null)
+@foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.notGroup == "" && !stateContainer.selectedMulti.Contains(x.outputFn) && !stateContainer.selectedMulti.Contains(x.toFn) && x.Name != stateContainer.selectedLabel)) //if (coupling != null)
 {
     var displayAspectText = coupling.ReturnTextLines(int.Parse(render[$"{stateContainer.newFnStyle}:aspect-font-wrap"]!));
     var aspectTextCount = displayAspectText.Count;

@@ -32,7 +32,7 @@
 }
 <MenuBar refreshParent="refreshParent" onInputFileChange="OnInputFileChange" fileIsLoaded="FileIsLoaded" />
 <SideBar refreshParent="refreshParent" newFunction="NewFunction" nextFn="NextFn" />
-<div id="mainWindow" class="main" @onkeydown=NextFn tabindex="0">
+<div id="mainWindow" class="main" @onkeyup=NextFn tabindex="0">
     @if (stateContainer.spreadsheetVisible > 0)
     {
         <div class="main-visualiser @(stateContainer.spreadsheetVisible==1?"main-half-s":"")">
@@ -91,12 +91,12 @@
                 {
                     <AuthorizeView>
                         <Authorized>
-                            <g @onclick="UnSelect" @onmousedown="selectStart">
+                            <g @onmousedown="selectStart">
                                 <rect fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] width="100%" height="100%" />
                             </g>
                         </Authorized>
                         <NotAuthorized>
-                            <g @onclick="UnSelect">
+                            <g>
                                 <rect fill=@render[$"{stateContainer.newFnStyle}:canvas-color"] opacity=@render[$"{stateContainer.newFnStyle}:canvas-opacity"] width="100%" height="100%" />
                             </g>
                         </NotAuthorized>
@@ -276,7 +276,7 @@
             stateContainer.tempZoomF = 1;
             stateContainer.scaleZoom = 1.5;
             stateContainer.projectData_Undo[0] = new XmlDocument();
-            stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects></FM>");
+            stateContainer.projectData_Undo[0].LoadXml("<FM Version=\"0,3,0,0\"><Functions></Functions><Aspects scaleFunction=\"1\" scaleAspect=\"1\" scaleZoom=\"1.5\" Enhanced=\"true\"></Aspects><Groups></Groups></FM>");
             for (var i = 1; i <= 6; i++)
             {
                 stateContainer.initialDisplaySetup($"colour_{i}0", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@colour_{i}0")?.Value ?? "-1");
@@ -290,6 +290,7 @@
                 stateContainer.initialDisplaySetup($"c_{i}4_value", stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@c_{i}4_value")?.Value ?? "#F00000");
                 stateContainer.checkDisplayValues(i.ToString());
             }
+            stateContainer.fnGroups = stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Groups");
             stateContainer.hideFMIhighlight = false;
             stateContainer.hideFMIdisplaytext = false;
             stateContainer.typeFMIdisplay = new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
@@ -342,9 +343,6 @@
         XmlAttribute isInput = stateContainer.projectData_Undo[0].CreateAttribute("isInput");
         isInput.Value = "false";
         itemF.Attributes.Append(isInput);
-        XmlAttribute orphans = stateContainer.projectData_Undo[0].CreateAttribute("orphans");
-        orphans.Value = "0";
-        itemF.Attributes.Append(orphans);
         XmlNode IDNr = stateContainer.projectData_Undo[0].CreateElement("IDNr");
         IDNr.InnerText = maxFn.ToString();
         itemF.AppendChild(IDNr);
@@ -354,6 +352,10 @@
         XmlNode IDName = stateContainer.projectData_Undo[0].CreateElement("IDName");
         IDName.InnerText = "";
         itemF.AppendChild(IDName);
+        stateContainer.defaultFnAttributes(itemF);/*
+        XmlAttribute orphans = stateContainer.projectData_Undo[0].CreateAttribute("orphans");
+        orphans.Value = "0";
+        itemF.Attributes.Append(orphans);
         XmlNode metadata = stateContainer.projectData_Undo[0].CreateElement("metadata");
         itemF.AppendChild(metadata);
         XmlNode Description = stateContainer.projectData_Undo[0].CreateElement("Description");
@@ -376,9 +378,12 @@
         XmlAttribute profileT = stateContainer.projectData_Undo[0].CreateAttribute("profileT");
         profileT.Value = "";
         itemF.Attributes.Append(profileT);
-        //if (selectedFn>-1) {selectGroupChildren(false);}
-        //add the Function to the DataTable, and potentially metadata
-        stateContainer.isDisabled = false;
+        XmlAttribute group = stateContainer.projectData_Undo[0].CreateAttribute("group");
+        group.Value = "";
+        itemF.Attributes.Append(group); */
+                                                                        //if (selectedFn>-1) {selectGroupChildren(false);}
+                                                                        //add the Function to the DataTable, and potentially metadata
+                                                                        stateContainer.isDisabled = false;
         stateContainer.selectedLabel = "";
         XmlAttribute fnX = stateContainer.projectData_Undo[0].CreateAttribute("x");
         XmlAttribute fnY = stateContainer.projectData_Undo[0].CreateAttribute("y");
@@ -439,11 +444,6 @@
                     fn.SelectSingleNode("@fnStyle")!.Value = "0";
                 }
                 //this is for modern background functions to indicate which side to place the aspect circle, Input (left) or Output (right)
-                if (fn.SelectSingleNode("@orphans") == null)
-                {
-                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("orphans"));
-                }
-                fn.SelectSingleNode("@orphans")!.Value = "0";
                 XmlAttribute isInput = stateContainer.projectData_Undo[0].CreateAttribute("isInput");
                 if (stateContainer.projectData_Undo[0].SelectNodes($"//FM/Inputs/Input[FunctionIDNr=\"{fn.SelectSingleNode("IDNr")?.InnerText}\"]")?.Count != 0)
                 {
@@ -455,38 +455,48 @@
                     isInput.Value = "false";
                     fn.Attributes!.Append(isInput);
                 }
+                stateContainer.defaultFnAttributes(fn);/*
+                if (fn.SelectSingleNode("@orphans") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("orphans"));
+                    }
+                fn.SelectSingleNode("@orphans")!.Value = "0";
                 if (fn.SelectSingleNode("@profileFn") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileFn"));
-                }
+                    }
                 if (fn.SelectSingleNode("@profileI") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileI"));
-                }
+                    }
                 if (fn.SelectSingleNode("@profileP") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileP"));
-                }
+                    }
                 if (fn.SelectSingleNode("@profileR") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileR"));
-                }
+                    }
                 if (fn.SelectSingleNode("@profileC") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileC"));
-                }
+                    }
                 if (fn.SelectSingleNode("@profileT") == null)
                 {
                     fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("profileT"));
-                }
+                    }
+                if (fn.SelectSingleNode("@group") == null)
+                {
+                    fn.Attributes!.Append(stateContainer.projectData_Undo[0].CreateAttribute("group"));
+                    }
                 if (fn.SelectSingleNode("metadata") == null)
                 {
                     fn.AppendChild(stateContainer.projectData_Undo[0].CreateElement("metadata"));
-                }
+                    }
                 if (fn.SelectSingleNode("Description") == null)
                 {
                     fn.AppendChild(stateContainer.projectData_Undo[0].CreateElement("Description"));
-                }
+                    } */
                 //add the Function to the DataTable, and potentially metadata
                 stateContainer.CreateMetadataTable(fn);
                 //as the Functions are read from the loaded file, add them to the functionList
@@ -508,6 +518,11 @@
                 stateContainer.viewHeight = Math.Max(stateContainer.viewHeight, double.Parse(_y, CultureInfo.InvariantCulture) + 120);
             }
         }
+        if (stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Groups") == null)
+        {
+            stateContainer.projectData_Undo[0].SelectSingleNode("//FM")!.AppendChild(stateContainer.projectData_Undo[0].CreateElement("Groups"));
+        }
+        stateContainer.fnGroups = stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Groups");
         if (stateContainer.projectData_Undo[0].SelectSingleNode("//FM/Aspects") == null)
         {
             stateContainer.projectData_Undo[0].SelectSingleNode("//FM")!.AppendChild(stateContainer.projectData_Undo[0].CreateElement("Aspects"));
@@ -730,6 +745,32 @@
             stateContainer.typeFMIdisplay = stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value?.Split("|").ToList() ?? new List<string> { "", "Blend", "Blend", "Blend", "Blend", "Blend", "Blend" };
         }
 
+        if (stateContainer.fnGroups is not null && stateContainer.fnGroups.SelectNodes("Group") is not null)
+        {
+            foreach (XmlNode fnGroup in stateContainer.fnGroups.SelectNodes("Group")!)
+            {
+                var function = stateContainer.functionList.Find(x => x.IDNr == fnGroup.SelectSingleNode("FunctionIDNr")!.InnerText);
+                if (function is not null)
+                {
+                    function.group = fnGroup;
+                    if (fnGroup.SelectSingleNode("@active")!.Value == "true")
+                    {
+                        var children = fnGroup.SelectSingleNode("CHILD")!.InnerText.Split("|");
+                        foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr && children.Contains(x.toFn)))
+                        {
+                            coupling.notGroup = function.IDNr;
+                        }
+                        foreach (var fnGID in children)
+                        {
+                            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnGID && (children.Contains(x.toFn) || x.toFn == function.IDNr)))
+                            {
+                                coupling.notGroup = function.IDNr;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         stateContainer.canvasWidth = stateContainer.viewWidth * stateContainer.scaleZoom;
         stateContainer.canvasHeight = stateContainer.viewHeight * stateContainer.scaleZoom;
         newFnX = 20;
@@ -740,6 +781,7 @@
         //spreadsheet?.InitialState();
         FocusElement("openFileBtn");
     }
+/*     
     private void UnSelect(MouseEventArgs e)
     {
         stateContainer.isSelecting = false;
@@ -756,6 +798,7 @@
         stateContainer.touchAction = "auto";
         StateHasChanged();
     }
+ */    
     public async void ClearElement(string elementName)
     {
         await JSRuntime.InvokeVoidAsync("clearInput", elementName);
@@ -766,67 +809,71 @@
     }
     private void NextFn(KeyboardEventArgs e)
     {
-        if (stateContainer.fileLoaded)
+        if (!e.Repeat && !e.MetaKey && !e.AltKey && !e.CtrlKey)
         {
-            if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
+            if (stateContainer.fileLoaded)
             {
-                stateContainer.defaultFnLabel();
-            }
-            if (stateContainer.selectedCoupling is not null)
-            {
-                stateContainer.selectedCoupling.dragAspect = false;
-                stateContainer.selectedCoupling.aspectClass = "fn-point";
-                stateContainer.selectedLabel = "";
-            }
-            if (e.Key == "ArrowRight")
-            {
-                stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) + 1).ToString();
-                if (stateContainer.selectedFunction is null)
+                if (stateContainer.selectedFn != "-1" && stateContainer.selectedFunction?.IDName == "")
                 {
-                    stateContainer.selectedFn = stateContainer.functionList.First().IDNr;
+                    stateContainer.defaultFnLabel();
                 }
-                stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
-                stateContainer.isDisabled = false;
-                FocusElement("newFnButton");
-            }
-            else if (e.Key == "ArrowLeft")
-            {
-                stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) - 1).ToString();
-                if (stateContainer.selectedFunction is null)
+                if (stateContainer.selectedCoupling is not null)
                 {
-                    stateContainer.selectedFn = stateContainer.functionList.Last().IDNr;
+                    stateContainer.selectedCoupling.dragAspect = false;
+                    stateContainer.selectedCoupling.aspectClass = "fn-point";
+                    stateContainer.selectedLabel = "";
                 }
-                stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
-                stateContainer.isDisabled = false;
-                FocusElement("newFnButton");
-            }
-            else if (e.Code == "KeyI")
-            {
-                FocusElement("newIButton");
-            }
-            else if (e.Code == "KeyO")
-            {
-                FocusElement("newOButton");
-            }
-            else if (e.Code == "KeyP")
-            {
-                FocusElement("newPButton");
-            }
-            else if (e.Code == "KeyR")
-            {
-                FocusElement("newRButton");
-            }
-            else if (e.Code == "KeyT")
-            {
-                FocusElement("newTButton");
-            }
-            else if (e.Code == "KeyC")
-            {
-                FocusElement("newCButton");
-            }
-            else if (e.Key == "+")
-            {
-                FocusElement("newFnButton");
+                if (e.Key == "ArrowRight")
+                {
+                    stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) + 1).ToString();
+                    if (stateContainer.selectedFunction is null)
+                    {
+                        stateContainer.selectedFn = stateContainer.functionList.First().IDNr;
+                    }
+                    stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
+                    stateContainer.isDisabled = false;
+                    FocusElement("newFnButton");
+                }
+                else if (e.Key == "ArrowLeft")
+                {
+                    stateContainer.selectedFn = (int.Parse(stateContainer.selectedFn) - 1).ToString();
+                    if (stateContainer.selectedFunction is null)
+                    {
+                        stateContainer.selectedFn = stateContainer.functionList.Last().IDNr;
+                    }
+                    stateContainer.fnName = stateContainer.selectedFunction?.IDName ?? "";
+                    stateContainer.isDisabled = false;
+                    FocusElement("newFnButton");
+                }
+                else if (e.Code == "KeyI")
+                {
+                    FocusElement("newIButton");
+                }
+                else if (e.Code == "KeyO")
+                {
+                    FocusElement("newOButton");
+                }
+                else if (e.Code == "KeyP")
+                {
+                    FocusElement("newPButton");
+                }
+                else if (e.Code == "KeyR")
+                {
+                    FocusElement("newRButton");
+                }
+                else if (e.Code == "KeyT")
+                {
+                    FocusElement("newTButton");
+                }
+                else if (e.Code == "KeyC")
+                {
+                    FocusElement("newCButton");
+                }
+                else if (e.Key == "+" || e.Key == "=")
+                {
+                    FocusElement("newFnButton");
+                }
+                //Console.WriteLine($"Code:{e.Code}  |  Key:{e.Key}");
             }
         }
     }

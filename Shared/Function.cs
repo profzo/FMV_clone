@@ -38,6 +38,11 @@ namespace FMV_Sandbox.Shared
             this.profileR = fn.SelectSingleNode("@profileR")?.Value ?? "";
             this.profileC = fn.SelectSingleNode("@profileC")?.Value ?? "";
             this.profileT = fn.SelectSingleNode("@profileT")?.Value ?? "";
+            this.groupType = fn.SelectSingleNode("@groupType")!;
+            this.groupIDNr = fn.SelectSingleNode("@groupIDNr")!;
+            this.groupActive = fn.SelectSingleNode("@groupActive")!;
+            this.groupX = fn.SelectSingleNode("@groupX")!;
+            this.groupY = fn.SelectSingleNode("@groupY")!;
             this.metadata = new List<string[]>();
             if (fn.SelectSingleNode("metadata") is not null)
             {
@@ -76,6 +81,12 @@ namespace FMV_Sandbox.Shared
         public string profileR { get; set; }
         public string profileC { get; set; }
         public string profileT { get; set; }
+        public XmlNode? group { get; set; }
+        public XmlNode groupType { get; set; }
+        public XmlNode groupIDNr { get; set; }
+        public XmlNode groupActive { get; set; }
+        public XmlNode groupX { get; set; }
+        public XmlNode groupY { get; set; }
         public double startX { get; set; } = 0;
         public double startY { get; set; } = 0;
         public Dictionary<string, double> Kvalues { get; set; } = new Dictionary<string, double>();

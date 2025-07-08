@@ -4,6 +4,7 @@ using System.Data;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace FMV_Sandbox.Shared
 {
@@ -44,6 +45,13 @@ namespace FMV_Sandbox.Shared
                     {
                         updateMetadata(selectedFunction);
                     }
+                    if (selectedFunction.groupIDNr.Value != "")
+                    {
+                        foreach (var fnG in functionList!.FindAll(x => x.groupIDNr.Value == selectedFunction.groupIDNr.Value))
+                        {
+                            fnG.groupType.Value = "";
+                        }
+                    }
                 }
                 _selectedFn = value;
                 if (selectedMulti.Count > 0)
@@ -69,6 +77,37 @@ namespace FMV_Sandbox.Shared
                 if (_selectedFn != "-1" && selectedFunction is not null)
                 {
                     selectedMulti.Add(value);
+                    var parentIDNr = selectedFunction.groupIDNr.Value;
+                    XmlNode? group = fnGroups!.SelectSingleNode($"Group[FunctionIDNr={_selectedFn}]");
+                    if (group is not null)
+                    {
+                        selectedFunction.groupIDNr.Value = _selectedFn;
+                        selectedFunction.group = group;
+                        parentIDNr = _selectedFn;
+                    }
+                    else if (parentIDNr != "")
+                    {
+                        group = fnGroups!.SelectSingleNode($"Group[FunctionIDNr={parentIDNr}]");
+                    }
+                    if (parentIDNr != "" && group is not null)
+                    {
+                        if (group is not null)
+                        {
+                            functionList!.Find(x => x.IDNr == parentIDNr)!.groupType.Value = "parent";
+                            foreach (var fnGID in group.SelectSingleNode("CHILD")!.InnerText.Split("|"))
+                            {
+                                var getFn = functionList.Find(x => x.IDNr == fnGID);
+                                if (getFn is not null)
+                                {
+                                    if (!(getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != parentIDNr))
+                                    {
+                                        getFn.groupIDNr.Value = parentIDNr;
+                                        getFn.groupType.Value = "group";
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 else
                 {
@@ -116,6 +155,7 @@ namespace FMV_Sandbox.Shared
         public XmlDocument[] projectData_Undo { get; set; } = new XmlDocument[700];
         public readonly int undoLength = 700;
         private readonly int moveBack = 200;
+        public XmlNode? fnGroups { get; set; }
         public string[] selectedFn_Undo { get; set; } = new string[700];
         public int undoIndex { get; set; } = 0;
         public List<Coupling> couplingList { get; set; } = new List<Coupling>();
@@ -162,7 +202,67 @@ namespace FMV_Sandbox.Shared
                 {
                     projectData_Undo[0].SelectSingleNode("//FM/Functions")!.Attributes!.Append(projectData_Undo[0].CreateAttribute("typeFMIdisplay"));
                 }
-                projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value = String.Join("|", _typeFMIdisplay);
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/@typeFMIdisplay")!.Value = string.Join("|", _typeFMIdisplay);
+            }
+        }
+        public void defaultFnAttributes(XmlNode fn)
+        {
+            if (fn.SelectSingleNode("@orphans") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("orphans"));
+            }
+            fn.SelectSingleNode("@orphans")!.Value = "0";
+            if (fn.SelectSingleNode("@profileFn") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileFn"));
+            }
+            if (fn.SelectSingleNode("@profileI") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileI"));
+            }
+            if (fn.SelectSingleNode("@profileP") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileP"));
+            }
+            if (fn.SelectSingleNode("@profileR") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileR"));
+            }
+            if (fn.SelectSingleNode("@profileC") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileC"));
+            }
+            if (fn.SelectSingleNode("@profileT") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("profileT"));
+            }
+            if (fn.SelectSingleNode("@groupType") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("groupType"));
+            }
+            if (fn.SelectSingleNode("@groupIDNr") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("groupIDNr"));
+            }
+            if (fn.SelectSingleNode("@groupActive") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("groupActive"));
+            }
+            if (fn.SelectSingleNode("@groupX") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("groupX"));
+            }
+            if (fn.SelectSingleNode("@groupY") == null)
+            {
+                fn.Attributes!.Append(projectData_Undo[0].CreateAttribute("groupY"));
+            }
+            if (fn.SelectSingleNode("metadata") == null)
+            {
+                fn.AppendChild(projectData_Undo[0].CreateElement("metadata"));
+            }
+            if (fn.SelectSingleNode("Description") == null)
+            {
+                fn.AppendChild(projectData_Undo[0].CreateElement("Description"));
             }
         }
         public void defaultFnLabel()
@@ -365,7 +465,7 @@ namespace FMV_Sandbox.Shared
             double labelDy = 0;
             string directionX = "from";
             string directionY = "to";
-            string notGroup = "true";
+            string notGroup = "";
             XmlNode? aspectI = projectData_Undo[0].SelectSingleNode($"//FM/Aspects/Aspect[Name=\"{aName}\"]");
             if (aspectI == null)
             {
@@ -388,6 +488,9 @@ namespace FMV_Sandbox.Shared
                 XmlAttribute aspectItf = projectData_Undo[0].CreateAttribute("toFn");
                 aspectItf.Value = dictArray[2];
                 aspectI.Attributes.Append(aspectItf);
+                XmlAttribute addNotGroup = projectData_Undo[0].CreateAttribute("notGroup");
+                addNotGroup.Value = "";
+                aspectI.Attributes.Append(addNotGroup);
                 XmlNode aspectIname = projectData_Undo[0].CreateElement("Name");
                 aspectIname.InnerText = aName;
                 aspectI.AppendChild(aspectIname);
@@ -409,10 +512,7 @@ namespace FMV_Sandbox.Shared
                 {
                     aspectI.RemoveChild(aspectI.SelectSingleNode("Curve2")!);
                 }
-                if (aspectI.SelectSingleNode("@notGroup") is not null)
-                {
-                    notGroup = aspectI.SelectSingleNode("@notGroup")?.InnerText ?? "true";
-                }
+                notGroup = aspectI.SelectSingleNode("@notGroup")?.InnerText ?? "";
             }
             XmlNode aspectIcurve = projectData_Undo[0].CreateElement("Curve");
             XmlNode aspectIcurve2 = projectData_Undo[0].CreateElement("Curve2");
@@ -496,6 +596,16 @@ namespace FMV_Sandbox.Shared
             selectedFn = "-1";
             selectedLabel = "";
             touchAction = "auto";
+        }
+        public void groupFunctions()
+        {
+            if (selectedMulti.Count > 0)
+            {
+                foreach (var ID in selectedMulti)
+                {
+
+                }
+            }
         }
         public void addMetadataResults(Function fnBG)
         {

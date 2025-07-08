@@ -5,8 +5,8 @@
 @foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
 {
     <!--this draws the highlighted couplings attached if the function is selected 
-        they are drawn here with the function (and not with the other couplings) to make it easier to redraw them when the selected function is moved-->
-    foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => (x.outputFn == function.IDNr || (x.toFn == function.IDNr && !(stateContainer.selectedMulti.Contains(x.outputFn) && stateContainer.selectedMulti.Contains(x.toFn))))))
+    they are drawn here with the function (and not with the other couplings) to make it easier to redraw them when the selected function is moved-->
+    foreach (Coupling coupling in stateContainer.couplingList.FindAll(x => x.notGroup == "" && (x.outputFn == function.IDNr || (x.toFn == function.IDNr && !(stateContainer.selectedMulti.Contains(x.outputFn) && stateContainer.selectedMulti.Contains(x.toFn))))))
     {
         if (coupling is not null && function is not null)
         {
@@ -63,14 +63,14 @@
         }
     }
 }
-@foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr)))
+@foreach (var function in stateContainer.functionList.FindAll(x => stateContainer.selectedMulti.Contains(x.IDNr) && x.groupActive.Value != "true"))
 //This is for all of the selected Functions. This loops after the couplings are drawn so all selected functions are on top of all the couplings.
 {
     var displayFnText = function.ReturnTextLines(int.Parse(render[$"{function.fnStyle}:fn-font-wrap"]!));
     var fnTextCount = displayFnText.Count;
     var aspectFontColor = render[$"{function.options}aspect-font-color"];
     var fnFontColor = render[$"{function.options}fn-font-color"];
-    <g class=@stateContainer.fnClass transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onmousedown=@((e) => MoveFnStart(e, function.IDNr)) @ontouchstart="MoveFnStartTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch">
+    <g class=@stateContainer.fnClass transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onmousedown=@((e) => MoveFnStart(e, function.IDNr)) @ontouchstart="MoveFnStartTouch" @onmousemove="MoveFn" @ontouchmove="MoveFnTouch" @onmouseup="MoveFnStop" @ontouchend="MoveFnStopTouch" @ondblclick=@((e) => ChangeGroup(e, function))>
         @if (function.fmiHighlight != "")
         { //this is the highlight if the function is highlighted by the FMI
             <circle id="fmi-highlight" style=@highlightSpeed() cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.fmiHighlight})") opacity="0.75" />
@@ -116,15 +116,13 @@
                 <circle stroke-width="5" stroke="#FF0000" fill="none" opacity="0.7" cx=@render[$"{function.fnStyle}:aspectX:T"] cy=@render[$"{function.fnStyle}:aspectY:T"] r=@orphan_r />
             }
         }
-        <!-- This is the Function main outline
-        <defs>
-            <radialGradient id="fnVariable" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                <stop offset="0%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:0.25" />
-                <stop offset="80%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:0.25" />
-                <stop offset="80%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:1" />
-                <stop offset="100%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:1" />
-            </radialGradient>
-        </defs> -->
+        <!-- This is the Function main outline -->
+        @if (function.group is not null && function.group.SelectSingleNode("FunctionIDNr")!.InnerText == function.IDNr) //Double line for Group Parent
+        {
+            <g transform ="translate(-5, -5)" stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
+                <path transform="scale(1.1)" fill="none" d=@render[$"{function.options}fn-path"] />
+            </g>
+        }
         <g stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
             @if (!String.IsNullOrEmpty(render[$"{function.options}fn-connector-path"]))
             {
@@ -292,7 +290,7 @@
             @if (render[$"{function.options}fn-alt-width"] != "0")
             {
                 <rect x="@((50 - double.Parse(render[$"{function.options}fn-alt-width"]!, CultureInfo.InvariantCulture)/2.0).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 - fnTextCount * 5*stateContainer.tempZoomF - 5).ToString("0.##", CultureInfo.InvariantCulture))"
-                      rx=@render[$"{function.options}fn-alt-r"] ry=@render[$"{function.options}fn-alt-r"] width=@render[$"{function.options}fn-alt-width"] height="@((9 + fnTextCount * 10*stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" fill=@render[$"{function.options}fn-alt-fill"] style="stroke:none;opacity:1" />
+                rx=@render[$"{function.options}fn-alt-r"] ry=@render[$"{function.options}fn-alt-r"] width=@render[$"{function.options}fn-alt-width"] height="@((9 + fnTextCount * 10*stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" fill=@render[$"{function.options}fn-alt-fill"] style="stroke:none;opacity:1" />
             }
         }
         else 
@@ -324,7 +322,7 @@
         {
             <a href=@(function.metadata.Find(x => x[0] == "Hyperlink")![1]) target="_blank">
                 <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
-                      font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor]>
+                font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor]>
                     @for (int i = 0; i < fnTextCount; i++)
                     {
                         <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
@@ -336,7 +334,7 @@
         {
             <g>
                 <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
-                      font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
+                font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
                     @for (int i = 0; i < fnTextCount; i++)
                     {
                         <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
@@ -390,21 +388,21 @@
                         if (function.Cvalues.ContainsKey($"{i}C_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}C_opacity"]>
+                            opacity=@function.Cvalues[$"{i}C_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
                         if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                            opacity=@function.Cvalues[$"{i}Y_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
                         if (function.Cvalues.ContainsKey($"{i}M_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}M_opacity"]>
+                            opacity=@function.Cvalues[$"{i}M_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
@@ -468,6 +466,7 @@
     }
     private void MoveFnStart(MouseEventArgs e, string IDNr)
     {
+        Console.WriteLine($"Instance: {e.GetType()} | Event: {e.Type}");
         if ((e.CtrlKey || e.MetaKey))
         {
             unselectMulti = IDNr;
@@ -593,5 +592,83 @@
             }
         }
         stateContainer.fnClass = "fn-hover";
+    }
+    private void ChangeGroup(MouseEventArgs e, Function function)
+    {
+        if (function.IDNr == function.groupIDNr.Value && function.group is not null)
+        {
+            var isActive = function.group.SelectSingleNode("@active");
+            var setActive = "";
+            if (isActive is not null)
+            {
+                if (isActive.Value == "true")
+                {
+                    setActive = "";
+                }
+                else
+                {
+                    setActive = "true";
+                }
+                isActive.Value = setActive;
+            }
+            var children = function.group.SelectSingleNode("CHILD")!.InnerText.Split("|");
+            foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr && children.Contains(x.toFn)))
+            {
+                if (setActive == "true")
+                {
+                    coupling.notGroup = function.IDNr;
+                }
+                else if (coupling.notGroup == function.IDNr)
+                {
+                    coupling.notGroup = "";
+                }
+            }
+            foreach (var fnGID in children)
+            {
+                if (!stateContainer.selectedMulti.Contains(fnGID))
+                {
+                    stateContainer.selectedMulti.Add(fnGID);
+                }
+                var getFn = stateContainer.functionList.Find(x => x.IDNr == fnGID);
+                if (getFn is not null)
+                {
+                    Console.WriteLine($"Function: {getFn.IDName} | {getFn.groupActive.Value} | {getFn.groupIDNr.Value}");
+                    if (!(getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != function.IDNr))
+                    {
+                        if (setActive == "true")
+                        {
+                            getFn.groupX.Value = (getFn.x - function.x).ToString("0.##", CultureInfo.InvariantCulture);
+                            getFn.groupY.Value = (getFn.y - function.y).ToString("0.##", CultureInfo.InvariantCulture);
+                            getFn.x = function.x;
+                            getFn.y = function.y;
+                        }
+                        else
+                        {
+                            double deltaX = 0;
+                            double deltaY = 0;
+                            double.TryParse(getFn.groupX.Value, CultureInfo.InvariantCulture, out deltaX);
+                            double.TryParse(getFn.groupY.Value, CultureInfo.InvariantCulture, out deltaY);
+                            getFn.x = function.x + deltaX;
+                            getFn.y = function.y + deltaY;
+                        }
+                        stateContainer.updateFnXY(getFn.x, getFn.y, getFn.IDNr);
+                        getFn.groupIDNr.Value = function.IDNr;
+                        getFn.groupActive.Value = setActive;
+                        foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnGID && (children.Contains(x.toFn) || x.toFn == function.IDNr)))
+                        {
+                            if (setActive == "true")
+                            {
+                                coupling.notGroup = function.IDNr;
+                            }
+                            else if (coupling.notGroup == function.IDNr)
+                            {
+                                coupling.notGroup = "";
+                            }
+                        }
+                    }
+                }
+            }
+            refreshParent.InvokeAsync();
+        }
     }
 }

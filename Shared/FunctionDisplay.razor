@@ -1,17 +1,21 @@
 ﻿@inject StateContainer stateContainer
 @inject IConfiguration render
 
-@foreach (Function function in stateContainer.functionList.FindAll(x => !stateContainer.selectedMulti.Contains(x.IDNr))) //if (function != null)
+@foreach (Function function in stateContainer.functionList.FindAll(x => !stateContainer.selectedMulti.Contains(x.IDNr) && x.groupActive.Value!="true")) //if (function != null)
 //This is no longer for a single Function. This is for all functions not highlighted.
 {
     var displayFnText = function.ReturnTextLines(int.Parse(render[$"{function.fnStyle}:fn-font-wrap"]!));
     var fnTextCount = displayFnText.Count;
     var aspectFontColor = render[$"{function.options}aspect-font-color"];
     var fnFontColor = render[$"{function.options}fn-font-color"];
-    <g class="fn-point" transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onclick=@((e) => SelectFn(e, function.IDNr, function.IDName))>
+    <g class="fn-point" transform="translate(@function.x.ToString("0.##", CultureInfo.InvariantCulture),@function.y.ToString("0.##", CultureInfo.InvariantCulture))" @onclick=@((e) => SelectFn(e, function))>
         @if (function.fmiHighlight != "" && !stateContainer.hideFMIhighlight)
         { //this is the highlight if the function is highlighted by the FMI
             <circle id="fmi-highlight" style=@highlightSpeed() cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.fmiHighlight})") opacity="0.75" />
+        }
+        @if (function.groupType.Value != "")
+        { //this is the highlight if the function is in a selected group
+            <circle cx="50" cy="50" r=@render[$"{function.fnStyle}:highlight-r"] fill=@($"url(#{function.groupType.Value}-fill)") />
         }
         @if (function.orphans > 0)
         {
@@ -45,15 +49,22 @@
                 <circle stroke-width="5" stroke="#FF0000" fill="none" opacity="0.7" cx=@render[$"{function.fnStyle}:aspectX:T"] cy=@render[$"{function.fnStyle}:aspectY:T"] r=@orphan_r />
             }
         }
-        <!-- This is the Function main outline
-        <defs>
-            <radialGradient id="fnVariable" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                <stop offset="0%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:0.25" />
-                <stop offset="80%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:0.25" />
-                <stop offset="80%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:1" />
-                <stop offset="100%" style="stop-color:render[$"{function.options}fn-stroke"];stop-opacity:1" />
-            </radialGradient>
-        </defs> -->
+        <!-- This is the Function main outline -->
+        @if (function.group is not null && function.group.SelectSingleNode("FunctionIDNr")!.InnerText == function.IDNr) //Double line for Group Parent
+        {
+            if (function.group.SelectSingleNode("@active")!.Value == "true")
+            {
+                <g transform="translate(-5, -5)" stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
+                    <path transform="scale(1.1)" fill="none" d=@render[$"{function.options}fn-path"] />
+                </g>
+            }
+            else
+            {
+                <g transform="translate(-5, -5)" stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.fnStyle}:parent-fill"]>
+                    <path transform="scale(1.1)" fill="none" d=@render[$"{function.options}fn-path"] />
+                </g>
+            }
+        }
         <g stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
             @if (!String.IsNullOrEmpty(render[$"{function.options}fn-connector-path"]))
             {
@@ -221,7 +232,7 @@
             @if (render[$"{function.options}fn-alt-width"] != "0")
             {
                 <rect x="@((50 - double.Parse(render[$"{function.options}fn-alt-width"]!, CultureInfo.InvariantCulture)/2.0).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 - fnTextCount * 5*stateContainer.tempZoomF - 5).ToString("0.##", CultureInfo.InvariantCulture))"
-                        rx=@render[$"{function.options}fn-alt-r"] ry=@render[$"{function.options}fn-alt-r"] width=@render[$"{function.options}fn-alt-width"] height="@((9 + fnTextCount * 10*stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" fill=@render[$"{function.options}fn-alt-fill"] style="stroke:none;opacity:1" />
+                rx=@render[$"{function.options}fn-alt-r"] ry=@render[$"{function.options}fn-alt-r"] width=@render[$"{function.options}fn-alt-width"] height="@((9 + fnTextCount * 10*stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" fill=@render[$"{function.options}fn-alt-fill"] style="stroke:none;opacity:1" />
             }
         }
         else 
@@ -253,7 +264,7 @@
         {
             <a href=@(function.metadata.Find(x => x[0] == "Hyperlink")![1]) target="_blank">
                 <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
-                      font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
+                font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
                     @for (int i = 0; i < fnTextCount; i++)
                     {
                         <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
@@ -265,7 +276,7 @@
         {
             <g>
                 <text transform="scale(@stateContainer.tempZoomF.ToString("0.##", CultureInfo.InvariantCulture))" x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" y="@((50 / stateContainer.tempZoomF - fnTextCount * 5 - 2).ToString("0.##", CultureInfo.InvariantCulture))"
-                      font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
+                font-size="6pt" text-anchor="middle" width="60" height="40" font-family="'PT Sans Caption', sans-serif" fill=@fnFontColor>
                     @for (int i = 0; i < fnTextCount; i++)
                     {
                         <tspan x="@((50 / stateContainer.tempZoomF).ToString("0.##", CultureInfo.InvariantCulture))" dy="10">@displayFnText[i]</tspan>
@@ -318,21 +329,21 @@
                         if (function.Cvalues.ContainsKey($"{i}C_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}C_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}C_opacity"]>
+                            opacity=@function.Cvalues[$"{i}C_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
                         if (function.Cvalues.ContainsKey($"{i}Y_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}Y_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}Y_opacity"]>
+                            opacity=@function.Cvalues[$"{i}Y_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
                         if (function.Cvalues.ContainsKey($"{i}M_stroke"))
                         {
                             <g stroke-width="12" stroke=@function.Cvalues[$"{i}M_stroke"] stroke-linecap="round"
-                               opacity=@function.Cvalues[$"{i}M_opacity"]>
+                            opacity=@function.Cvalues[$"{i}M_opacity"]>
                                 <path fill="none" d=@render[$"{function.fnStyle}:tracer-{i}-path"] />
                             </g>
                         }
@@ -375,7 +386,7 @@
             return $"animation-duration: {((double)stateContainer.cycleDelay / 1000).ToString("0.0#s")}";
         }
     }
-    private void SelectFn(MouseEventArgs e, string IDNr, string IDName)
+    private void SelectFn(MouseEventArgs e, Function function)
     {
         if ((e.CtrlKey || e.MetaKey) && stateContainer.selectedMulti.Count > 0)
         {
@@ -386,22 +397,32 @@
                 stateContainer.touchAction = "auto";
                 stateContainer.selectedMulti.Add(firstSelected);
             }
-            stateContainer.selectedMulti.Add(IDNr);
+            stateContainer.selectedMulti.Add(function.IDNr);
             refreshParent.InvokeAsync();
         }
         else
         {
-            if (!stateContainer.selectedMulti.Contains(IDNr))
+            if (!stateContainer.selectedMulti.Contains(function.IDNr))
             {
                 if (stateContainer.selectedCoupling is not null)
                 {
                     stateContainer.selectedCoupling.aspectClass = "fn-point";
                 }
                 stateContainer.selectedLabel = "";
-                stateContainer.selectedFn = IDNr;
-                stateContainer.fnName = IDName;
+                stateContainer.selectedFn = function.IDNr;
+                stateContainer.fnName = function.IDName;
                 stateContainer.isDisabled = false;
                 refreshParent.InvokeAsync();
+            }
+        }
+        if (function.group is not null && function.group.SelectSingleNode("@active")!.Value == "true")
+        {
+            foreach (var fnGID in function.group.SelectSingleNode("CHILD")!.InnerText.Split("|"))
+            {
+                if (!stateContainer.selectedMulti.Contains(fnGID))
+                {
+                    stateContainer.selectedMulti.Add(fnGID);
+                }
             }
         }
     }
