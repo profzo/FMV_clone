@@ -597,6 +597,8 @@
     {
         if (function.IDNr == function.groupIDNr.Value && function.group is not null)
         {
+            Function? getParent = null;
+            stateContainer.updateUndo();
             var isActive = function.group.SelectSingleNode("@active");
             var setActive = "";
             if (isActive is not null)
@@ -611,7 +613,8 @@
                 }
                 isActive.Value = setActive;
             }
-            var children = function.group.SelectSingleNode("CHILD")!.InnerText.Split("|");
+            var children = new List<string>();
+            children = ChangeGroupRegress(function.group);
             foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == function.IDNr && children.Contains(x.toFn)))
             {
                 if (setActive == "true")
@@ -633,12 +636,22 @@
                 if (getFn is not null)
                 {
                     Console.WriteLine($"Function: {getFn.IDName} | {getFn.groupActive.Value} | {getFn.groupIDNr.Value}");
-                    if (!(getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != function.IDNr))
+                    if (!(getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != function.IDNr && !children.Contains(getFn.groupIDNr.Value!)))
                     {
+                        getParent = stateContainer.functionList.Find(x => x.IDNr == getFn.groupIDNr.Value);
                         if (setActive == "true")
                         {
-                            getFn.groupX.Value = (getFn.x - function.x).ToString("0.##", CultureInfo.InvariantCulture);
-                            getFn.groupY.Value = (getFn.y - function.y).ToString("0.##", CultureInfo.InvariantCulture);
+                            if (getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != function.IDNr)
+                            {
+                                Console.WriteLine("TEST");
+                            }
+                            else
+                            {
+                                getFn.groupX.Value = (getFn.x - function.x).ToString("0.##", CultureInfo.InvariantCulture);
+                                getFn.groupY.Value = (getFn.y - function.y).ToString("0.##", CultureInfo.InvariantCulture);
+                                getFn.groupIDNr.Value = function.IDNr;
+                                getFn.groupActive.Value = setActive;
+                            }
                             getFn.x = function.x;
                             getFn.y = function.y;
                         }
@@ -646,14 +659,25 @@
                         {
                             double deltaX = 0;
                             double deltaY = 0;
-                            double.TryParse(getFn.groupX.Value, CultureInfo.InvariantCulture, out deltaX);
-                            double.TryParse(getFn.groupY.Value, CultureInfo.InvariantCulture, out deltaY);
+                            if (getFn.groupActive.Value == "true" && getFn.groupIDNr.Value != "" && getFn.groupIDNr.Value != function.IDNr)
+                            {
+                                if (getParent is not null)
+                                {
+                                    deltaX = getParent.x - function.x;
+                                    deltaY = getParent.y - function.y;
+                                }
+                            }
+                            else
+                            {
+                                double.TryParse(getFn.groupX.Value, CultureInfo.InvariantCulture, out deltaX);
+                                double.TryParse(getFn.groupY.Value, CultureInfo.InvariantCulture, out deltaY);
+                                getFn.groupIDNr.Value = function.IDNr;
+                                getFn.groupActive.Value = setActive;
+                            }
                             getFn.x = function.x + deltaX;
                             getFn.y = function.y + deltaY;
                         }
                         stateContainer.updateFnXY(getFn.x, getFn.y, getFn.IDNr);
-                        getFn.groupIDNr.Value = function.IDNr;
-                        getFn.groupActive.Value = setActive;
                         foreach (var coupling in stateContainer.couplingList.FindAll(x => x.outputFn == fnGID && (children.Contains(x.toFn) || x.toFn == function.IDNr)))
                         {
                             if (setActive == "true")
@@ -662,7 +686,15 @@
                             }
                             else if (coupling.notGroup == function.IDNr)
                             {
-                                coupling.notGroup = "";
+                                if (coupling.toFn == getFn.groupIDNr.Value && getParent is not null && getParent.group is not null && getParent.group.SelectSingleNode("@active")!.Value == "true")
+                                {
+                                    Console.WriteLine($"{coupling.Name} | {coupling.notGroup} | {function.IDNr} | {getFn.groupIDNr.Value}");
+                                    coupling.notGroup = getParent.IDNr;
+                                }
+                                else
+                                {
+                                    coupling.notGroup = "";
+                                }
                             }
                         }
                     }
@@ -670,5 +702,21 @@
             }
             refreshParent.InvokeAsync();
         }
+    }
+    private List<string> ChangeGroupRegress(XmlNode group)
+    {
+        var childrenIn = new List<string>();
+        var childrenOut = new List<string>();
+        childrenIn = group.SelectSingleNode("CHILD")!.InnerText.Split("|").ToList();
+        childrenOut = group.SelectSingleNode("CHILD")!.InnerText.Split("|").ToList();
+        foreach (var child in childrenIn)
+        {
+            var getRegress = stateContainer.fnGroups!.SelectSingleNode($"Group[FunctionIDNr={child}]");
+            if (getRegress is not null)
+            {
+                childrenOut.AddRange(ChangeGroupRegress(getRegress));
+            }
+        } 
+        return childrenOut;
     }
 }
