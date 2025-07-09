@@ -697,7 +697,7 @@
                         activateFunction(fnBG);
                         IProfile = $"Function <{fnBG.IDName}>:\n    Output: {(fnBG.profileFn == "" ? "0" : fnBG.profileFn)}\n{IProfile}";
                     }
-                    else if (check2 == 0 && check3 > 0) //is Exit function
+                    else if (check2 == 0 && check3 > 0) //is Exit function (no Output and at least 1 Input)
                     {
                         fnBG.fmiType = "Exit";
                         stateContainer.fmiMessage += $"Exit function <{fnBG.IDName}>\n";
@@ -706,8 +706,12 @@
                         trackExitFunctions.Add(fnBG.IDNr);
                         IProfileExit += $"Function <{fnBG.IDName}>:\n    Input: {(fnBG.profileI == "" ? "All" : fnBG.profileI)}{"        ".Substring(0, 8 - 3)}\n";
                     }
+                    else if (check2 == 0 && check3 == 0)
+                    { //No Aspects or Couplings at all - ignore
+                        fnBG.fmiType = "";
+                    }
                     else if (check2 == 0 || check3 == 0)
-                    { //other Background functions (not Entry or Exit)
+                    { //other Background functions (not Entry or Exit, such as an Output going to other Aspects that are not Inputs)
                         fnBG.fmiType = "Background";
                         ICycle0 += $"Background function <{fnBG.IDName}> has been activated\n";
                         //if (enableTheLab)
