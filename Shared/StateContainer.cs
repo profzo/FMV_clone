@@ -281,10 +281,26 @@ namespace FMV_Sandbox.Shared
             projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/@orphans")!.InnerText = orphans.ToString();
             selectedFunction!.orphans = orphans;
         }
-        public void sFnFunctionType(string FunctionType)
+        public void sFnFunctionType()
         {
-            projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/FunctionType")!.InnerText = FunctionType;
-            selectedFunction!.FunctionType = FunctionType;
+            var check1 = projectData_Undo[0].SelectNodes($"//FM/Preconditions/Precondition[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            check1 += projectData_Undo[0].SelectNodes($"//FM/Resources/Resource[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            check1 += projectData_Undo[0].SelectNodes($"//FM/Controls/Control[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            check1 += projectData_Undo[0].SelectNodes($"//FM/Times/Time[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            var check2 = projectData_Undo[0].SelectNodes($"//FM/Outputs/Output[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            var check3 = projectData_Undo[0].SelectNodes($"//FM/Inputs/Input[FunctionIDNr=\"{selectedFn}\"]")?.Count;
+            if (check1 == 0 && (check2 == 0 || check3 == 0)) //has only inputs or only outputs
+            {
+              //background
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/FunctionType")!.InnerText = "2";
+                selectedFunction!.FunctionType = "2";
+            }
+            else
+            {
+                //foreground
+                projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={_selectedFn}]/FunctionType")!.InnerText = "0";
+                selectedFunction!.FunctionType = "0";
+            }
         }
         public void deleteFn()
         {

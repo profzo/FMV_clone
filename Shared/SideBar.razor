@@ -900,20 +900,7 @@
     }
     private void checkForBackground()
     {
-        var check1 = stateContainer.projectData_Undo[0].SelectNodes($"//FM/Preconditions/Precondition[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        check1 += stateContainer.projectData_Undo[0].SelectNodes($"//FM/Resources/Resource[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        check1 += stateContainer.projectData_Undo[0].SelectNodes($"//FM/Controls/Control[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        check1 += stateContainer.projectData_Undo[0].SelectNodes($"//FM/Times/Time[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        var check2 = stateContainer.projectData_Undo[0].SelectNodes($"//FM/Outputs/Output[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        var check3 = stateContainer.projectData_Undo[0].SelectNodes($"//FM/Inputs/Input[FunctionIDNr=\"{stateContainer.selectedFn}\"]")?.Count;
-        if (check1 == 0 && (check2 == 0 || check3 == 0))
-        { //has only inputs or only outputs
-            stateContainer.sFnFunctionType("2"); //background
-        }
-        else
-        {
-            stateContainer.sFnFunctionType("0"); //foreground
-        }
+        stateContainer.sFnFunctionType();
     }
     private void zoomFin()
     {

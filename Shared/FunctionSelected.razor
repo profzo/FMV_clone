@@ -119,8 +119,10 @@
         <!-- This is the Function main outline -->
         @if (function.group is not null && function.group.SelectSingleNode("FunctionIDNr")!.InnerText == function.IDNr) //Double line for Group Parent
         {
+            var checkPath = render[$"{function.options}fn-path"];
+            if (checkPath == "") checkPath = render[$"{stateContainer.newFnStyle.ToString()}:0:fn-path"];
             <g transform ="translate(-5, -5)" stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
-                <path transform="scale(1.1)" fill="none" d=@render[$"{function.options}fn-path"] />
+                <path transform="scale(1.1)" fill="none" d=@checkPath />
             </g>
         }
         <g stroke-width=@render[$"{function.options}fn-stroke-width"] stroke=@render[$"{function.options}fn-stroke"]>
@@ -606,10 +608,13 @@
                 if (isActive.Value == "true")
                 {
                     setActive = "";
+                    stateContainer.sFnFunctionType();
                 }
                 else
                 {
                     setActive = "true";
+                    stateContainer.projectData_Undo[0].SelectSingleNode($"//FM/Functions/Function[IDNr={stateContainer.selectedFn}]/FunctionType")!.InnerText = "0";
+                    stateContainer.selectedFunction!.FunctionType = "0";
                 }
                 isActive.Value = setActive;
             }
