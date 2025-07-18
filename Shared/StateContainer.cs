@@ -529,6 +529,11 @@ namespace FMV_Sandbox.Shared
                     aspectI.RemoveChild(aspectI.SelectSingleNode("Curve2")!);
                 }
                 notGroup = aspectI.SelectSingleNode("@notGroup")?.InnerText ?? "";
+                if (notGroup == "true") //This is added to open old files because of the slight repurposing of the notGroup attribute
+                {
+                    notGroup = "";
+                    aspectI.SelectSingleNode("@notGroup")!.InnerText = "";
+                }
             }
             XmlNode aspectIcurve = projectData_Undo[0].CreateElement("Curve");
             XmlNode aspectIcurve2 = projectData_Undo[0].CreateElement("Curve2");
