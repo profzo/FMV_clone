@@ -9,7 +9,7 @@ The next development cycle is the **FMV-Analysis-BBN** branch.
 
 While under development, this private repository and pre-release version of the FMV is available as a sponsorship tier.
 
-A working version of the latest test build is available here: [https://functionalresonance.github.io/FMV_Community_Edition/](https://functionalresonance.github.io/FMV_Community_Edition/)  
+A working version of the latest test build is available here: [https://functionalresonance.github.io/FMV_Analysis_Sandbox](https://functionalresonance.github.io/FMV_Analysis_Sandbox/)  
 This version now includes Metadata and Equations, an extension to the FMI that allows for experimentation or simulation of different quantification methods.
 
     FMV - FRAM Model Visualiser
